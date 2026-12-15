@@ -14,7 +14,7 @@ def capture(day, folder):
     def run(script,*args,keys=(),optional=False):
         env={k:v for k,v in os.environ.items() if k not in ('SEC_CONTACT','FRED_API_KEY','ANTHROPIC_API_KEY')}
         env.update({k:os.environ[k] for k in keys if os.environ.get(k)})
-        env.update(PYTHONPATH=str(ENGINE),INDEXSCOPE_FULL_WATCHLIST=FULL)
+        env.update(TARGET_CLOSE=day,PYTHONPATH=str(ENGINE),INDEXSCOPE_FULL_WATCHLIST=FULL)
         print('Collecting',script,*args,flush=True)
         result=subprocess.run([sys.executable,str(ENGINE/script),*args],cwd=folder,env=env,
                               stdout=subprocess.DEVNULL if keys else None,
@@ -30,7 +30,7 @@ def capture(day, folder):
     cache=folder/'fundamentals_cache.json'
     old=json.loads(cache.read_bytes())
     contact='@' in os.getenv('SEC_CONTACT','')
-    print('SEC configured',contact,'FRED configured',bool(os.getenv('FRED_API_KEY')),'AI configured',os.getenv('AI_CONFIGURED'),flush=True)
+    print('SEC configured',contact,'FRED configured',bool(os.getenv('FRED_API_KEY')),'AI configured',bool(os.getenv('ANTHROPIC_API_KEY')),flush=True)
     if contact and (os.getenv('ENRICH')=='yes' or (date.fromisoformat(day)-date.fromisoformat(old['fetched'])).days>=7):
         success=run('fundamentals.py','--fetch',keys=('SEC_CONTACT',),optional=True)
         updated=json.loads(cache.read_bytes()) if success else None
@@ -40,11 +40,19 @@ def capture(day, folder):
     if not contact:
         warnings.append('SEC contact unavailable · cached financial statements, no insider update')
     run('fundamentals.py','--build')
+    filings=Path('.form4/insider_cache.json')
+    if contact and filings.is_file() and not filings.is_symlink():
+        shutil.copyfile(filings,folder/filings.name)
     if contact and not run('insiders.py',keys=('SEC_CONTACT',),optional=True):
         (folder/'insiders_latest.json').unlink(missing_ok=True)
         warnings.append('Insider retrieval failed')
+    if contact and (folder/'insiders_latest.json').exists():
+        metadata=json.loads((folder/'insiders_latest.json').read_bytes())
+        print('SEC Form 4 filings read',metadata['filings_read'],'complete',metadata['complete'])
+        filings.parent.mkdir(exist_ok=True)
+        shutil.copyfile(folder/filings.name,filings)
     run('watchlist.py')
-    run('weekly.py',keys=('FRED_API_KEY',))
+    run('weekly.py',keys=('FRED_API_KEY','ANTHROPIC_API_KEY'))
     series=json.loads((folder/'fred-status.json').read_text())
     print('FRED series received',series['received'],'of',series['expected'])
     if series['received']<series['expected']:

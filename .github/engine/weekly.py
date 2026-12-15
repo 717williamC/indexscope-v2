@@ -503,7 +503,7 @@ Rules:
 
 Reply with ONLY this JSON, no other text:
 {{"events": [{{"title": "short headline", "text": "one or two plain-English sentences", "sources": ["https://..."]}}]}}"""
-    r = requests.post("https://api.anthropic.com/v1/messages", timeout=300, headers={
+    r = requests.post("https://api.anthropic.com/v1/messages", timeout=300, allow_redirects=False, headers={
         "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
         json={"model": NEWS_MODEL, "max_tokens": 3000, "messages": [{"role": "user", "content": prompt}],
               "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": 6}]})
@@ -546,6 +546,25 @@ def build_reports(close, weeks=WEEKS, today=None):
     return reps[::-1], str(c.index[-1].date())
 
 
+def reserve_news(week, prior, asof):
+    """Claim one attempt before billing, even if a later build or publish fails."""
+    import subprocess
+    from datetime import date
+    if not prior or week <= max(prior) or asof != os.getenv("TARGET_CLOSE"):
+        return False
+    days = (date.fromisoformat(asof) - date.fromisoformat(week)).days
+    if not 0 <= days <= 7 or os.getenv("GITHUB_REPOSITORY","").lower() != "717williamc/indexscope-v2":
+        return False
+    ref = "refs/tags/news-attempt-" + date.fromisoformat(week).isoformat()
+    def git(*args):
+        return subprocess.run(["git", "-C", os.environ["GITHUB_WORKSPACE"], *args],
+                              env={k:v for k,v in os.environ.items() if k not in
+                                   ("ANTHROPIC_API_KEY","FRED_API_KEY","SEC_CONTACT")},
+                              capture_output=True,timeout=45).returncode
+    # The workflow serializes refreshes. Only an explicit missing ref permits a push.
+    return git("ls-remote","--exit-code","origin",ref)==2 and git("push","origin","HEAD:"+ref)==0
+
+
 def build(out="weekly.html", js="weekly_latest.json", close=None, today=None):
     if close is None:
         print("Downloading ETFs and market gauges...")
@@ -580,7 +599,9 @@ def build(out="weekly.html", js="weekly_latest.json", close=None, today=None):
     if ai_key and reports and reports[0]["week"] not in news:
         print(f"Writing the news summary for the week ending {reports[0]['week']}...")
         try:
-            n = news_summary(ai_key, reports[0], reports[0].get("econ", []))
+            n = None
+            if reserve_news(reports[0]["week"], prior, asof):
+                n = news_summary(ai_key, reports[0], reports[0].get("econ", []))
             if n:
                 news[reports[0]["week"]] = n
                 with open(NEWS_FILE, "w") as fh:
