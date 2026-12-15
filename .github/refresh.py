@@ -1,4 +1,4 @@
-"""Build only from a verified completed upstream publication."""
+"""Build only from a validated independent V2 collection."""
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -61,6 +61,9 @@ def run():
         (base/'pins').write_bytes(pack(pins))
         refresh(base/'state',feed,base/'pins',receipt=receipt)
         promote(page,(base/'state/index.html').read_bytes())
+
+        from shutil import copyfile
+        copyfile(feed/'fundamentals_cache.json',Path(__file__).parent/'engine/fundamentals_cache.json')
 
 if __name__=='__main__':
     run()

@@ -1,0 +1,56 @@
+"""Standalone V2 collection. No upstream repository, workflow or published HTML."""
+import os, sys, subprocess, shutil, json
+from pathlib import Path
+from datetime import datetime, timezone, date
+from .export import c, require, PAGES, FULL
+from .schedule import target
+
+ENGINE=Path(__file__).resolve().parents[1]
+
+def capture(day, folder):
+    from refresh import read
+    previous=read(Path('index.html').read_bytes())
+    warnings=['Tracking cohorts retained · automatic recording disabled']
+    def run(script,*args,keys=(),optional=False):
+        env={k:v for k,v in os.environ.items() if k not in ('SEC_CONTACT','FRED_API_KEY','ANTHROPIC_API_KEY')}
+        env.update({k:os.environ[k] for k in keys if os.environ.get(k)})
+        env.update(PYTHONPATH=str(ENGINE),INDEXSCOPE_FULL_WATCHLIST=FULL)
+        print('Collecting',script,*args,flush=True)
+        result=subprocess.run([sys.executable,str(ENGINE/script),*args],cwd=folder,env=env,
+                              stdout=subprocess.DEVNULL if keys else None,
+                              stderr=subprocess.DEVNULL if keys else None)
+        if not optional:
+            require(result.returncode==0,script+' failed')
+        return result.returncode==0
+
+    for name in ('fundamentals_cache','track_record','fundamentals_backtest','backtest_summary','etf_summary'):
+        shutil.copyfile(ENGINE/(name+'.json'),folder/(name+'.json'))
+    (folder/'prior.json').write_text(json.dumps(previous['library']['weekly']['reports']))
+    run('sp500_screener.py','--html','index.html')
+    cache=folder/'fundamentals_cache.json'
+    old=json.loads(cache.read_bytes())
+    contact='@' in os.getenv('SEC_CONTACT','')
+    if contact and (date.fromisoformat(day)-date.fromisoformat(old['fetched'])).days>=7:
+        success=run('fundamentals.py','--fetch',keys=('SEC_CONTACT',),optional=True)
+        updated=json.loads(cache.read_bytes()) if success else None
+        if not updated or len(updated['companies'])<len(old['companies']):
+            shutil.copyfile(ENGINE/cache.name,cache)
+            warnings.append('SEC refresh incomplete · retained financial statements')
+    if not contact:
+        warnings.append('SEC contact unavailable · cached financial statements, no insider update')
+    run('fundamentals.py','--build')
+    if contact and not run('insiders.py',keys=('SEC_CONTACT',),optional=True):
+        (folder/'insiders_latest.json').unlink(missing_ok=True)
+        warnings.append('Insider retrieval failed')
+    run('watchlist.py')
+    run('weekly.py',keys=('FRED_API_KEY',))
+    latest=json.loads((folder/'weekly_latest.json').read_bytes())
+    if not latest.get('econ'):
+        warnings.append('No economic releases available for latest report')
+    if not latest.get('news'):
+        warnings.append('No news summary available for latest report')
+    names=[k+'.html' for k in PAGES]+[FULL,'track_record.json']
+    return {k:c.digest((folder/k).read_bytes()) for k in names},dict(
+        session=day,revision=os.getenv('GITHUB_SHA'),run=os.getenv('GITHUB_RUN_ID'),
+        checked=datetime.now(timezone.utc).isoformat(),warnings=warnings,
+        evidence='Independent V2 collection · Yahoo Finance via yfinance, Wikipedia, dated SEC cache · same-run hashes')
