@@ -1,5 +1,5 @@
 """Build only from a validated independent V2 collection."""
-import json
+import json, os
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,11 +15,11 @@ def read(raw):
 def picks(d):
     return [{k:r[k] for k in ('date','rule','picks')} for r in d['cohorts']]
 
-def promote(page, raw):
+def promote(page, raw, enrich=False):
     original = page.read_bytes()
     old, new = read(original), read(raw)
     a,b = old['monitor']['current'], new['monitor']['current']
-    require(b['asof'] > a['asof'] and b['method']==a['method'], 'Date or methodology mismatch')
+    require((b['asof'] > a['asof'] or (enrich and b['asof']==a['asof'])) and b['method']==a['method'], 'Date or methodology mismatch')
     require(new['fetched'] >= old['fetched'] and all(r in picks(new) for r in picks(old)), 'Cache or picks regressed')
     require(len(new['experimental']['weights'])==8 and (not old['confirmed'] or new['confirmed']), 'Coverage')
     sources = {r['name']:r for r in a['sources']}
@@ -31,7 +31,12 @@ def promote(page, raw):
             b['changed'].append(r['name'])
         if r['count']<prior['count']:
             new['monitor']['alerts'].append(r['name']+' row count decreased')
-    new['movement']=changes(old['experimental'],new['experimental'])
+    base=old
+    if b['asof']==a['asof']:
+        require(new['technical']==old['technical'], 'Session mismatch')
+        previous=next(r for r in old['monitor']['history'] if r['asof']<a['asof'])
+        base=read((page.parent/'versions'/previous['id']/'index.html').read_bytes())
+    new['movement']=changes(base['experimental'],new['experimental'])
     key=c.digest(original)
     new['monitor']['history']=[dict(a,id=key),*old['monitor']['history']]
     before, tail=original.split(marker,1)
@@ -50,7 +55,9 @@ def promote(page, raw):
 def run():
     page=Path('index.html')
     day=target(datetime.now(timezone.utc))
-    if not day or read(page.read_bytes())['technical']>=day:
+    enrich=os.getenv('ENRICH')=='yes'
+    current=read(page.read_bytes())['technical']
+    if not day or current>day or (current==day and not enrich):
         print('No new session due')
         return
     with TemporaryDirectory() as tmp:
@@ -60,7 +67,7 @@ def run():
         pins,receipt=capture(day,feed)
         (base/'pins').write_bytes(pack(pins))
         refresh(base/'state',feed,base/'pins',receipt=receipt)
-        promote(page,(base/'state/index.html').read_bytes())
+        promote(page,(base/'state/index.html').read_bytes(),enrich)
 
         from shutil import copyfile
         copyfile(feed/'fundamentals_cache.json',Path(__file__).parent/'engine/fundamentals_cache.json')

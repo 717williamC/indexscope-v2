@@ -552,6 +552,7 @@ def build(out="weekly.html", js="weekly_latest.json", close=None, today=None):
         close = download()
     reports, asof = build_reports(close, today=today)
     fred_key = os.environ.get("FRED_API_KEY", "").strip()
+    hist = {}
     if fred_key and reports:
         print("Downloading economic releases from FRED...")
         try:
@@ -560,6 +561,8 @@ def build(out="weekly.html", js="weekly_latest.json", close=None, today=None):
                 rep["econ"] = econ_for_week(hist, rep["week"])
         except Exception as e:  # noqa: BLE001
             print(f"  Economic data skipped ({e})")
+    with open("fred-status.json","w") as status:
+        json.dump(dict(received=sum(not v.empty for v in hist.values()),expected=len(FRED_SERIES)+2),status)
     with open("prior.json") as fh:
         prior = {r["week"]:r for r in json.load(fh)}
     for report in reports:

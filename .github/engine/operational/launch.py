@@ -30,7 +30,8 @@ def capture(day, folder):
     cache=folder/'fundamentals_cache.json'
     old=json.loads(cache.read_bytes())
     contact='@' in os.getenv('SEC_CONTACT','')
-    if contact and (date.fromisoformat(day)-date.fromisoformat(old['fetched'])).days>=7:
+    print('SEC configured',contact,'FRED configured',bool(os.getenv('FRED_API_KEY')),'AI configured',os.getenv('AI_CONFIGURED'),flush=True)
+    if contact and (os.getenv('ENRICH')=='yes' or (date.fromisoformat(day)-date.fromisoformat(old['fetched'])).days>=7):
         success=run('fundamentals.py','--fetch',keys=('SEC_CONTACT',),optional=True)
         updated=json.loads(cache.read_bytes()) if success else None
         if not updated or len(updated['companies'])<len(old['companies']):
@@ -44,6 +45,10 @@ def capture(day, folder):
         warnings.append('Insider retrieval failed')
     run('watchlist.py')
     run('weekly.py',keys=('FRED_API_KEY',))
+    series=json.loads((folder/'fred-status.json').read_text())
+    print('FRED series received',series['received'],'of',series['expected'])
+    if series['received']<series['expected']:
+        warnings.append('Incomplete FRED refresh · retained dated releases where available')
     latest=json.loads((folder/'weekly_latest.json').read_bytes())
     if not latest.get('econ'):
         warnings.append('No economic releases available for latest report')
@@ -53,4 +58,4 @@ def capture(day, folder):
     return {k:c.digest((folder/k).read_bytes()) for k in names},dict(
         session=day,revision=os.getenv('GITHUB_SHA'),run=os.getenv('GITHUB_RUN_ID'),
         checked=datetime.now(timezone.utc).isoformat(),warnings=warnings,
-        evidence='Independent V2 collection · Yahoo Finance via yfinance, Wikipedia, dated SEC cache · same-run hashes')
+        fred=series,evidence='Independent V2 collection · Yahoo Finance via yfinance, Wikipedia, dated SEC cache · same-run hashes')

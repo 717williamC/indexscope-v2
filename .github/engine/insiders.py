@@ -107,8 +107,7 @@ def parse_form4(xml_text):
 # ---------------------------------------------------------------- live: recent filings
 def recent_filings(sess, cik, since):
     r = get(sess, f"https://data.sec.gov/submissions/CIK{int(cik):010d}.json")
-    if r.status_code != 200:
-        return []
+    r.raise_for_status()
     rec = r.json().get("filings", {}).get("recent", {})
     out = []
     for form, filed, acc, doc in zip(rec.get("form", []), rec.get("filingDate", []),
@@ -176,12 +175,14 @@ def live(contact, table=None, cache_path=CACHE, out=OUT, today=None):
                 if f["acc"] in cache:
                     continue
                 r = get(sess, xml_url(cik, f["acc"], f["doc"]))
-                buys = parse_form4(r.text) if r.status_code == 200 else []
+                r.raise_for_status()
+                buys = parse_form4(r.text)
                 cache[f["acc"]] = {"cik": int(cik), "filed": f["filed"], "buys": buys}
                 new += 1
                 if new % 200 == 0:
                     save_cache(cache, cache_path)
         except Exception as e:  # noqa: BLE001
+            done = False
             print(f"  {ticks[0]}: skipped ({e})")
         if i % 100 == 0:
             print(f"  {i} / {len(by_cik)} companies, {new} new filings read")
