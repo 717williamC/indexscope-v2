@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-LbVzAQ32GqniHmGjIr4qP1pgqJkXfZUk7ZFyDEMuFYA=' 'sha256-XolCs++Mdz9dw1HRJDcD8PvCZSI2fpjEb5bxIc5AmUg='; base-uri 'none'; form-action 'none'">
+<title>IndexScope V2 Research Platform</title>
+<link rel="stylesheet" href="styles.css">
+<body>
+<section id="start">
+<strong>INDEXSCOPE V2 &nbsp; / &nbsp; RESEARCH PLATFORM</strong>
+<h1>Open your dashboard</h1>
+<p>Choose your IndexScope Full Offline or Complete Private ZIP to explore the models, company research and weekly reports. Leave the ZIP compressed.</p>
+<label for="file">Private dashboard ZIP</label>
+<input type="file" id="file" accept=".zip">
+<div role="alert" id="failure"></div>
+<p>Your data stays in this browser tab. Open the ZIP again after refreshing or switching devices.</p>
+<a href="./#learn">Open Learn &amp; Methodology without a ZIP →</a>
+</section>
+<template id="shell">
+<a class="skip" href="#content">Skip navigation</a>
+<aside id="rail">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#54e7c9" d="M1 26V16l7-5v15zm10 0V12l7-5v19zm10 0V8l7-5v23z"/></svg>IndexScope</div>
+<nav aria-label="Research sections"></nav>
+<footer>S&amp;P 500 Research<br>V2 Research Platform</footer>
+</aside>
+<main>
+<header><button id="menu" aria-expanded="false" aria-controls="rail" aria-label="Navigation">☰</button><b>S&amp;P 500</b><span class="muted"> / &nbsp;Research workspace</span><button id="sources"></button></header>
+<div id="health" role="status" hidden></div>
+<div role="note" style="margin:12px 3%;font-size:13px;overflow-wrap:anywhere" aria-label="Data credits">This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.<details><summary>Sources and licenses</summary><p>U.S. economic releases via FRED, Federal Reserve Bank of St. Louis. Changes and summaries calculated by the original producer. U.S. Bureau of Labor Statistics <a href="https://fred.stlouisfed.org/series/CPIAUCSL">CPIAUCSL</a>, <a href="https://fred.stlouisfed.org/series/CPILFESL">CPILFESL</a>, <a href="https://fred.stlouisfed.org/series/PAYEMS">PAYEMS</a>, <a href="https://fred.stlouisfed.org/series/UNRATE">UNRATE</a> · U.S. Bureau of Economic Analysis <a href="https://fred.stlouisfed.org/series/PCEPILFE">PCEPILFE</a>, <a href="https://fred.stlouisfed.org/series/A191RL1Q225SBEA">A191RL1Q225SBEA</a> · U.S. Census Bureau <a href="https://fred.stlouisfed.org/series/RSAFS">RSAFS</a> · U.S. Employment and Training Administration <a href="https://fred.stlouisfed.org/series/ICSA">ICSA</a></p><p>Constituent names, sectors and symbols adapted from Wikipedia contributors, <a href="https://en.wikipedia.org/wiki/List_of_S%26P_500_companies">List of S&amp;P 500 companies</a>. Symbols normalized for lookup. Adapted text under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Market observations from Yahoo Finance through yfinance. Company filings via SEC EDGAR.</p></details></div><details id="versions" class="guide"><summary>Snapshot history &amp; methodology</summary><div id="archive"></div></details><section id="content" tabindex="-1"></section>
+</main>
+<dialog aria-labelledby="title"><button id="close" aria-label="Close">×</button><h2 id="title"></h2><div id="detail"></div></dialog>
+</template>
+<script type="module" src="open.js"></script></body></html>
