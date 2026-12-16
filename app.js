@@ -1,7 +1,249 @@
 function pastDeadline(){return Date.now() >= Date.parse(D.monitor.current.deadline)}
 "use strict";
 const $ = (id) => document.getElementById(id);
-const D = JSON.parse($("snapshot").textContent);
+// Presentation only. Leave the embedded producer payload and its scores untouched.
+function reviewedView(data) {
+  const meta = document.getElementById("review-dates");
+  const audit = meta ? JSON.parse(meta.textContent) : null;
+  if (
+    !audit ||
+    audit.source !== data.experimental?.inputs?.fundamental ||
+    audit.date !== data.fundamental
+  ) {
+    data.monitor.alerts.push(
+      "Share dates not reviewed for this version · reported valuations only",
+    );
+    return data;
+  }
+  const candidate =
+    audit.candidate?.date === data.technical &&
+    (audit.yahoo
+      ? new URLSearchParams(location.search).get("inputs") !== "original"
+      : new URLSearchParams(location.search).get("inputs") === "reviewed");
+  if (candidate)
+    data = { ...data, experimental: audit.candidate, movement: null };
+  const age = (d) =>
+    d ? (Date.parse(data.technical) - Date.parse(d)) / 86400000 : Infinity;
+  const mask = (r, keys) =>
+    keys.split(" ").forEach((k) => {
+      if (k in r) r[k] = null;
+    });
+  const funds = {};
+  let hidden = 0,
+    old = 0;
+  for (const [t, original] of Object.entries(data.library.funds)) {
+    const r = { ...original, ...audit.patch?.[t] },
+      d = audit.dates[t],
+      notes = [];
+    if (
+      !(
+        r.mcap > 0 &&
+        r.price > 0 &&
+        r.mcap / r.price >= 1e6 &&
+        age(d) >= 0 &&
+        age(d) <= 365
+      )
+    ) {
+      mask(r, "mcap pe pb ps ev_ebitda fcf_yield");
+      notes.push(
+        "Valuation withheld · " +
+          (d ? "share count dated " + d : "no share count"),
+      );
+      hidden++;
+    }
+    if (!(age(r.period) >= 0 && age(r.period) <= 365)) {
+      mask(
+        r,
+        "pe ps ev_ebitda fcf_yield gross_m op_m net_m roic roe cash_conv int_cov netdebt_ebitda",
+      );
+      notes.push("Trailing financials missing or over a year old");
+      old++;
+    }
+    for (const [prefix, key] of [
+      ["rev", "revenue"],
+      ["eps", "netinc"],
+    ]) {
+      const dates = Object.keys(r.hist[key] || {}).sort();
+      for (const years of [1, 3]) {
+        const tail = dates.slice(-years - 1);
+        if (
+          tail.length !== years + 1 ||
+          age(tail.at(-1)) > 550 ||
+          age(tail.at(-1)) < 0 ||
+          tail
+            .slice(1)
+            .some((v, i) => Math.abs(age(tail[i]) - age(v) - 365) > 45)
+        )
+          r[prefix + "_g" + years] = null;
+      }
+    }
+    const gaps = audit.omit?.[t] || [];
+    if (gaps.includes("debt")) {
+      mask(r, "debt_eq ev_ebitda netdebt_ebitda roic");
+      notes.push("Debt components unavailable");
+    }
+    if (gaps.includes("capex") && !r.fin) {
+      r.fcf_yield = null;
+      notes.push("Trailing capex unavailable");
+    }
+    if (gaps.includes("da") && !r.fin) {
+      mask(r, "ev_ebitda netdebt_ebitda");
+      notes.push("D&A unavailable");
+    }
+    if (r.capBasis) notes.push(r.capBasis);
+    else if (audit.docs?.[t]?.equivalent)
+      notes.push("SEC cover-based cap estimate · " + d);
+    if (audit.yahoo) {
+      for (const [name, used, reported] of [
+        ["P/B", r.pb, r.providerPB],
+        ["P/E", r.pe, r.providerPE],
+      ]) {
+        if (used > 0 && reported > 0 && Math.abs(reported / used - 1) > 0.2)
+          notes.push(
+            name + " differs from Yahoo by over 20% · SEC denominator used",
+          );
+      }
+      if (r.barNote && !["history", "regularMarketPrice"].includes(r.barNote))
+        notes.push("Daily chart · " + r.barNote);
+    }
+    if (!r.fin && r.debt_eq < 0) r.debt_eq = null;
+    r.review = notes.join(" · ");
+    funds[t] = r;
+  }
+  const keys = [
+    "pe",
+    "pb",
+    "ps",
+    "roe",
+    "netdebt_ebitda",
+    "Quality",
+    "Value",
+    "Growth",
+    "Strength",
+    "Overall",
+    "rank",
+    "sector_rank",
+    "flags",
+  ];
+  const median = (vs) => {
+    vs = vs.filter(Number.isFinite).sort((a, b) => a - b);
+    let n = vs.length;
+    return n ? (vs[Math.floor(n / 2)] + vs[Math.floor((n - 1) / 2)]) / 2 : null;
+  };
+  function aggregate(row) {
+    const a = Object.values(funds).filter((r) => !row.s || r.sector === row.s),
+      out = { ...row };
+    for (const k of ["pe", "ev_ebitda", "fcf_yield", "op_m", "roe", "rev_g1"]) {
+      out[k] = median(
+        a.map((r) =>
+          /REIT/i.test(r.industry) &&
+          ["ev_ebitda", "fcf_yield", "op_m"].includes(k)
+            ? null
+            : ["pe", "ev_ebitda"].includes(k) && !(r[k] > 0)
+              ? null
+              : r[k],
+        ),
+      );
+    }
+    return out;
+  }
+  // Breadth is conditional on having an observable moving-average flag.
+  function breadth(rows, key) {
+    const available = rows.filter((r) => typeof r[key] === "boolean");
+    return available.length
+      ? Math.round(
+          (1000 * available.filter((r) => r[key]).length) / available.length,
+        ) / 10
+      : null;
+  }
+  const sector = data.sector
+    .map((row) => {
+      const a = data.equities.filter((r) => r.s === row.s);
+      return {
+        ...row,
+        a200: breadth(a, "a200"),
+        a50: breadth(a, "a50"),
+        n200: a.filter((r) => typeof r.a200 === "boolean").length,
+      };
+    })
+    .sort((a, b) => (b.a200 ?? -1) - (a.a200 ?? -1));
+  const project = (r) => ({
+    ...r,
+    ...Object.fromEntries(
+      keys.filter((k) => k in r).map((k) => [k, funds[r.t]?.[k] ?? null]),
+    ),
+    ...Object.fromEntries(
+      Object.entries({
+        Q: "Quality",
+        V: "Value",
+        S: "Strength",
+        G: "Growth",
+        O: "Overall",
+      })
+        .filter(([k]) => audit.yahoo && k in r)
+        .map(([k, v]) => [k, funds[r.t]?.[v] ?? null]),
+    ),
+    review: funds[r.t]?.review,
+  });
+  const lib = data.library;
+  const lists = Object.fromEntries(
+    Object.entries(lib.lists).map(([k, a]) => [k, a.map(project)]),
+  );
+  const alerts = [
+    ...(audit.features
+      ? [
+          "Daily chart history through " +
+            Object.values(audit.features)[0].date +
+            " · " +
+            Object.keys(audit.features).length +
+            " securities · adjustment basis unverified",
+        ]
+      : []),
+    ...(audit.candidate
+      ? [
+          candidate
+            ? audit.candidate.version +
+              " · corrected inputs, unchanged formulas"
+            : "Original scores · reviewed valuation display includes class estimates",
+        ]
+      : []),
+    ...(audit.yahoo
+      ? [
+          "Yahoo quotes " +
+            audit.yahoo.coverage +
+            " / " +
+            data.equities.length +
+            " · watchlist membership and commentary retain publication inputs",
+        ]
+      : []),
+    ...data.monitor.alerts,
+    hidden +
+      " caps withheld · " +
+      old +
+      " trailing periods missing or stale · original scores retain producer inputs",
+  ];
+  return {
+    ...data,
+    sector,
+    breadth: {
+      ...data.breadth,
+      a200: breadth(data.equities, "a200"),
+      a50: breadth(data.equities, "a50"),
+      m50: breadth(data.equities, "m"),
+    },
+    monitor: { ...data.monitor, alerts },
+    watch: (data.watch || []).map(project),
+    funds: data.funds.map(project),
+    library: {
+      ...lib,
+      funds,
+      lists,
+      sectors: lib.sectors.map(aggregate),
+      market: aggregate(lib.market),
+    },
+  };
+}
+const D = reviewedView(JSON.parse($("snapshot").textContent));
 const NA = "Unavailable";
 const esc = (x) =>
   String(x ?? NA).replace(
@@ -29,7 +271,7 @@ const pages = [
   "Fundamental Research",
   "Sector Rotation",
   "Strategy Models",
-  "Quant Lab · Locked",
+  "Quant Lab",
   "Recorded Picks",
 ];
 const routes = [
@@ -95,7 +337,7 @@ const feeds = [
   ["Weekly", D.weekly.week, list(D.weekly.summary).length, 10],
   ["Watchlist", D.watchDate, D.watch.length],
   ["Watchlist fundamentals", D.watchFund, D.watch.length],
-  ["Insiders", D.insider.asof, D.insider.complete, 4],
+  ["Insiders", D.insider.asof, D.monitor.alerts.some(x=>x.includes("Insider raw feed unavailable"))?0:D.insider.complete, 4],
   ["Tracking", last, D.cohorts.length, 40],
 
 ];
@@ -231,7 +473,7 @@ function overview() {
     })
     .join("")}</div>
  <div class="grid"><article id="chart" class="panel"></article><article class="panel"><div class="between"><h2>Market breadth</h2><em>${fmt(b.n)} stocks</em></div>
- <div class="breadth"><div class="ring" style="--n:${num(b.a200) ? b.a200 : 0}%"><strong>${num(b.a200) ? b.a200 + "%" : "N/A"}</strong></div><div><b>Above 200-day SMA</b><p>Share of screened stocks</p></div></div>
+ <div class="breadth"><div class="ring" style="--n:${num(b.a200) ? b.a200 : 0}%"><strong>${num(b.a200) ? b.a200 + "%" : "N/A"}</strong></div><div><b>Above 200-day SMA</b><p>${b.a200===null?"No valid flags":D.sector[0]?.n200!=null?D.equities.filter(r=>typeof r.a200==="boolean").length+" valid observations":"Share of screened stocks"}</p></div></div>
  ${meter("Above 50-day SMA", b.a50)}${meter("50-day above 200-day", b.m50)}${meter("8-day above 21-day EMA", b.e821)}
  <div class="between">52-week highs / lows · ${fmt(D.hl)}d <b>${fmt(b.hi)} / ${fmt(b.lo)}</b></div></article>
  <article class="panel"><div class="between"><h2>Legacy leaders</h2><a href="#opportunities">Explore models →</a></div>
@@ -244,7 +486,7 @@ function overview() {
      )
      .join("") || NA
  }</article>
- <article class="panel"><div class="between"><h2>Sector breadth</h2><a href="#sectors">Explore →</a></div><p>Above 200-day SMA · Leading sectors</p>${
+ <article class="panel"><div class="between"><h2>Sector breadth</h2><a href="#sectors">Explore →</a></div><p>Above 200-day SMA · Ranked by breadth</p>${
    D.sector
      .slice(0, 5)
      .map((r) => meter(r.s, r.a200))
@@ -282,7 +524,7 @@ function table(data, cols) {
   let sort = "",
     dir = 1;
   $("table").innerHTML =
-    '<div class="between"><input type="search" id="query" aria-label="Filter rows" placeholder="Filter rows…"><span id="count" aria-live="polite"></span></div><div class="scroll" tabindex="0"><table><caption></caption><thead></thead><tbody></tbody></table></div>';
+    '<div class="between"><input type="search" id="query" aria-label="Filter rows" placeholder="Ticker, name or value…"><span id="count" aria-live="polite"></span></div><div class="scroll" tabindex="0"><table><caption></caption><thead></thead><tbody></tbody></table></div>';
   const root = $("table").querySelector("table");
   root.caption.textContent = document.querySelector("h1").textContent;
   const filtered = cols.mp !== undefined;
@@ -315,7 +557,7 @@ function table(data, cols) {
   function draw() {
     let rows = data.filter((r) =>
       (!$("tableSector") || !$("tableSector").value || r[field]===$("tableSector").value) &&
-      keys.some((k) =>
+      [...keys,"t","n","name"].some((k) =>
         String(r[k] ?? "")
           .toLowerCase()
           .includes($("query").value.trim().toLowerCase()),
@@ -376,7 +618,8 @@ function table(data, cols) {
                 if (k === "sample") v = sparkline(r);
                 if (k === "link") v = chartLink(r.t);
                 if (k === "t" && x && cols !== sectorCols && cols.t !== "ETF")
-                  v = `<button data-t="${esc(x)}">${v}</button>`;
+                  v = `<button data-t="${esc(x)}">${v}</button>` +
+                    (report && D.library?.stocks?.[x] ? `<a class="eqAdd" href="#compare/${encodeURIComponent(x)}" aria-label="Compare ${esc(x)}">vs</a>` : "");
                 if (["close", "c"].includes(k)) v = money(x);
                 if (["chg", "avg", "r1", "r3", "r12"].includes(k))
                   v = change(x);
@@ -457,7 +700,7 @@ function render() {
     stamp(2) + " · " + stamp(3),
     stamp(1),
     "Experimental hypotheses · No validated signals or performance",
-    "Separate product · Access disabled",
+    "Private research · Experimental comparisons",
     stamp(8), stamp(4), stamp(5) + " · " + stamp(7),
   ][i];
   $("content").innerHTML =
@@ -585,7 +828,7 @@ function render() {
           {
             s: "Sector",
             n: "Stocks",
-            a200: "Above 200d %",
+            ...(D.sector[0]?.n200!=null?{n200:"Valid 200d"}:{}),a200: "Above 200d %",
             a50: "Above 50d %",
             chg: "Mean day %",
           },
@@ -599,7 +842,7 @@ function render() {
       modelCards();
       break;
     case 6:
-      $("body").innerHTML = '<article class="panel"><h2>IndexScope Quant Lab</h2><p>Restricted · Historical testing and prospective evaluation require independently verified inputs. No connection to this research snapshot.</p></article>';
+      quantLab();
       break;
     case 7:
       tracking();
@@ -1617,8 +1860,8 @@ const fundMeasures = {
   Growth: {
     rev_g1: "Revenue 1y %",
     rev_g3: "Revenue 3y CAGR %",
-    eps_g1: "EPS 1y %",
-    eps_g3: "EPS 3y CAGR %",
+    eps_g1: "Net income 1y %",
+    eps_g3: "Net income 3y CAGR %",
     op_m_chg: "Margin Δ pp",
     share_chg3: "Shares 3y %",
   },
@@ -1636,7 +1879,7 @@ function fundamentalTools() {
     .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity))
     .map((r) => ({
       ...scaleFund(r),
-      warnings: list(r.flags).join(" · ") || "None reported",
+      warnings: [...list(r.flags),r.review].filter(Boolean).join(" · ") || "None reported",
     }));
   const lead = {
     t: "Ticker",
@@ -1653,7 +1896,7 @@ function fundamentalTools() {
     Growth: "Growth",
   };
   const note =
-    "Legacy producer metrics · Fiscal periods vary · Cache " +
+    (L.funds[Object.keys(L.funds)[0]]?.capBasis?"Recalculated pillars · ":"Original scores · ")+"Screened valuation medians · Fiscal periods vary · Cache " +
     D.fetched +
     " · Filing times unverified";
   groups([
@@ -1805,8 +2048,8 @@ function etfTools() {
     r1: "1M %",
     r3: "3M %",
     r12: "12M %",
-    rk: "Rank",
-    sc: "Score",
+    rk: "Sector rank",
+    sc: "ETF score %",
     above: "vs 200d",
     cross: "50 vs 200",
     month: "vs 10M",
@@ -2182,6 +2425,7 @@ function company(names) {
       },
       "Valuation & fundamentals": {
         "Fiscal period": esc(f.period),
+        "Data checks": esc(f.review||"See source status"),
         "P/E": decimal(f.pe),
         "Price / book": decimal(f.pb),
         "Price / sales": decimal(f.ps),
@@ -2383,6 +2627,162 @@ if (!checkDeadline()) {
   const timer = setInterval(() => { if (checkDeadline()) clearInterval(timer); }, 60000);
 }
 
+// Quant Lab module
+// Private review view. Optional aggregate bundle is supplied only at build time.
+function quantLab(){
+  const mount=$("body"), raw=document.getElementById("lab-aggregate");
+  const studies=raw?JSON.parse(raw.textContent):[];
+  let data=studies[0];
+  const options=(values)=>values.map(x=>`<option>${esc(x)}</option>`).join("");
+  const pct=x=>Number.isFinite(x)?(100*x).toFixed(2)+"%":"Unavailable";
+  const pp=x=>Number.isFinite(x)?(x>=0?"+":"")+(100*x).toFixed(2)+" pp":"Unavailable";
+  const value=x=>Number.isFinite(x)?x.toFixed(2):"Unavailable";
+  function grid(labels,rows){
+    return '<div class="scroll" tabindex="0"><table><thead><tr>'+labels.map(k=>'<th scope="col">'+esc(k)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+  }
+  mount.innerHTML=`<article class="panel"><label>Research view &nbsp;<select id="labMode">${options(["Preliminary history","Prospective tracking","Synthetic accounting",...(data?.results[0].detail?["Matched analysis"]:[])])}</select></label></article><div id="labArea"></div>`;
+  const area=$("labArea");
+  function analysis(){
+    const label=r=>r.model+" · "+r.period+" · "+r.size;
+    const fine=x=>(100*x).toFixed(3)+" pp";
+    const prob=x=>x.toFixed(3);
+    const wins=data.results.map((r,i)=>i).filter(i=>data.results[i].stats[10].excess.EW>0);
+    area.innerHTML=`<p class="warning"><b>Exploratory only · 2010 to March 2020</b> · Later survivors and sector labels, uncertain corporate actions and ticker continuity. The five positive spreads were selected after observing the results. No independent holdout.</p>
+    <article class="panel"><h2>What survived costs?</h2>
+    <p>Equal-weight portfolios versus the same strategy’s eligible universe, rebalanced on the same dates without benchmark fees. Positive means a higher compound annual return. All returns below use 10 bp per side unless specified.</p>
+    <label>Sample <select id="deepSample">${options(["434 · Discontinuities excluded","441 · Original diagnostic"])}</select></label>
+    <p><b>Five positive spreads in each sample. None statistically significant.</b> At 25 bp only the quarterly 10-stock Residual Momentum portfolio stays ahead. The benchmark contains later survivors too. The control helps isolate selection within that sample but cannot establish historical investability.</p>
+    <div id="deepWins"></div><p>Intervals test the annualized return gap, not the Sharpe ratio. The 95% intervals are pointwise. Two-sided p-values use paired daily log returns, a 63-session Newey–West estimate and a delta approximation. Holm correction covers all 18 portfolios within each sample and fee. It cannot repair data bias or selection across samples.</p>
+    <details><summary>25 bp results and sampling sensitivity</summary><div id="deepFees"></div></details>
+    <details><summary>Can the history extend beyond March 2020?</summary><p>Stock-only files reach 14 Dec 2026. They lack matching benchmark paths, documented adjustments and historical membership. A newer SPY file ends 5 Feb 2025 but its RSP file is empty. Direct price probes were rate limited. Usage rights and action histories still need reconciliation before extending the matched study. No series were spliced.</p></details>
+    <p><a href="./diagnostics.csv" download>Download all 36 comparisons</a> · <a href="./analysis.md" download>Read methods and data assessment</a></p></article>
+    <article class="panel"><h2>Explore a portfolio</h2><label>Configuration <select style="max-width:100%" id="deepChoice">${options(data.results.map(label))}</select></label>
+    <div id="deepBody"></div></article>`;
+    const sample=$("deepSample"),choice=$("deepChoice");
+    sample.selectedIndex=studies.indexOf(data);
+    choice.selectedIndex=wins[0];
+    function show(){
+      const doc=studies[sample.selectedIndex],rows=doc.results;
+      $("deepWins").innerHTML=grid(["Positive at 10 bp","Net CAGR","Eligible","Excess","Sharpe","Max drawdown","95% interval (pp)","p","Holm p"],wins.map(i=>{
+        const r=rows[i],s=r.stats[10],t=r.detail.test;
+        return [label(r),pct(s.cagr),pct(r.benchmarks.EW.cagr),pp(s.excess.EW),value(s.sharpe),pct(s.max_drawdown),value(100*t.low)+" to "+value(100*t.high),prob(t.p),prob(t.holm)];
+      }));
+      $("deepFees").innerHTML=grid(["Configuration","434 at 10","441 at 10","434 at 25","441 at 25","Selected 25 bp p","Holm p"],wins.map(i=>[label(rows[i]),...[10,25].flatMap(c=>studies.map(d=>fine(d.results[i].stats[c].excess.EW))),prob(rows[i].test25.p),prob(rows[i].test25.holm)]));
+      const idx=choice.selectedIndex,r=rows[idx],d=r.detail,s=r.stats[10];
+      const max=Math.max(...d.line.flatMap(p=>p.slice(1)),1);
+      function curve(k,color){
+        const points=[[0,166-150/max],...d.line.map((p,i)=>[(i+1)*600/d.line.length,166-150*p[k]/max])];
+        return `<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="${k===2?'6 3':'none'}" points="${points.map(x=>x.join(',')).join(' ')}"/>`;
+      }
+      const detailTable=arr=>grid(["Window","Days","Net return","EW return","Return gap","Annual log contribution"],arr.map(([k,n,a,b,v])=>[k,n,pct(a),pct(b),pp(a-b),pp(v)]));
+      const bar=(v,scale)=>`<div style="height:10px;background:#ecf1f4;position:relative"><div style="position:absolute;left:${v<0?50-48*Math.abs(v)/scale:50}%;height:100%;background:${v<0?'#ac4932':'#047665'};width:${48*Math.abs(v)/scale}%"></div></div>`;
+      const scale=Math.max(...d.annual.map(x=>Math.abs(x[2]-x[3])),.001);
+      const outcome=d.line.at(-1);
+      $("deepBody").innerHTML=`<h3>Growth of $1 · month-end marks</h3>
+      <p>Solid teal · portfolio $${value(outcome[1])} &nbsp; Dashed gray · eligible $${value(outcome[2])}</p>
+      <svg style="width:100%;max-width:850px;display:block" viewBox="-4 0 610 194" role="img" aria-label="Monthly growth of one dollar. Portfolio ends at ${value(outcome[1])}, matched universe at ${value(outcome[2])}."><path d="M0 166H600M0 ${166-150/max}H600" stroke="#cad6de"/>${curve(2,"#526580")}${curve(1,"#047665")}<g font-size="12" fill="#536479"><text y="186">Jan 2010</text><text x="292" y="186">2015</text><text x="540" y="186">Mar 2020</text></g></svg>
+      <p>Matched benchmark Sharpe ${value(r.benchmarks.EW.sharpe)}, drawdown ${pct(r.benchmarks.EW.max_drawdown)}. Unadjusted p at 21 / 63 / 126 lags · ${[d.p21,d.test.p,d.p126].map(prob).join(" / ")}.</p>
+      <h3>Size and cost sensitivity</h3>${grid(["Holdings","434 excess","441 excess","Gross gap","10 bp gap","25 bp gap","50 bp gap","Annual turnover","Sharpe","Drawdown"],rows.map((v,i)=>[v,i]).filter(([v])=>v.model===r.model&&v.period===r.period).map(([v,i])=>[v.size,...studies.map(z=>pp(z.results[i].stats[10].excess.EW)),...[0,10,25,50].map(c=>fine(v.stats[c].excess.EW)),pct(v.stats[10].annual_turnover),value(v.stats[10].sharpe),pct(v.stats[10].max_drawdown)]))}
+      <p>Two-sided annual turnover includes entry. A full replacement trades about 200% of capital. The cost scenarios charge purchases and sales separately.</p>
+      <h3>When did the portfolio lead?</h3>${detailTable(d.blocks)}
+      <p>Calendar return gap vs eligible universe · percentage points, left of center means a shortfall.</p>
+      ${d.annual.map(([yr,n,a,b])=>`<div style="display:grid;grid-template-columns:78px 1fr 86px;align-items:center;margin:6px 0"><span>${yr}</span>${bar(a-b,scale)}<b style="text-align:right">${pp(a-b)}</b></div>`).join("")}
+      <details><summary>Annual returns</summary>${detailTable(d.annual)}</details>
+      <h3>Market environments</h3>${detailTable(d.regimes)}
+      <p>Each row compounds only days with that prior-close condition. Trend uses SPY’s 200-session mean. Volatility uses 21 daily returns annualized. Each pair partitions all days. The pairs overlap each other. Annual log contributions add within a pair, unlike compounded gaps.</p>
+      <h3>Sector concentration</h3><p>Average effective sector count ${value(d.effective)} · calculated daily as one divided by summed squared sector weights. Classifications are retrospective.</p>
+      ${grid(["Sector","Mean","Eligible mean","Peak","Active log contribution"],d.sector.map(([name,w,b,p,c])=>[name,pct(w),pct(b),pct(p),pp(c)]))}
+      <h3>Dependence on exceptional stocks</h3><p>Largest own-book contributors · ${d.winners.map(esc).join(", ")}. Replace their target weights with zero-yield cash, recalculate trading costs and leave the eligible control intact. These are hindsight stress tests, not alternative signals.</p>
+      ${grid(["Scenario","Annual excess vs EW"],[["Original",pp(s.excess.EW)],...[1,3,5].map((n,i)=>["Without top "+n,pp(d.shocks[i])])])}
+      <p>Contributions are annual log percentage points. Active includes omitted benchmark names. Fees contribute ${pp(d.fees)} separately. Together these reconcile to annual log relative growth, not the simple CAGR gap.</p>
+      <label>Stock contributions <select id="deepSort">${options(["Largest active","Smallest active","Largest portfolio","Smallest portfolio","All by ticker"])}</select></label><div id="deepStocks"></div>`;
+      const sort=$("deepSort");
+      sort.onchange=()=>{
+        const k=sort.selectedIndex,j=k<2?3:2;
+        const list=d.stocks.slice().sort((a,b)=>k===4?a[0].localeCompare(b[0]):(k%2?1:-1)*(a[j]-b[j]));
+        $("deepStocks").innerHTML=grid(["Stock","Sector","Portfolio","Active"],list.slice(0,k===4?list.length:10).map(([t,sector,a,b])=>[t,sector,pp(a),pp(b)]));
+      };
+      sort.onchange();
+    }
+    sample.onchange=choice.onchange=show;
+    show();
+  }
+
+  function historical(){
+    if(!data){area.innerHTML='<article class="panel">No authorized historical results loaded. The private study uses an incomplete survivor sample. No returns are inferred.</article>';return;}
+    area.innerHTML=`<p class="warning"><b>Preliminary · survivorship and look-ahead bias</b> · Later constituents and sectors, incomplete historical identities and unverified adjusted prices. These results cannot establish alpha or represent a tradable historical S&amp;P 500 portfolio.</p>
+    <article class="panel"><h2>Monthly and quarterly portfolios</h2>
+    <label>Price coverage <select id="labQuality">${options(["434 · Discontinuities excluded","441 · Original diagnostic"])}</select></label>
+    <p class="note">Seven histories contain one-day ratios above 3× or below ⅓×. The 434-stock sensitivity excludes BE, INVH, IR, TT, TWLO, VRT and VST over the whole window. This retrospective screen adds hindsight. The original diagnostic retains suspect prices. Neither universe represents historical membership.</p>
+    <p>First fill 4 Jan 2010 through 31 Mar 2020 · $100,000 initial capital · Equal weights · Next close</p>
+    <label>Strategy <select id="labModel">${options(["All strategies",...data.models])}</select></label>
+    <label>Benchmark <select id="labRef">${options(["SPY","RSP","Eligible equal weight"])}</select></label>
+    <label>Cost per side <select id="labFee">${options(["0 bp · Gross","10 bp","25 bp","50 bp"])}</select></label>
+    <p id="labAnswer" role="status"></p><div id="labTable"></div>
+    <p class="note">Annualized compound returns, volatility and two-sided turnover. Excess is the difference in compound annual returns in percentage points. Benchmark costs are zero. Scroll sideways for risk and trading details.</p></article>
+    <article class="panel"><h2>Benchmark and cost sensitivity</h2><p><a download href="./comparison.csv">Download both studies (CSV)</a> · <a download href="./methodology.md">Research protocol</a></p><div id="labSensitivity"></div></article>
+    <article class="panel"><h2>Coverage and missing signals</h2>
+    <p>${data.matched} of 503 later stocks remain after screening the ${esc(data.universe)} universe. 43 absent ticker files and 19 name mismatches were excluded. Historical constituents and delisted companies are missing. Company and share-class continuity is unverified.</p>
+    <div id="labCoverage"></div><details><summary>Eligible counts at every month-end</summary><div id="labDates"></div></details></article>
+    <article class="panel"><h2>How to read this study</h2>
+    <p>SPY tracks the cap-weighted S&amp;P 500. RSP tracks its equal-weight counterpart. The third comparison holds every scorable stock for that strategy on the same rebalance dates. This helps separate selection from the advantage of starting with later survivors. It cannot remove that bias.</p>
+    <p>Signals use the existing sampled-v1 factors, gates and weights. Prices are sampled every other session through the preceding day. Flat adjacent samples invalidate the path. Missing SPY paths can disable both residual-based strategies. A decision with fewer than 50 eligible stocks leaves all sizes and their corresponding benchmark holdings unchanged. Missing held marks or cancelled orders block reporting.</p>
+    <p>Quarterly decisions use March, June, September and December ends. Orders fill at the next session close. Shares drift until rebalancing. Costs apply to purchases and sales, including first entry, with no terminal liquidation. Zero cash rate, 252 sessions per year, no taxes, market impact or liquidity limits. Sharpe uses arithmetic daily returns and zero risk-free rate. Maximum drawdown measures the worst fall from a prior NAV peak.</p>
+    <p>Source · Jackson Crow v2 adjusted closes and volume. Distributions and splits are implicit and unverified. No separate dividend credits. The last full month available is March 2020. Other models require dated fundamentals. No optimized weights, independent holdout or significance claim. Multiple comparisons share stocks and periods.</p>
+    <a href="#learn/part/6">Factor methodology and limitations →</a></article>`;
+    $("labQuality").selectedIndex=studies.indexOf(data);
+    $("labQuality").onchange=()=>{
+      const fields=["labFee","labRef","labModel"];
+      const choices=fields.map(id=>$(id).selectedIndex);
+      data=studies[$("labQuality").selectedIndex];
+      historical();
+      fields.forEach((id,i)=>$(id).selectedIndex=choices[i]);
+      $("labFee").onchange();
+    };
+    $("labFee").selectedIndex=1;
+    const dates=Object.entries(data.coverage);
+    $("labDates").innerHTML=grid(["Decision",...data.models],dates.map(([d,r])=>[d,...data.models.map(m=>r[m])]));
+    $("labCoverage").innerHTML=grid(["Model","Eligible range","Monthly orders","Quarterly orders"],data.models.map(m=>{
+      const counts=dates.map(([,r])=>r[m]);
+      return [m,Math.min(...counts)+"–"+Math.max(...counts),...["Monthly","Quarterly"].map((p,i)=>data.results.find(r=>r.model===m&&r.period===p).orders+(i?" / 41":" / 123"))];
+    }));
+    function draw(){
+      const fee=parseInt($("labFee").value),ref=["SPY","RSP","EW"][$("labRef").selectedIndex];
+      const rows=data.results.filter(r=>!$("labModel").selectedIndex||r.model===$("labModel").value);
+      const complete=rows.filter(r=>Number.isFinite(r.stats[fee]?.excess[ref]));
+      $("labAnswer").textContent=complete.filter(r=>r.stats[fee].excess[ref]>0).length+" of "+complete.length+" complete configurations exceeded "+$("labRef").value+" at "+fee+" bp per side. These are related trials, not independent wins.";
+      $("labTable").innerHTML=grid(["Strategy","Rebalance","Top","Gross CAGR",fee?"Net CAGR":"CAGR","Benchmark","Excess","Volatility","Sharpe","Max drawdown","Turnover","Orders"],rows.map(r=>{
+        const s=r.stats[fee],b=r.benchmarks[ref];
+        return [r.model,r.period,r.size,pct(r.stats[0].cagr),pct(s.cagr),pct(b.cagr),pp(s.excess[ref]),pct(s.volatility),value(s.sharpe),pct(s.max_drawdown),pct(s.annual_turnover),r.orders];
+      }));
+      $("labSensitivity").innerHTML=grid(["Strategy","Rebalance","Top",...data.costs.map(c=>c+" bp excess"),"Benchmark volatility","Benchmark Sharpe","Benchmark drawdown"],rows.map(r=>{
+        const b=r.benchmarks[ref];
+        return [r.model,r.period,r.size,...data.costs.map(c=>pp(r.stats[c].excess[ref])),pct(b.volatility),value(b.sharpe),pct(b.max_drawdown)];
+      }));
+    }
+    for(const key of ["labModel","labRef","labFee"])$(key).onchange=draw;
+    draw();
+  }
+  $("labMode").onchange=()=>{
+    if($("labMode").selectedIndex===3)return analysis();
+    if(!$("labMode").selectedIndex)return historical();
+    if($("labMode").selectedIndex===1){
+      area.innerHTML=`<article class="panel"><h2>Recording off · No prospective returns</h2><p>Current descriptive coverage only. The daily website archive is not a record of predictions.</p>
+      ${grid(["Strategy","Current eligible","Verified cohorts"],Object.keys(report?.weights||{}).map(m=>[m,report.eligible[m],0]))}
+      <p>All eight rankings × 3 sizes × 4 horizons = 96 planned event cells per close. No records created. Missing or disputed outcomes stay unresolved.</p><p>Proposed daily close capture before the next open. Keep the original bytes, all rankings, exclusions, timestamps, model version and input hashes. Entry at next close. Check 21, 63, 126 and 252 sessions later against SPY, RSP and the contemporaneous eligible universe. These are overlapping events, not portfolio returns.</p>
+      <p>Requires owner authorization, immutable independent backups, publication verification, security identities and reconciled total returns including settlements. No backfill.</p></article>`;
+    }else{
+      area.innerHTML='<article class="panel"><h2>Synthetic accounting · invented prices</h2><p>A signal at $10 fills the next close at $20. The ending mark is $21. The move before execution earns nothing.</p><label>Fee in basis points <select id="labDemo">'+options([0,10,25,50])+'</select></label><p id="labDemoResult"></p><p>One purchase, fractional shares, no exit trade. This illustrates execution mechanics only.</p></article>';
+      $("labDemo").onchange=()=>$("labDemoResult").textContent="From $100,000 · gross $105,000 · net $"+(105000/(1+Number($("labDemo").value)/10000)).toFixed(2);
+      $("labDemo").onchange();
+    }
+  };
+  if(data?.results[0].detail){
+    $("labMode").selectedIndex=3;
+    analysis();
+  }else historical();
+}
+
 /* IndexScope education begins */
 // IndexScope education. All examples are independent of the market snapshot.
 ;(() => {
@@ -2428,7 +2828,7 @@ const tour=[
 ["weekly","Weekly Market Report","What happened this week?","Pick a week. Compare heatmaps, rates and economic releases with the market summary. Follow news sources to check explanations."],
 ["watchlist","Watchlist & Insiders","Which names warrant another look?","Read screening reasons, risk flags and reported purchases. A filing can arrive after the trade. Missing coverage cannot establish zero buying."],
 ["record","Recorded Picks","What was recorded at the time?","Check cohort dates, original picks, benchmark conventions and maturity. Pending records have no realized result. A list does not establish an executable portfolio."],
-["lab","Quant Lab · Locked","Can I test a strategy here?","This restricted area explains the evidence needed for testing. The descriptive dashboard does not establish benchmark outperformance."],
+["lab","Quant Lab","Can I test a strategy here?","Explore preliminary comparisons and check coverage before interpreting a return. The descriptive dashboard does not establish benchmark outperformance."],
 ["company/MMM","Company research","How does one company compare?","Select a ticker, inspect its financial periods and trend, then add a peer. Compare the same measures and look for differences in capital needs."],
 ["company/MMM/HON","Company comparison","What explains the gap?","Compare two companies side by side. Check whether sector context, reporting dates or missing factors explain score differences."],
 ["learn","Learn & Methodology","How is a score built?","Return here to experiment with ranks, look up terms and review limitations."]
@@ -2550,7 +2950,7 @@ function guide(){
  <p><b>Prices.</b> The sampled factors use 63 positive prices every other session through the preceding session, yielding 62 log returns. Consecutive identical samples invalidate this path even when a genuine flat quote is possible. Hidden forward fills can remain. Volatility uses sample standard deviation × √126. This is a proxy, without verified daily total returns. Other inputs such as the current close and 12–1 momentum come separately from the screener.</p>
  <p><b>Market adjustment.</b> Estimate an intercept and SPY sensitivity from the first 41 returns. Subtract fitted returns to obtain residuals. Use the following 11 residuals for strength and the last ten for reversal. Scale by the fitting error deviation with 39 degrees of freedom and the square root of the window size. Unstable fits or negligible denominators can make factors unavailable. Sector exposure can remain.</p>
  <p><b>Business data.</b> Annual factors use the most recent revenue period ending by the snapshot date within 550 days. Financial firms are excluded from operating margin, free cash flow yield and the leverage proxy. The separate leverage input requires a reported period and nonnegative debt-to-equity. Market cap and financial statements can have different dates. Period ends do not prove when filings became public.</p>
- <p><b>Testing limits.</b> Model overlap, incomplete histories, missing delistings and changes in index membership can distort comparisons. Today’s companies may exclude past failures. A retrospective signal average ignores portfolio constraints and trading costs. <a href="#lab">Quant Lab remains restricted</a> until stronger evidence supports historical and prospective evaluation.</p>
+ <p><b>Testing limits.</b> Model overlap, incomplete histories, missing delistings and changes in index membership can distort comparisons. Today’s companies may exclude past failures. A retrospective signal average ignores portfolio constraints and trading costs. <a href="#lab">Formal validation remains restricted</a> until stronger evidence supports historical and prospective evaluation.</p>
  <p>Weights come from the <a href="https://github.com/717williamC/sp500-dashboard/blob/c3d660e270169e5ac16cad2e4cf64688f1f643c9/research/discovery.py" rel="noreferrer">IndexScope V2 calculation engine</a>. Examples, charts and score bands are illustrative.</p><a href="#learn">Back to the guide ↑</a>`)}
  </div>`;
 }
@@ -2645,4 +3045,3414 @@ document.addEventListener("click",e=>{
  if(a&&learning()&&a.hash===location.hash&&a.pathname===location.pathname)show();
 });
 if(learning())show();else contextual();
+})();
+
+// Equity research extension
+;(()=>{
+// Pure numerical functions. Never coerce null into a measured zero.
+const valid = Number.isFinite,
+  clean = (a) => a.filter(valid),
+  sum = (a) => a.reduce((x, y) => x + y, 0);
+function mean(a) {
+  a = clean(a);
+  return a.length ? sum(a) / a.length : null;
+}
+function sd(a) {
+  a = clean(a);
+  let m = mean(a);
+  return a.length > 1
+    ? Math.sqrt(sum(a.map((x) => (x - m) ** 2)) / (a.length - 1))
+    : null;
+}
+function q(a, p = 0.5) {
+  a = clean(a).sort((x, y) => x - y);
+  if (!a.length) return null;
+  let i = p * (a.length - 1),
+    j = Math.floor(i);
+  return a[j] + (a[Math.ceil(i)] - a[j]) * (i - j);
+}
+function stats(a, x, min = 10) {
+  a = clean(a);
+  let n = a.length,
+    med = q(a),
+    lo = q(a, 0.25),
+    hi = q(a, 0.75),
+    mad = q(a.map((v) => Math.abs(v - med)));
+  if (!valid(x) || n < min) return { n, med, lo, hi };
+  return {
+    n,
+    med,
+    lo,
+    hi,
+    gap: x - med,
+    z: mad > 1e-10 ? (x - med) / (1.4826 * mad) : null,
+    p:
+      (100 *
+        (a.filter((v) => v < x).length +
+          (a.filter((v) => v === x).length - 1) / 2)) /
+      (n - 1),
+  };
+}
+const band = (x) =>
+  !valid(x) || x <= 0
+    ? "Unknown"
+    : ["Small", "Mid", "Lower large", "Upper large", "Mega"][
+        [2, 10, 50, 200].filter((b) => x >= b * 1e9).length
+      ];
+const growth = (a, b) =>
+  valid(a) && valid(b) && b > 0 ? 100 * (a / b - 1) : null;
+function annual(h = {}) {
+  return Object.keys(h.revenue || {})
+    .sort()
+    .map((d) => {
+      let o = h.ocf?.[d],
+        c = h.capex?.[d],
+        sales = h.revenue[d],
+        fcf = valid(o) && valid(c) && c >= 0 ? o - c : null;
+      return {
+        d,
+        sales,
+        op: h.opinc?.[d],
+        net: h.netinc?.[d],
+        eps: h.eps?.[d],
+        o,
+        c,
+        fcf,
+        fcfm: valid(fcf) && sales > 0 ? (100 * fcf) / sales : null,
+        intensity: c >= 0 && valid(c) && sales > 0 ? (100 * c) / sales : null,
+      };
+    });
+}
+function prior(a, k) {
+  let x = a.at(-1),
+    y = a.at(-2);
+  return x &&
+    y &&
+    Math.abs((Date.parse(x.d) - Date.parse(y.d)) / 86400000 - 365) < 45
+    ? growth(x[k], y[k])
+    : null;
+}
+function pathValues(r, span, mode, b) {
+  let path = (z) =>
+    z?.px?.length === 63 ? [...z.px.slice(-Math.ceil(span / 2)), z.c] : [];
+  let a = path(r),
+    ref = path(b),
+    ok = (v) => v.length && v.every((x) => valid(x) && x > 0);
+  if (!ok(a) || (mode === 2 && !ok(ref))) return [];
+  return a.map((v, i) => {
+    let u = v / a[0];
+    if (mode === 0) return u * 100;
+    if (mode === 1) return 100 * (u - 1);
+    if (mode === 2) return (u / (ref[i] / ref[0])) * 100;
+    if (mode === 3) return (v / Math.max(...a.slice(0, i + 1)) - 1) * 100;
+    if (mode === 4)
+      return i < 10 || i === a.length - 1
+        ? null
+        : 100 * sd(a.slice(i - 9, i + 1).map((z, j) => z / a[i - 10 + j] - 1));
+    let ma = r.ma?.length === 63 ? r.ma[63 - (a.length - 1) + i] : null;
+    return valid(ma) && ma > 0 ? 100 * (v / ma - 1) : null;
+  });
+}
+// Within-sector least squares on a clipped dependent variable.
+function adjust(rows, get) {
+  let pool = rows.filter((r) => valid(get(r)) && r.cap > 0 && r.s),
+    xs = pool.map(get),
+    lo = q(xs, 0.01),
+    hi = q(xs, 0.99),
+    pairs = [];
+  for (let s of new Set(pool.map((r) => r.s))) {
+    let group = pool.filter((r) => r.s === s);
+    if (group.length < 10) continue;
+    let x = group.map((r) => Math.log(r.cap)),
+      y = group.map((r) => Math.min(hi, Math.max(lo, get(r)))),
+      mx = mean(x),
+      my = mean(y);
+    group.forEach((r, i) => pairs.push([r.t, x[i] - mx, y[i] - my]));
+  }
+  let den = sum(pairs.map(([, x]) => x * x));
+  if (den < 1e-9 || pairs.length < 30) return {};
+  let slope = sum(pairs.map(([, x, y]) => x * y)) / den;
+  return Object.fromEntries(pairs.map(([t, x, y]) => [t, y - slope * x]));
+}
+// Session-aligned OHLCV only. Seed EMA with first observation and Wilder with SMA.
+function dailySeries(rows, dates) {
+  if (!rows?.length || dates.length !== rows.length) return [];
+  let state = {},
+    obv = 0,
+    adl = 0,
+    events = {},
+    history = [];
+  const smooth = (k, x, n, w = false) => {
+    if (!valid(x)) return null;
+    const s = (state[k] ??= { n: 0, x: 0 });
+    ++s.n;
+    s.x += (x - s.x) * (w ? 1 / Math.min(n, s.n) : s.n === 1 ? 1 : 2 / (n + 1));
+    return s.n >= n ? s.x : null;
+  };
+  const ratio = (a, b) => (valid(a) && b > 0 ? a / b : null);
+  const pct = (a, b) => (ratio(a, b) === null ? null : 100 * (a / b - 1));
+  const scale = (a, b) => (valid(a) ? a * b : null);
+  const out = [];
+  rows.forEach(([o, h, l, c, v], i) => {
+    let prev = out.at(-1),
+      p = prev?.c,
+      d = c - p;
+    const windowOf = (key, n, fn = mean) =>
+      i + 1 < n ? null : fn(out.slice(-n).map((z) => z[key]));
+    let z = { o, h, l, c, v, date: dates[i], ret: p ? c / p - 1 : null };
+    out.push(z);
+    for (let n of [8, 21]) z["ema" + n] = smooth("e" + n, c, n);
+    for (let n of [20, 50, 100, 200]) z["sma" + n] = windowOf("c", n);
+    for (let k of ["ema8", "ema21", "sma20", "sma50", "sma100", "sma200"]) {
+      z[k + "Gap"] = pct(c, z[k]);
+      z[k + "Slope"] = pct(z[k], out[i - 5]?.[k]);
+    }
+    for (let [k, a, b] of [
+      ["fast", "ema8", "ema21"],
+      ["slow", "sma50", "sma200"],
+    ]) {
+      z[k] = pct(z[a], z[b]);
+      if (
+        valid(prev?.[k]) &&
+        valid(z[k]) &&
+        ((z[k] > 0 && prev[k] <= 0) || (z[k] < 0 && prev[k] >= 0))
+      ) {
+        events[k] = { date: z.date, i, c, level: z[b], up: z[k] > 0, k };
+        history.push(events[k]);
+      }
+      z[k + "Event"] = events[k];
+    }
+    const gain = smooth("g", Math.max(d, 0), 14, true),
+      loss = smooth("l", Math.max(-d, 0), 14, true);
+    z.rsi = scale(ratio(gain, gain + loss), 100);
+    const e12 = smooth("12", c, 12),
+      e26 = smooth("26", c, 26);
+    z.macd = e26 ? e12 - e26 : null;
+    z.signal = smooth("sig", z.macd, 9);
+    z.hist = valid(z.signal) ? z.macd - z.signal : null;
+    const max = (a) => Math.max(...a),
+      min = (a) => Math.min(...a);
+    for (let n of [14, 20, 50, 252]) {
+      z["high" + n] = windowOf("h", n, max);
+      z["low" + n] = windowOf("l", n, min);
+      z["res" + n] = prev?.["high" + n];
+      z["sup" + n] = prev?.["low" + n];
+      z["toHigh" + n] = pct(c, z["res" + n]);
+      z["toLow" + n] = pct(c, z["sup" + n]);
+    }
+    z.stoch = scale(ratio(c - z.low14, z.high14 - z.low14), 100);
+    z.stochD = windowOf("stoch", 3, (a) => (a.every(valid) ? mean(a) : null));
+    for (let n of [10, 21, 63, 126, 252]) z["roc" + n] = pct(c, out[i - n]?.c);
+    z.skip = pct(out[i - 21]?.c, out[i - 252]?.c);
+    z.acc = i >= 126 ? z.roc63 - out[i - 63].roc63 : null;
+    z.dollar = c * v;
+    z.dollars = windowOf("dollar", 50);
+    z.avgVol = windowOf("v", 50);
+    z.rv = ratio(v, z.avgVol);
+    obv += p ? Math.sign(d) * v : 0;
+    z.obv = obv;
+    z.flow = h > l ? (v * (2 * c - h - l)) / (h - l) : 0;
+    adl += z.flow;
+    z.adl = adl;
+    z.cmf = ratio(windowOf("flow", 20, sum), windowOf("v", 20, sum));
+    z.ud = ratio(
+      windowOf("v", 20, () =>
+        sum(
+          out
+            .slice(-20)
+            .filter((x) => x.ret > 0)
+            .map((x) => x.v),
+        ),
+      ),
+      windowOf("v", 20, () =>
+        sum(
+          out
+            .slice(-20)
+            .filter((x) => x.ret < 0)
+            .map((x) => x.v),
+        ),
+      ),
+    );
+    if (i < 20) z.ud = null;
+    let tr = p ? Math.max(h - l, Math.abs(h - p), Math.abs(l - p)) : null;
+    z.atr = smooth("tr", tr, 14, true);
+    z.atrPct = scale(z.atr, 100 / c);
+    let up = h - prev?.h,
+      dn = prev?.l - l;
+    let plus = smooth(
+        "plus",
+        i ? (up > dn && up > 0 ? up : 0) : null,
+        14,
+        true,
+      ),
+      minus = smooth(
+        "minus",
+        i ? (dn > up && dn > 0 ? dn : 0) : null,
+        14,
+        true,
+      );
+    z.plusDI = scale(ratio(plus, z.atr), 100);
+    z.minusDI = scale(ratio(minus, z.atr), 100);
+    z.adx = smooth(
+      "adx",
+      scale(ratio(Math.abs(plus - minus), plus + minus), 100),
+      14,
+      true,
+    );
+    if (z.sma20) {
+      const s = Math.sqrt(
+        windowOf("c", 20, (a) => mean(a.map((x) => (x - z.sma20) ** 2))),
+      );
+      z.upper = z.sma20 + 2 * s;
+      z.lower = z.sma20 - 2 * s;
+      z.width = (400 * s) / z.sma20;
+    }
+    for (let n of [20, 63, 252])
+      z["vol" + n] =
+        i >= n ? windowOf("ret", n, sd) * 100 * Math.sqrt(252) : null;
+    z.squeeze = ratio(z.vol20, z.vol63);
+    z.down =
+      i >= 63
+        ? 100 *
+          Math.sqrt(
+            252 *
+              windowOf("ret", 63, (a) =>
+                mean(a.map((x) => Math.min(0, x) ** 2)),
+              ),
+          )
+        : null;
+    z.dd = i >= 251 ? pct(c, windowOf("c", 252, max)) : null;
+    z.trend = !z.sma200
+      ? "Unavailable"
+      : z.slow > 0
+        ? c > z.sma50
+          ? z.fast > 0
+            ? "Aligned uptrend"
+            : "Uptrend · mixed short term"
+          : c > z.sma200
+            ? "Pullback in uptrend"
+            : "Weakening"
+        : z.slow < 0
+          ? c > z.sma50
+            ? "Early recovery"
+            : "Downtrend"
+          : "Transition";
+  });
+  const z = out.at(-1);
+  z.history = history;
+  z.widthRank =
+    out.length >= 271
+      ? stats(
+          out.slice(-252).map((r) => r.width),
+          z.width,
+        ).p
+      : null;
+  if (out.length >= 252) {
+    let peak = 0;
+    z.maxDD = Math.min(
+      ...out.slice(-252).map((r) => pct(r.c, (peak = Math.max(peak, r.c)))),
+    );
+  }
+  return out;
+}
+let tape, review;
+function contextData() {
+  if (!$("daily-bars")) return false;
+  tape ??= JSON.parse($("daily-bars").textContent);
+  review ??= JSON.parse($("review-dates").textContent);
+  return review.date === D.technical && review.candidate?.date === D.technical;
+}
+function dailyChart(rs, series) {
+  const keys = [
+    "v",
+    "rsi",
+    "macd",
+    "hist",
+    "stoch",
+    "atrPct",
+    "width",
+    "obv",
+    "cmf",
+    "adl",
+    "adx",
+    "vol20",
+    "roc21",
+  ];
+  const horizons = [
+    "1 month",
+    "3 months",
+    "6 months",
+    "YTD",
+    "1 year",
+    "2 years",
+    "3 years",
+  ];
+  const toggles = [
+    "ema8",
+    "ema21",
+    "sma20",
+    "sma50",
+    "sma100",
+    "sma200",
+    "Bands",
+    "Prior 20 range",
+    "52 weeks",
+    "Crosses",
+  ];
+  $("chartTools").innerHTML =
+    flex(
+      select(
+        "chartStock",
+        "Focus",
+        rs.map((r) => r.t),
+      ) +
+        select("styleDaily", "View", [
+          "Candles",
+          "Close",
+          "Rebased · 100",
+          "Focus / peer · 100",
+        ]) +
+        select("rangeDaily", "Window", horizons, 1) +
+        select("studyDaily", "Study", [
+          "Volume",
+          "RSI",
+          "MACD + signal",
+          "Histogram",
+          "Stochastic",
+          "ATR %",
+          "Bandwidth",
+          "OBV",
+          "CMF",
+          "AD line",
+          "ADX",
+          "Volatility",
+          "ROC 21",
+        ]) +
+        '<button id="bigChart">Expand</button>',
+    ) +
+    flex(
+      toggles
+        .map(
+          (k, i) =>
+            '<label><input type="checkbox" ' +
+            ([1, 3, 5, 9].includes(i) ? "checked" : "") +
+            ">" +
+            k +
+            "</label>",
+        )
+        .join(""),
+    ) +
+    '<div id="dailyPlot"></div><output id="dailyRead"></output>';
+  $("bigChart").onclick = () =>
+    $("chartTools")
+      .requestFullscreen?.()
+      .catch(() => {});
+  function render() {
+    const focus = +$("chartStock").value,
+      mode = +$("styleDaily").value,
+      k = keys[+$("studyDaily").value];
+    const ending = series[focus].at(-1)?.date;
+    const n = [
+      21,
+      63,
+      126,
+      series[focus].filter((z) => z.date.slice(0, 4) === ending?.slice(0, 4))
+        .length,
+      252,
+      504,
+      756,
+    ][+$("rangeDaily").value];
+    const single = series[focus].slice(-n),
+      selected = series.map((a) =>
+        a.at(-1)?.date === ending ? a.slice(-n) : [],
+      ),
+      dates = single.map((z) => z.date);
+    const plot = $("dailyPlot"),
+      read = $("dailyRead");
+    read.textContent = "";
+    if (!n || single.length < n) {
+      plot.innerHTML = note(
+        "Insufficient contiguous daily history for this window. Try a shorter period or another company.",
+      );
+      return;
+    }
+    const on = (i) => $("chartTools").querySelectorAll("input")[i].checked;
+    const layers = [],
+      add = (name, values, color) => layers.push({ name, values, color });
+    if (mode < 2) {
+      if (mode)
+        add(
+          "Close",
+          single.map((z) => z.c),
+          cols[focus],
+        );
+      toggles.slice(0, 6).forEach((x, i) => {
+        if (on(i))
+          add(
+            x,
+            single.map((z) => z[x]),
+            cols[i + 2],
+          );
+      });
+      if (on(6))
+        for (let x of ["upper", "lower"])
+          add(
+            x,
+            single.map((z) => z[x]),
+            cols[8],
+          );
+      for (let [i, m] of [
+        [7, 20],
+        [8, 252],
+      ])
+        if (on(i))
+          for (let x of ["res", "sup"])
+            add(
+              x + m,
+              single.map((z) => z[x + m]),
+              cols[i + 1],
+            );
+    } else
+      selected.forEach((a, i) => {
+        if (a.length === n && (mode === 2 || i !== focus))
+          add(
+            mode === 2 ? rs[i].t : rs[focus].t + "/" + rs[i].t,
+            a.map((z, j) =>
+              mode === 2
+                ? (100 * z.c) / a[0].c
+                : (((100 * single[j].c) / z.c) * a[0].c) / single[0].c,
+            ),
+            cols[i],
+          );
+      });
+    const x = (j) => 84 + (788 * j) / (n - 1);
+    const scale = (vals, top, bottom) => {
+      let a = Math.min(...vals),
+        b = Math.max(...vals);
+      return (v) => bottom - ((bottom - top) * (v - a)) / (b - a || 1);
+    };
+    const values = clean(
+      layers
+        .flatMap((l) => l.values)
+        .concat(!mode ? single.flatMap((z) => [z.h, z.l]) : []),
+    );
+    if (!values.length) {
+      plot.innerHTML = note("No aligned peer in this window.");
+      return;
+    }
+    const y = scale(values, 18, 244);
+    const line = (v, f, color) =>
+      '<path stroke="' +
+      color +
+      '" stroke-width="1.6" fill="none" d="' +
+      v
+        .map((u, j) =>
+          valid(u) ? (valid(v[j - 1]) ? "L" : "M") + x(j) + "," + f(u) : "",
+        )
+        .join(" ") +
+      '"/>';
+    const axis = (vs, f) =>
+      [
+        Math.min(...vs),
+        mean([Math.min(...vs), Math.max(...vs)]),
+        Math.max(...vs),
+      ]
+        .map(
+          (v) =>
+            txt(
+              75,
+              f(v) + 4,
+              Math.abs(v) > 1e5 ? v.toExponential(1) : fmtN(v),
+              "end",
+            ) +
+            '<path stroke="#dae4eb" d="M80 ' +
+            f(v) +
+            'H880"/>',
+        )
+        .join("");
+    let body =
+      axis(values, y) + layers.map((l) => line(l.values, y, l.color)).join("");
+    single.forEach((z, j) => {
+      if (!mode)
+        body +=
+          '<path stroke="' +
+          (z.c >= z.o ? cols[0] : "#b34138") +
+          '" d="M' +
+          x(j) +
+          " " +
+          y(z.l) +
+          "V" +
+          y(z.h) +
+          '"/><path stroke="' +
+          (z.c >= z.o ? cols[0] : "#b34138") +
+          '" stroke-width="' +
+          Math.max(1, 520 / n) +
+          '" d="M' +
+          x(j) +
+          " " +
+          y(z.o) +
+          "V" +
+          (y(z.c) + 0.1) +
+          '"/>';
+      if (mode < 2 && on(9))
+        for (let kind of ["fast", "slow"]) {
+          let e = z[kind + "Event"];
+          if (e?.date === z.date)
+            body += point(
+              x(j),
+              y(z.c),
+              e.up ? 0 : 5,
+              kind + " " + z.date,
+              kind === "fast" ? 3 : 6,
+            );
+        }
+    });
+    let study = single.map((z) => z[k]),
+      signal = single.map((z) => z.signal),
+      vals = clean(study.concat(k === "macd" ? signal : []));
+    if (vals.length) {
+      if (["v", "hist"].includes(k)) vals.push(0);
+      let sy = scale(vals, 288, 367);
+      body +=
+        axis(vals, sy) +
+        (k === "v"
+          ? study
+              .map(
+                (v, j) =>
+                  '<path stroke="' +
+                  cols[focus] +
+                  '" stroke-width="' +
+                  Math.max(1, 490 / n) +
+                  '" d="M' +
+                  x(j) +
+                  " 367V" +
+                  sy(v) +
+                  '"/>',
+              )
+              .join("")
+          : line(study, sy, cols[focus])) +
+        (k === "macd" ? line(signal, sy, cols[5]) : "");
+    } else body += txt(460, 325, "Study unavailable for this history");
+    body +=
+      txt(83, 268, dates[0], "start") +
+      txt(870, 268, ending, "end") +
+      '<path id="guideDaily" stroke="#536677" stroke-dasharray="3 4"/>';
+    plot.innerHTML =
+      note(
+        rs[focus].t +
+          (ending !== tape.end ? " · Prior session only · " + ending : "") +
+          " · " +
+          esc($("studyDaily").selectedOptions[0].text) +
+          " · " +
+          layers
+            .map(
+              (l) => '<b style="color:' + l.color + '">' + esc(l.name) + "</b>",
+            )
+            .join(" · ") +
+          (mode >= 2
+            ? " · Only full windows shown. Overlays apply to single prices."
+            : " · Cross markers small 8/21, large 50/200"),
+      ) +
+      svg(body, "Daily chart with shared date cursor", 906, 390) +
+      '<label>Inspect session <input id="scrub" style="width:70%" type="range" min="0" max="' +
+      (n - 1) +
+      '" value="' +
+      (n - 1) +
+      '"></label>';
+    function inspect(j) {
+      let z = single[j];
+      $("scrub").value = j;
+      $("guideDaily").setAttribute("d", "M" + x(j) + " 10V370");
+      read.textContent = [
+        z.date,
+        rs[focus].t,
+        "O " + z.o,
+        "H " + z.h,
+        "L " + z.l,
+        "C " + z.c,
+        k + " " + fmtN(z[k]),
+        ...layers.map((l) => l.name + " " + fmtN(l.values[j])),
+      ].join(" · ");
+    }
+    const s = plot.querySelector("svg");
+    s.onpointermove = (e) => {
+      let p = s.getBoundingClientRect();
+      inspect(
+        Math.max(
+          0,
+          Math.min(
+            n - 1,
+            Math.round(
+              ((((e.clientX - p.left) * 906) / p.width - 84) * (n - 1)) / 788,
+            ),
+          ),
+        ),
+      );
+    };
+    $("scrub").oninput = (e) => inspect(+e.target.value);
+    let peak = 0;
+    const dd = Math.min(
+      ...single.map((z) => 100 * (z.c / (peak = Math.max(peak, z.c)) - 1)),
+    );
+    plot.insertAdjacentHTML(
+      "beforeend",
+      note("Focus · max close drawdown over this window " + pc(dd)),
+    );
+    inspect(n - 1);
+  }
+  $("chartTools").onchange = (e) => {
+    if (e.target.id !== "scrub") render();
+  };
+  render();
+}
+const dailyRow = (r) => review.features[r.t] || {};
+function marketPanels(rs) {
+  if (!contextData()) return;
+  const names = rs.map((r) => r.t),
+    rows = rs.map(dailyRow);
+  const series = rs.map((r) => {
+    const prior = !tape.bars[r.t] && tape.prior?.[r.t];
+    const b = (tape.bars[r.t] || prior)?.[1] || [];
+    return dailySeries(
+      b,
+      (prior ? tape.dates.slice(0, -1) : tape.dates).slice(-b.length),
+    );
+  });
+  const dateNote = note(
+    "Daily OHLCV · " +
+      tape.end +
+      (tape.provider
+        ? " · Yahoo Finance via yfinance · unadjusted request. Blank final closes use matching regular-session quotes. Invalid candles are excluded. Prior-session charts are labeled and omitted from current statistics. "
+        : " · DarkMatterNet snapshot · provider price basis, adjustments unverified. ") +
+      "Dashboard and sampled strategy factors · " +
+      D.technical +
+      ". Price changes exclude separately paid dividends. No verified daily benchmark or beta.",
+  );
+  const matrix = (fields) =>
+    tbl(
+      ["Measure", ...names],
+      fields.map(([k, label]) => [label, ...rows.map((z) => fmtN(z[k]))]),
+    );
+  const nav = [
+    "All",
+    "Overview",
+    "Fundamentals",
+    "Valuation",
+    "Growth",
+    "Financial strength",
+    "Technical Analysis",
+    "Relative performance",
+    "Strategy models",
+    "Risk & exposure",
+    "Convergence",
+    "Sources",
+  ];
+  const shell = $("eq"),
+    prior = [...shell.children];
+  prior[0].insertAdjacentHTML(
+    "beforeend",
+    note(esc(E.version) + " · <a id=swapVersion>Switch model inputs</a>"),
+  );
+  $("swapVersion").href =
+    (review.candidate.version === E.version
+      ? "?inputs=original"
+      : "?inputs=reviewed") + location.hash;
+  prior[0].insertAdjacentHTML(
+    "beforeend",
+    flex(
+      nav
+        .map(
+          (s, i) =>
+            '<button class="dailyTab" aria-pressed="' +
+            !i +
+            '">' +
+            s +
+            "</button>",
+        )
+        .join(""),
+    ),
+  );
+  const buttons = shell.querySelectorAll(".dailyTab");
+  function panel(i, title, html) {
+    shell.insertAdjacentHTML("beforeend", card(title, html));
+    shell.lastElementChild.dataset.tab = i;
+  }
+  prior.slice(1).forEach((n, i) => (n.dataset.tab = [1, 7, 2, 8][i]));
+  const financial = (keys) =>
+    tbl(
+      ["Measure", ...names],
+      keys.map(([k, label]) => [
+        label,
+        ...rs.map((r) => fmtN(r.v[k] ?? r.f[k])),
+      ]),
+    );
+  panel(
+    2,
+    "Financial statements · USD billions",
+    note(
+      "SEC cache · trailing flows can fall back to fiscal-year totals. Flow and balance dates are separate. Per-item period detail unavailable. Enterprise value uses complete SEC debt components or aligned Yahoo total debt where indicated.",
+    ) +
+      tbl(
+        ["Item", ...names],
+        [
+          ["Trailing anchor", ...rs.map((r) => r.f.period)],
+          ...Object.entries({
+            revenue: "Revenue",
+            gross: "Gross profit",
+            opinc: "Operating income",
+            netinc: "Net income",
+            interest: "Interest expense",
+            ocf: "Operating cash flow",
+            capex: "Capital spending",
+            da: "D&A",
+          }).map(([k, l]) => [l, ...rs.map((r) => bn(r.f.statement[k]))]),
+          ["Balance date", ...rs.map((r) => r.f.balanceDate)],
+          ...Object.entries({
+            assets: "Assets",
+            equity: "Book equity",
+            cash: "Cash",
+            curassets: "Current assets",
+            curliab: "Current liabilities",
+            ltdebt: "Long debt",
+            stdebt: "Current debt",
+            shortborrow: "Short borrowing",
+          }).map(([k, l]) => [l, ...rs.map((r) => bn(r.f.balance[k]))]),
+          ["Enterprise value proxy", ...rs.map((r) => bn(r.f.evUSD))],
+        ],
+      ),
+  );
+  if (review.yahoo)
+    panel(
+      2,
+      "Annual statements · Yahoo Finance",
+      note(
+        "USD billions · provider fiscal labels can differ from SEC dates. Operating revenue may differ from consolidated sales. Annual amounts are a separate cross-check. See Sources for trailing ratio inputs.",
+      ) +
+        tbl(
+          ["Item", ...names],
+          [
+            ["Income period", ...rs.map((x) => x.f.income_stmtEnd)],
+            ["Operating revenue", ...rs.map((x) => bn(x.f.operatingRevenueFY))],
+            ["Net income", ...rs.map((x) => bn(x.f.income_stmtAnnual))],
+            ["Balance date", ...rs.map((x) => x.f.balance_sheetEnd)],
+            ["Equity", ...rs.map((x) => bn(x.f.balance_sheetAnnual))],
+            ["Cash flow period", ...rs.map((x) => x.f.cashflowEnd)],
+            ["Operating cash", ...rs.map((x) => bn(x.f.cashflowAnnual))],
+            ["Capital expenditure · signed", ...rs.map((x) => bn(x.f.capexFY))],
+            ["Free cash flow", ...rs.map((x) => bn(x.f.fcfFY))],
+          ],
+        ),
+    );
+  panel(
+    3,
+    "Valuation · " + D.fundamental,
+    financial([
+      ["pe", "Trailing P/E"],
+      ["forwardPE", "Forward P/E · Yahoo"],
+      ["dividendRate", "Dividend rate · Yahoo USD"],
+      ["pb", "P/B"],
+      ["ps", "P/S"],
+      ["ev", "EV / EBITDA"],
+      ["ey", "Earnings yield %"],
+      ["fy", "Free cash flow yield %"],
+    ]) +
+      note(
+        "Positive multiples only. See Sources for class estimates. Forward multiples are provider estimates, excluded from rankings.",
+      ),
+  );
+  panel(
+    4,
+    "Growth · annual %",
+    financial([
+      ["rev", "Revenue 1Y"],
+      ["rev3", "Revenue CAGR 3Y"],
+      ["eps", "Net income 1Y"],
+      ["eps3", "Net income CAGR 3Y"],
+      ["op", "Operating profit"],
+      ["fcf", "Free cash flow"],
+    ]),
+  );
+  panel(
+    5,
+    "Financial strength",
+    financial([
+      ["om", "Operating margin %"],
+      ["roe", "ROE %"],
+      ["roaEnd", "Income / ending assets %"],
+      ["de", "Debt / equity"],
+      ["nd", "Net debt / EBITDA"],
+      ["ic", "Interest cover"],
+      ["cr", "Current ratio"],
+    ]) +
+      note(
+        "Ending assets proxy uses cached balance sheet and trailing income. Missing line items and sector exclusions can suppress ratios.",
+      ),
+  );
+  panel(
+    7,
+    "Relative strength · sampled through " + D.technical,
+    note(
+      "Price ratio indexed to 100 at −125 sessions. Last 10 samples include the latest close. Acceleration compares the latest 20 two-session intervals to the preceding 20 through t−1. Repeated or filled prices can distort these readings. Daily beta and RSP unavailable.",
+    ) +
+      tbl(
+        [
+          "Stock",
+          "Reference",
+          "Ratio index",
+          "10-sample average",
+          "Acceleration pp",
+          "3M vs industry · " + tape.end + " pp",
+          "Peers",
+        ],
+        rs.flatMap((r) =>
+          ["SPY", r.et].map((ref) => {
+            let a = pathValues(L.stocks[r.t], 125, 2, etf(ref)),
+              peers = clean(
+                all
+                  .filter(
+                    (x) => r.industry && x.industry === r.industry && x !== r,
+                  )
+                  .map((x) => dailyRow(x).roc63),
+              );
+            return [
+              r.t,
+              ref,
+              fmtN(a.at(-1)),
+              fmtN(mean(a.slice(-10))),
+              fmtN(
+                a.length
+                  ? 100 * (a.at(-2) / a.at(-22) - a.at(-22) / a.at(-42))
+                  : null,
+              ),
+              fmtN(
+                peers.length >= 10 && valid(dailyRow(r).roc63)
+                  ? dailyRow(r).roc63 - q(peers)
+                  : null,
+              ),
+              peers.length,
+            ];
+          }),
+        ),
+      ),
+  );
+  panel(
+    6,
+    "Technical Analysis",
+    dateNote +
+      '<div class="eqGrid">' +
+      rows
+        .map((z, i) =>
+          card(
+            names[i] + " · " + esc(z.trend || "Unavailable"),
+            !z.date
+              ? esc(tape.log[names[i]] || "No coverage")
+              : series[i].length +
+                  " sessions · " +
+                  money(z.c) +
+                  note(
+                    "RSI " +
+                      fmtN(z.rsi) +
+                      " · RVOL " +
+                      fmtN(z.rv) +
+                      "× · 3M " +
+                      pc(z.roc63) +
+                      " · 50-day gap " +
+                      pc(z.sma50Gap),
+                  ) +
+                  note(
+                    [
+                      z.toHigh20 > 0
+                        ? z.rv >= 1.5
+                          ? "Breakout on high volume"
+                          : "Above prior range"
+                        : z.toHigh20 >= -2
+                          ? "Near resistance"
+                          : "",
+                      z.widthRank <= 20 && valid(z.widthRank)
+                        ? "Narrow bands"
+                        : "",
+                      z.ema21Gap >= 10 ? "Extended" : "",
+                      z.roc21 > 0 && z.roc63 < 0 ? "Short recovery" : "",
+                      z.roc21 < 0 && z.rv < 1 ? "Dip on light volume" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · "),
+                  ),
+          ),
+        )
+        .join("") +
+      '</div><div id="chartTools" style="overflow:auto;background:white;padding:10px"></div>',
+  );
+  dailyChart(rs, series);
+  const mas = ["ema8", "ema21", "sma20", "sma50", "sma100", "sma200"];
+  panel(
+    6,
+    "Trend & alignment",
+    tbl(
+      ["Average", ...names],
+      mas.map((k) => [
+        k.toUpperCase(),
+        ...rows.map((z) =>
+          valid(z[k])
+            ? '<span style="background:' +
+              (z[k + "Gap"] >= 0 ? "#d7f4e8" : "#ffe5de") +
+              '">' +
+              fmtN(z[k]) +
+              " · " +
+              pc(z[k + "Gap"]) +
+              " · " +
+              pc(z[k + "Slope"]) +
+              "</span>"
+            : "—",
+        ),
+      ]),
+    ) +
+      note(
+        "Level · close vs average · change in average over five sessions. Green indicates price at or above average.",
+      ) +
+      matrix([
+        ["fast", "8/21 spread %"],
+        ["slow", "50/200 spread %"],
+        ["adx", "ADX 14"],
+        ["plusDI", "+DI 14"],
+        ["minusDI", "−DI 14"],
+      ]) +
+      note(
+        "50 above 200 with close above 50 and 8 above 21 is aligned. A dip between 50 and 200 is a pullback, below 200 is weakening. With 50 below 200, a close above 50 suggests early recovery. Extension ≥10% above EMA21, narrow bands ≤20th percentile, proximity within 2% of prior 20-session high, high volume ≥1.5×. Descriptive only.",
+      ),
+  );
+  const events = series
+    .flatMap((a, i) =>
+      (a.at(-1)?.history || []).map((e) => [
+        names[i],
+        e.date,
+        e.k === "slow"
+          ? e.up
+            ? "Golden"
+            : "Death"
+          : e.up
+            ? "8/21 up"
+            : "8/21 down",
+        a.length - 1 - e.i,
+        fmtN(e.level),
+        pc(100 * (a.at(-1).c / e.level - 1)),
+      ]),
+    )
+    .sort((a, b) => b[1].localeCompare(a[1]));
+  panel(
+    6,
+    "Crossover history",
+    note(
+      "Only observed transitions after warm-up. Level is the longer average at the cross. An empty history cannot establish the last cross.",
+    ) +
+      "<details><summary>" +
+      events.length +
+      " events · latest first</summary>" +
+      tbl(
+        ["Stock", "Date", "Cross", "Sessions ago", "Level", "Now vs level"],
+        events,
+      ) +
+      "</details>",
+  );
+  panel(
+    6,
+    "Momentum & participation",
+    matrix([
+      ["rsi", "RSI 14"],
+      ["macd", "MACD 12/26"],
+      ["signal", "Signal 9"],
+      ["hist", "Histogram"],
+      ["stoch", "Stochastic %K 14"],
+      ["stochD", "%D 3"],
+      ["roc10", "ROC 10 %"],
+      ["roc21", "1M %"],
+      ["roc63", "3M %"],
+      ["roc126", "6M %"],
+      ["roc252", "12M %"],
+      ["skip", "12–1 %"],
+      ["acc", "3M acceleration pp"],
+      ["avgVol", "Mean shares 50"],
+      ["dollars", "Mean dollar volume 50"],
+      ["rv", "Relative volume 50"],
+      ["obv", "OBV"],
+      ["adl", "Accumulation / distribution"],
+      ["cmf", "CMF 20"],
+      ["ud", "Up / down volume 20"],
+    ]) +
+      note(
+        "Cumulative volume starts at the beginning of each series. Use relative volume and money flow to compare sizes. Trading activity cannot identify institutions.",
+      ),
+  );
+  panel(
+    9,
+    "Risk & trading range",
+    dateNote +
+      matrix([
+        ["atr", "ATR 14"],
+        ["atrPct", "ATR %"],
+        ["width", "Band width %"],
+        ["widthRank", "Width percentile 252"],
+        ["squeeze", "Volatility 20 / 63"],
+        ["vol20", "Annualized volatility 20 %"],
+        ["vol63", "Annualized volatility 63 %"],
+        ["vol252", "Annualized volatility 252 %"],
+        ["down", "Annualized downside RMS 63 %"],
+        ["dd", "Drawdown vs 252 closes %"],
+        ["maxDD", "Worst drawdown 252 %"],
+        ...[20, 50, 252].flatMap((n) => [
+          ["sup" + n, "Prior low " + n],
+          ["res" + n, "Prior high " + n],
+          ["toLow" + n, "From low % · " + n],
+          ["toHigh" + n, "From high % · " + n],
+        ]),
+      ]) +
+      note(
+        "Ranges exclude the latest session. Volatility uses sample standard deviation × √252. No corporate-action certification.",
+      ),
+  );
+  panel(
+    6,
+    "Technical percentiles",
+    select("dailyPeers", "Reference", [
+      "Market",
+      "Industry · sector fallback",
+      "Size",
+      "Sector + size",
+      "Sector",
+    ]) +
+      '<div id="dailyPeerRows"></div>' +
+      note(
+        "High means more of the measure, including risk. Minimum ten observations. Combined view uses the existing sector and log-size residuals.",
+      ),
+  );
+  function peerRows() {
+    const mode = +$("dailyPeers").value;
+    $("dailyPeerRows").innerHTML = tbl(
+      ["Percentile", ...names],
+      [
+        "roc21",
+        "roc63",
+        "roc126",
+        "roc252",
+        "acc",
+        "slow",
+        "rsi",
+        "rv",
+        "cmf",
+        "vol63",
+        "width",
+        "dd",
+      ].map((k) => {
+        const get = (r) => dailyRow(r)[k],
+          adj = mode === 3 ? adjust(all, get) : {};
+        return [
+          k,
+          ...rs.map((r, i) => {
+            let s =
+              mode === 3
+                ? stats(Object.values(adj), adj[r.t])
+                : mode === 4
+                  ? stats(groups(r.s).map(get), get(r))
+                  : peer(r, get, mode);
+            return bar(s.p, i) + " · " + esc(s.label || "") + " n=" + s.n;
+          }),
+        ];
+      }),
+    );
+  }
+  $("dailyPeers").onchange = peerRows;
+  peerRows();
+  panel(
+    10,
+    "Fundamentals × price action",
+    dateNote +
+      select("dailyAxes", "Horizontal × vertical", [
+        "Operating margin × 3M momentum",
+        "P/E × 50-day gap",
+        "Debt / equity × volatility 63",
+        "Earnings yield × 3M momentum",
+        "Revenue growth × 8/21 spread",
+      ]) +
+      '<div id="dailyMap"></div>',
+  );
+  function scatter() {
+    const [a, b] = [
+      ["om", "roc63"],
+      ["pe", "sma50Gap"],
+      ["de", "vol63"],
+      ["ey", "roc63"],
+      ["rev", "fast"],
+    ][+$("dailyAxes").value];
+    const xy = all.filter((r) => valid(r.v[a]) && valid(dailyRow(r)[b]));
+    const loc = (get, v) => stats(xy.map(get), v).p;
+    $("dailyMap").innerHTML =
+      note(
+        "Market percentile axes 0–100 · " +
+          xy.length +
+          " complete pairs. Top right means higher on both dimensions, including risk or cost. No composite score.",
+      ) +
+      svg(
+        '<path d="M50 10V220H730M390 10V220M50 115H730" stroke="#cedae0" fill="none"/>' +
+          txt(390, 244, a + " percentile →") +
+          txt(50, 12, b + " ↑", "start") +
+          xy
+            .sort((x, y) => Number(rs.includes(x)) - Number(rs.includes(y)))
+            .map((r) => {
+              let i = rs.indexOf(r),
+                x = 50 + 6.8 * loc((p) => p.v[a], r.v[a]),
+                y = 220 - 2.1 * loc((p) => dailyRow(p)[b], dailyRow(r)[b]);
+              return (
+                point(
+                  x,
+                  y,
+                  i < 0 ? 4 : i,
+                  r.t + " " + fmtN(r.v[a]) + " / " + fmtN(dailyRow(r)[b]),
+                  i < 0 ? 1.6 : 6,
+                ) + (i < 0 ? "" : txt(x, y - 7, r.t))
+              );
+            })
+            .join(""),
+        "Market percentile scatter",
+      ) +
+      tbl(
+        ["Company", a, b],
+        rs.map((r, i) => [r.t, fmtN(r.v[a]), fmtN(rows[i][b])]),
+      );
+  }
+  $("dailyAxes").onchange = scatter;
+  scatter();
+  panel(
+    11,
+    "Financial source review",
+    (review.yahoo
+      ? note(
+          "Yahoo Finance via yfinance 1.8.0 · reported class shares may differ from issuer equivalents. Yahoo ratios below are diagnostic only. P/B in the valuation table uses SEC equity.",
+        ) +
+        tbl(
+          [
+            "Ticker",
+            "Quote",
+            "Reported cap",
+            "Used cap",
+            "Reported P/E",
+            "Reported P/B",
+            "Debt source",
+            "Daily close",
+          ],
+          rs.map(({ t, f }) => [
+            t,
+            esc(f.quoteDate || "—"),
+            bn(f.providerCap),
+            bn(f.mcap),
+            fmtN(f.providerPE),
+            fmtN(f.providerPB, 5),
+            esc(f.debtBasis),
+            esc(f.barNote),
+          ]),
+        )
+      : "") +
+      tbl(
+        [
+          "Ticker",
+          "Flow period",
+          "Balance date",
+          "Assets",
+          "Cash",
+          "Book equity",
+          review.yahoo ? "Quote shares" : "Shares used",
+          review.yahoo ? "Cap basis date" : "Share date",
+          "Cap",
+          "Review",
+        ],
+        rs.map((r) => [
+          r.t,
+          r.f.period,
+          r.f.balanceDate,
+          bn(r.f.assetsUSD),
+          bn(r.f.cashUSD),
+          bn(r.f.bookUSD),
+          r.f.shareObs?.toLocaleString(),
+          review.dates[r.t],
+          bn(r.cap),
+          esc(r.f.review || "Producer cache"),
+        ]),
+      ) +
+      rs
+        .map((r) => {
+          const d = review.docs[r.t];
+          return d
+            ? "<details><summary>" +
+                r.t +
+                " · " +
+                d.form +
+                " filed " +
+                d.filed +
+                "</summary>" +
+                tbl(
+                  ["Observation", "Context", "Reported shares"],
+                  d.cover.map((c) => [
+                    c.end,
+                    esc(c.dimensions.map((x) => x[1]).join(", ") || "Issuer"),
+                    c.shares.toLocaleString(),
+                  ]),
+                ) +
+                '<a href="' +
+                esc(d.url) +
+                '">SEC cover</a> ' +
+                (d.reason
+                  ? '<a href="' +
+                    esc(d.reference) +
+                    '">' +
+                    esc(d.reason) +
+                    "</a>"
+                  : "Contexts are separate. No automatic summation.") +
+                "</details>"
+            : "";
+        })
+        .join("") +
+      note(
+        "SEC cache and closing prices · class estimates use 1:1 economic rights or conversion, Berkshire A = 1,500 B. Voting rights and trading discounts can differ.",
+      ),
+  );
+  panel(8, "Same-date input sensitivity", '<div id="compareInputs"></div>');
+  sensitivity(rs);
+  buttons.forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        buttons.forEach((x) => x.setAttribute("aria-pressed", String(b === x)));
+        for (const node of [...shell.children].slice(1))
+          node.hidden = !!i && +node.dataset.tab !== i;
+      }),
+  );
+}
+function sensitivity(rs) {
+  const before = JSON.parse($("snapshot").textContent),
+    a = before.experimental,
+    b = review.candidate;
+  const node = $("compareInputs");
+  node.innerHTML =
+    note(
+      "Only financial inputs change. Daily charts never feed these rankings. Original and reviewed versions use identical sampled signals and weights. Rank ties use ticker order.",
+    ) +
+    flex(
+      select("impactModel", "Strategy", models) +
+        select("impactN", "Leaders", ["10", "25", "50"], 1),
+    ) +
+    '<div id="impactData"></div>';
+  function render() {
+    const m = models[+$("impactModel").value],
+      n = [10, 25, 50][+$("impactN").value],
+      order = (e) => rank(all, (r) => e.scores[r.t][m]);
+    const p = order(a),
+      q = order(b),
+      u = p.slice(0, n),
+      v = q.slice(0, n);
+    const diff = (l, r) =>
+      l
+        .filter((x) => !r.includes(x))
+        .map((x) => x.t)
+        .join(", ") || "None";
+    function counts(group, old) {
+      let o = {};
+      for (let r of group) {
+        let k = old ? band(before.library.funds[r.t].mcap) : r.band;
+        for (let label of [r.s, k]) o[label] = (o[label] || 0) + 1;
+      }
+      return o;
+    }
+    let old = counts(u, true),
+      now = counts(v, false);
+    $("impactData").innerHTML =
+      note(
+        "Eligible " +
+          p.length +
+          " → " +
+          q.length +
+          " · shared " +
+          u.filter((r) => v.includes(r)).length +
+          " of " +
+          u.length +
+          " / " +
+          v.length +
+          " · entrants " +
+          diff(v, u) +
+          " · departures " +
+          diff(u, v),
+      ) +
+      tbl(
+        [
+          "Symbol",
+          "Original",
+          "Review",
+          "Old rank",
+          "New rank",
+          "Input effect",
+        ],
+        rs.map(({ t }) => [
+          t,
+          fmtN(a.scores[t][m]),
+          fmtN(b.scores[t][m]),
+          p.findIndex((x) => x.t === t) + 1 || "—",
+          q.findIndex((x) => x.t === t) + 1 || "—",
+          Object.keys(a.weights[m]).some((k) => a.raw[t][k] !== b.raw[t][k])
+            ? "Direct"
+            : a.scores[t][m] !== b.scores[t][m]
+              ? "Peer ranks"
+              : "Unchanged",
+        ]),
+      ) +
+      tbl(
+        [
+          "Stock",
+          "Factor",
+          "Percentile before → after",
+          "Points before → after",
+        ],
+        rs.flatMap(({ t }) =>
+          Object.entries(a.weights[m]).map(([k, w]) => [
+            t,
+            k,
+            ...[1, w / 100].map((j) =>
+              [a, b]
+                .map((e) =>
+                  valid(e.ranks[t][k]) ? fmtN(e.ranks[t][k] * j) : "—",
+                )
+                .join(" → "),
+            ),
+          ]),
+        ),
+      ) +
+      "<details><summary>Sector and size counts · original bands use unfiltered caps</summary>" +
+      tbl(
+        ["Group", "Before", "After"],
+        unique([...Object.keys(old), ...Object.keys(now)]).map((k) => [
+          esc(k),
+          old[k] || 0,
+          now[k] || 0,
+        ]),
+      ) +
+      "</details>";
+  }
+  $("impactN").onchange = $("impactModel").onchange = render;
+  render();
+}
+function breadthPanel(gs) {
+  if (!contextData()) return;
+  $("eq").insertAdjacentHTML(
+    "beforeend",
+    card(
+      "Daily sector breadth · " + tape.end,
+      note(
+        "Valid denominators only. Crosses count latest observed transitions in the last 20 sessions. Provider price basis. Medians use available observations.",
+      ) +
+        tbl(
+          [
+            "Sector",
+            "Series",
+            "Above 50",
+            "Above 200",
+            "50 > 200",
+            "Golden / death",
+            "Median RSI",
+            "Median 3M",
+            "Median volatility 63",
+          ],
+          gs.map((g) => {
+            let a = g.a.map(dailyRow).filter((r) => r.date);
+            const rate = (k) => {
+              let v = clean(a.map((z) => z[k]));
+              return v.length
+                ? pc((100 * v.filter((x) => x > 0).length) / v.length) +
+                    " / " +
+                    v.length
+                : "—";
+            };
+            const crosses = (up) =>
+              a.filter((z) => z.slowAge < 20 && z.slowEvent?.up === up).length;
+            return [
+              sec(g.s),
+              a.length + "/" + g.a.length,
+              rate("sma50Gap"),
+              rate("sma200Gap"),
+              rate("slow"),
+              crosses(true) + " / " + crosses(false),
+              fmtN(q(a.map((z) => z.rsi))),
+              pc(q(a.map((z) => z.roc63))),
+              pc(q(a.map((z) => z.vol63))),
+            ];
+          }),
+        ),
+    ),
+  );
+}
+if (!D.library?.stocks || !report) return;
+const L = D.library,
+  E = report,
+  models = Object.keys(E.weights),
+  cols = [
+    "#00796b",
+    "#3657ba",
+    "#b55117",
+    "#883d97",
+    "#52687f",
+    "#9a4052",
+    "#008ca6",
+    "#654e20",
+    "#274a6e",
+    "#625396",
+    "#bc395f",
+    "#036066",
+  ];
+const tickers = {
+  "Information Technology": "XLK",
+  Financials: "XLF",
+  "Health Care": "XLV",
+  Energy: "XLE",
+  Industrials: "XLI",
+  "Consumer Discretionary": "XLY",
+  "Consumer Staples": "XLP",
+  Utilities: "XLU",
+  Materials: "XLB",
+  "Real Estate": "XLRE",
+  "Communication Services": "XLC",
+};
+const all = D.equities.map((r) => {
+  const f = L.funds[r.t] || {},
+    a = annual(f.hist).filter((x) => x.d <= D.fundamental),
+    last = a.at(-1) || {},
+    fresh = Date.parse(D.technical) - Date.parse(last.d) <= 550 * 86400000,
+    bank = f.fin || r.s === "Financials",
+    reit = /REIT/i.test(f.industry || ""),
+    firm = !bank && !reit,
+    cap = f.mcap > 0 && f.price > 0 && f.mcap / f.price >= 1e6 ? f.mcap : null;
+  let p = (x) => (num(x) ? 100 * x : null),
+    pos = (x) => (cap && x > 0 ? x : null);
+  return {
+    ...r,
+    f,
+    a,
+    cap,
+    band: band(cap),
+    industry: f.industry,
+    firm,
+    bank,
+    reit,
+    et: tickers[r.s],
+    v: {
+      pe: pos(f.pe),
+      pb: pos(f.pb),
+      ps: bank ? null : pos(f.ps),
+      ev: firm ? pos(f.ev_ebitda) : null,
+      ey: cap && f.pe > 0 ? 100 / f.pe : null,
+      fy: cap && firm ? p(f.fcf_yield) : null,
+      gm: firm ? p(f.gross_m) : null,
+      om: firm ? p(f.op_m) : null,
+      nm: bank ? null : p(f.net_m),
+      roe: p(f.roe),
+      roic: firm ? p(f.roic) : null,
+      fm: firm && fresh ? last.fcfm : null,
+      rev: p(f.rev_g1),
+      eps: p(f.eps_g1),
+      op: firm && fresh ? prior(a, "op") : null,
+      fcf: firm && fresh ? prior(a, "fcf") : null,
+      acc: p(E.raw[r.t]?.growth),
+      rev3: p(f.rev_g3),
+      eps3: p(f.eps_g3),
+      de: firm && num(f.debt_eq) && f.debt_eq >= 0 ? f.debt_eq : null,
+      nd: firm ? f.netdebt_ebitda : null,
+      ic: !bank ? f.int_cov : null,
+      cr: firm ? f.cur_ratio : null,
+      oc: firm && fresh && num(last.o) ? last.o / 1e9 : null,
+      ci: firm && fresh ? last.intensity : null,
+      quality: f.Quality,
+      str: f.Strength,
+      mom: r.mom,
+      r3: r.r3,
+      off: r.off,
+      rsi: r.rsi,
+      rv: r.rv,
+      legacy: r.sc,
+    },
+  };
+});
+const by = Object.fromEntries(all.map((r) => [r.t, r])),
+  sectors = Object.keys(tickers),
+  groups = (s) => all.filter((r) => r.s === s);
+const metrics = {
+  pe: "P/E ×",
+  pb: "P/B ×",
+  ps: "P/S ×",
+  ev: "EV/EBITDA ×",
+  ey: "Inverse positive P/E %",
+  fy: "FCF yield %",
+  gm: "Gross margin %",
+  om: "Operating margin %",
+  nm: "Net margin %",
+  roe: "ROE %",
+  roic: "ROIC %",
+  fm: "Annual FCF margin %",
+  rev: "Revenue growth %",
+  eps: "Net income growth %",
+  op: "Annual operating growth %",
+  fcf: "Annual FCF growth %",
+  acc: "Sales acceleration pp",
+  rev3: "Revenue 3Y CAGR %",
+  eps3: "Net income 3Y CAGR %",
+  de: "Debt/equity ×",
+  nd: "Net debt/EBITDA ×",
+  ic: "Interest cover ×",
+  cr: "Current ratio ×",
+  oc: "Annual operating cash $B",
+  ci: "Annual capex / sales %",
+  quality: "Quality score",
+  str: "Strength score",
+  mom: "12–1 momentum %",
+  r3: "3M change %",
+  off: "From high %",
+  rsi: "RSI",
+  rv: "Relative volume ×",
+  legacy: "Legacy Buy Score",
+};
+const keys = Object.keys(metrics),
+  unique = (a) => [...new Set(a)],
+  fmtN = (x, d = 2) => (num(x) ? x.toFixed(d) : "—"),
+  pc = (x) => (num(x) ? fmtN(x, 1) + "%" : "—"),
+  bn = (n) => (num(n) ? "$" + fmtN(n / 1e9, 1) + "B" : "—"),
+  ratio = (x, n) => (n ? (100 * x) / n : null);
+const rank = (a, get) =>
+    a
+      .filter((r) => num(get(r)))
+      .sort((x, y) => get(y) - get(x) || (x.t < y.t ? -1 : 1)),
+  score = (r, m) => E.scores[r.t]?.[m],
+  orders = Object.fromEntries(
+    models.map((m) => [m, rank(all, (r) => score(r, m))]),
+  );
+const pos = (r, m) => orders[m].indexOf(r) + 1 || null;
+const link = (t) => '<a href="' + symbolRoute(t) + '">' + esc(t) + "</a>",
+  compare = (ts) => "#compare/" + ts.map(encodeURIComponent).join("/"),
+  sec = (s) => '<a href="#industry/' + tickers[s] + '">' + esc(s) + "</a>",
+  pair = (a, b) =>
+    '<a href="' + compare([a, b].filter(Boolean)) + '">Compare →</a>';
+const card = (title, body) =>
+    '<section class="eqCard"><h2>' + title + "</h2>" + body + "</section>",
+  note = (x) => '<p class="eqNote">' + x + "</p>",
+  flex = (x) => '<div class="eqFlex">' + x + "</div>";
+const select = (id, label, options, i = 0) =>
+  "<label>" +
+  label +
+  ' <select id="' +
+  id +
+  '">' +
+  options
+    .map(
+      (x, j) =>
+        '<option value="' +
+        j +
+        '" ' +
+        (j === i ? "selected" : "") +
+        ">" +
+        esc(x) +
+        "</option>",
+    )
+    .join("") +
+  "</select></label>";
+const tbl = (head, rows) =>
+  '<div class="scroll" tabindex="0"><table><thead><tr>' +
+  head
+    .map(
+      (h) => '<th><button type="button" class="eqSort">' + h + "</button></th>",
+    )
+    .join("") +
+  "</tr></thead><tbody>" +
+  rows
+    .map(
+      (row) =>
+        "<tr>" +
+        row.map((x) => "<td>" + (x ?? "—") + "</td>").join("") +
+        "</tr>",
+    )
+    .join("") +
+  '</tbody></table></div><button class="eqCSV">Export CSV ↓</button>';
+function bar(x, i, max = 100, signed = false) {
+  if (!num(x)) return "—";
+  let w = Math.min(1, Math.abs(x) / (max || 1)) * (signed ? 50 : 100);
+  return (
+    '<div class="eqBar"><i style="margin-left:' +
+    (signed ? (x < 0 ? 50 - w : 50) : 0) +
+    "%;width:" +
+    w +
+    "%;background:" +
+    cols[i % cols.length] +
+    '"></i></div>' +
+    fmtN(x)
+  );
+}
+const legend = (names) =>
+  flex(
+    names
+      .map((t, i) => '<b style="color:' + cols[i] + '">● ' + esc(t) + "</b>")
+      .join(""),
+  );
+function svg(body, label, w = 760, h = 254) {
+  return (
+    '<div class="eqCanvas" tabindex="0"><svg role="img" aria-label="' +
+    esc(label) +
+    '" viewBox="0 0 ' +
+    w +
+    " " +
+    h +
+    '" style="width:100%;display:block;max-height:360px;font:13px Arial" xmlns="http://www.w3.org/2000/svg">' +
+    body +
+    '</svg><button class="eqSave">Save SVG ↓</button></div>'
+  );
+}
+const point = (x, y, i, title, r = 3) =>
+  '<circle cx="' +
+  x +
+  '" cy="' +
+  y +
+  '" r="' +
+  r +
+  '" fill="' +
+  cols[i] +
+  '"><title>' +
+  esc(title) +
+  "</title></circle>";
+const txt = (x, y, s, anchor = "middle") =>
+  '<text x="' +
+  x +
+  '" y="' +
+  y +
+  '" fill="#34465d" text-anchor="' +
+  anchor +
+  '">' +
+  esc(s) +
+  "</text>";
+function lines(series, axis, label, dates) {
+  let vals = clean(series.flatMap((x) => x.v));
+  if (!vals.length) return note("No supported observations.");
+  let lo = Math.min(...vals),
+    hi = Math.max(...vals),
+    span = hi - lo || 1,
+    Y = (v) => 210 - (188 * (v - lo)) / span,
+    X = (i) => 76 + 650 * axis[i];
+  let body = [0, 0.25, 0.5, 0.75, 1]
+    .map(
+      (z) =>
+        '<path stroke="#dde5ea" d="M76 ' +
+        Y(lo + span * z) +
+        'h650"/>' +
+        txt(69, Y(lo + span * z) + 4, fmtN(lo + span * z), "end"),
+    )
+    .join("");
+  body += txt(76, 238, label[0], "start") + txt(726, 238, label[1], "end");
+  series.forEach(({ v, t }, i) => {
+    if (dates) {
+      let last = null;
+      for (let j = 0; j < v.length; j++)
+        if (num(v[j])) {
+          if (
+            last !== null &&
+            j > last + 1 &&
+            dates[j] - dates[last] < 400 * 86400000
+          )
+            body +=
+              '<path fill="none" stroke="' +
+              cols[i] +
+              '" stroke-width="2" d="M' +
+              X(last) +
+              " " +
+              Y(v[last]) +
+              "L" +
+              X(j) +
+              " " +
+              Y(v[j]) +
+              '"/>';
+          last = j;
+        }
+    }
+    body +=
+      '<path fill="none" stroke="' +
+      cols[i] +
+      '" stroke-width="2.4" d="' +
+      v
+        .map((n, j) =>
+          num(n)
+            ? (num(v[j - 1]) &&
+              (!dates || dates[j] - dates[j - 1] < 400 * 86400000)
+                ? "L"
+                : "M") +
+              X(j) +
+              " " +
+              Y(n)
+            : "",
+        )
+        .join(" ") +
+      '"/>' +
+      v
+        .map((n, j) =>
+          num(n) ? point(X(j), Y(n), i, t + " · " + fmtN(n), 2.7) : "",
+        )
+        .join("");
+  });
+  return (
+    legend(series.map((r) => r.t)) +
+    svg(body, "Comparison by observation") +
+    tbl(
+      ["Series", "First valid", "Last valid", "Low", "High", "Valid"],
+      series.map(({ t, v }) => [
+        esc(t),
+        fmtN(clean(v)[0]),
+        fmtN(clean(v).at(-1)),
+        fmtN(clean(v).length ? Math.min(...clean(v)) : null),
+        fmtN(q(v, 1)),
+        clean(v).length,
+      ]),
+    )
+  );
+}
+function performance(rows, id) {
+  let refs = unique(["SPY", ...rows.map((r) => r.et).filter(Boolean)]),
+    isETF = !rows[0].et;
+  $(id).innerHTML =
+    flex(
+      select(
+        id + "Span",
+        "Period",
+        ["~1M", "~3M", "~6M", "YTD", "1Y", "3Y", "5Y"],
+        2,
+      ) +
+        select(id + "Mode", "Measure", [
+          "Price index · starts at 100",
+          "Cumulative change %",
+          "Relative to reference · starts at 100",
+          "Drawdown %",
+          "10-interval volatility %",
+          "Gap to 50-day average %",
+        ]) +
+        select(id + "Ref", "Reference", [...refs, "RSP"]),
+    ) +
+    '<div id="' +
+    id +
+    'Plot"></div>' +
+    note(
+      "Price observations only · offsets −125 to −1 every two sessions, then close. No verified total returns or daily path. Drawdown uses sampled peaks. Volatility is sample SD of ten two-session changes, excluding the final single session. MA gaps end before the close. Other windows and RSP unavailable.",
+    );
+  let [a, b, c] = ["Span", "Mode", "Ref"].map((k) => $(id + k));
+  Array.from(a.options)
+    .slice(3)
+    .forEach((o) => (o.disabled = true));
+  b.options[5].disabled = isETF;
+  c.options[refs.length].disabled = true;
+  function draw() {
+    let span = [21, 63, 125][+a.value],
+      m = +b.value,
+      ref = etf(refs[+c.value]),
+      n = Math.ceil(span / 2);
+    let data = [
+      ...rows,
+      ...(m === 5 ||
+      rows.some((x) => x.t === ref.t) ||
+      !ref.t ||
+      (!isETF && D.technical !== D.etf)
+        ? []
+        : [ref]),
+    ];
+    c.disabled = m === 5;
+    $(id + "Plot").innerHTML =
+      '<div class="eqRead" aria-live="polite">' +
+      [
+        "<b>Start at 100.</b> A reading of 108 means the price rose 8% from the first observation. Colors identify the companies and reference fund.",
+        "<b>Start at 0%.</b> Each line tracks the percentage change since the start. A negative reading means the price fell.",
+        "<b>Compare with " +
+          esc(ref.t) +
+          ".</b> Above 100 means the stock beat the reference since the start. Divide the rebased stock price by the rebased reference and multiply by 100.",
+        "<b>Distance from a peak.</b> Zero marks a sampled high within this window. −12% means the price fell 12% from its highest sampled level so far.",
+        "<b>Size of swings.</b> Higher readings mean more variable returns over the last ten two-session intervals. Direction is separate. The first ten samples and closing stub have no reading.",
+        "<b>Position versus trend.</b> +5% means the sampled price was 5% above its 50-day average. The latest close has no matching average.",
+      ][m] +
+      "</div>" +
+      lines(
+        data.map((r) => ({
+          t: r.t,
+          v:
+            m === 2 && !isETF && D.technical !== D.etf
+              ? []
+              : pathValues(r, span, m, ref),
+        })),
+        Array.from({ length: n + 1 }, (_, i) => Math.min(1, (i * 2) / span)),
+        ["−" + span + " sessions", "Close"],
+      );
+  }
+  a.onchange = b.onchange = c.onchange = draw;
+  draw();
+}
+const modes = ["Raw", "Industry / sector", "Size band", "Sector + log size"];
+function peer(r, get, mode) {
+  let a = all,
+    label = "Market";
+  if (mode === 1) {
+    a = all.filter((x) => r.industry && x.industry === r.industry);
+    if (clean(a.map(get)).length < 10) {
+      a = groups(r.s);
+      label = "Sector fallback";
+    } else label = "Industry";
+  }
+  if (mode === 2) {
+    a = all.filter((x) => r.cap && x.band === r.band);
+    label = r.band;
+  }
+  return { ...stats(a.map(get), get(r)), label };
+}
+function fundamentals(rs) {
+  $("eqFinancial").innerHTML =
+    flex(
+      select("eqPerspective", "Perspective", modes) +
+        select("eqMetric", "Inspect", Object.values(metrics), 6),
+    ) +
+    '<div id="eqNumbers"></div>' +
+    note(
+      "P / N shows percentile and sample size. Higher percentiles mean larger values, including prices and debt. Minimum 10 valid peers including the subject. Sector fallback for thin industries. Combined ranks use residuals after 1st / 99th percentile clipping and fitting sector intercepts plus one common log-cap slope. Robust z uses median absolute deviation × 1.4826. Neither adjusts model scores.",
+    ) +
+    "<details><summary>Statement trends · fiscal years</summary>" +
+    select("eqAnnual", "Annual measure", [
+      "Sales $B",
+      "Operating income $B",
+      "Net income $B",
+      "EPS $",
+      "Operating cash $B",
+      "Capital spending $B",
+      "Free cash flow $B",
+    ]) +
+    '<div id="eqYears"></div></details>';
+  function draw() {
+    let mode = +$("eqPerspective").value,
+      k = keys[+$("eqMetric").value],
+      get = (r) => r.v[k],
+      res = adjust(all, get),
+      max = Math.max(...clean(rs.map(get)).map(Math.abs)),
+      signed = clean(rs.map(get)).some((x) => x < 0);
+    let details = rs.map((r, i) => {
+      let st = peer(r, get, 1),
+        size = peer(r, get, 2),
+        univ = peer(r, get, 0),
+        both = stats(Object.values(res), res[r.t]),
+        s = stats(groups(r.s).map(get), get(r)),
+        cur = [univ, st, size, { ...both, label: "Residual" }][mode];
+      return [
+        link(r.t),
+        bar(get(r), i, max, signed),
+        cur.label,
+        cur.n,
+        fmtN(cur.p, 1),
+        fmtN(cur.med),
+        fmtN(cur.gap),
+        fmtN(cur.lo) + " … " + fmtN(cur.hi),
+        fmtN(cur.z),
+        fmtN(univ.p) + " / " + univ.n,
+        fmtN(s.p) + " / " + s.n,
+        fmtN(s.med),
+        fmtN(size.p) + " / " + size.n,
+        fmtN(both.p) + " / " + both.n,
+        fmtN(res[r.t]),
+      ];
+    });
+    $("eqNumbers").innerHTML =
+      '<div class="eqRead" aria-live="polite"><b>' +
+      metrics[k] +
+      "</b> · " +
+      [
+        "Compare the published or derived values. Percentiles use the full available market.",
+        "Each company is measured against its own industry. With fewer than ten valid observations, the sector becomes the comparison group.",
+        "Each company is measured against others in its market-cap band, across sectors.",
+        "The first value remains raw. The gap and percentile compare residuals, the amounts above or below what sector and size would suggest.",
+      ][mode] +
+      "<p>Percentile 80 means above roughly 80% of peers. Higher debt or P/E can also rank high. N counts companies with data. A dash means unavailable.</p></div>" +
+      tbl(
+        [
+          "Company",
+          metrics[k],
+          "Context",
+          "N",
+          "Percentile",
+          "Median",
+          "Gap",
+          "Middle 50%",
+          "Robust z",
+          "Market P",
+          "Sector P",
+          "Sector median",
+          "Size P",
+          "Combined P",
+          "Residual",
+        ],
+        details,
+      ) +
+      note(
+        "All measures · raw values" +
+          (mode ? " and selected percentile with valid N" : "") +
+          " · — unavailable or unsuitable",
+      ) +
+      tbl(
+        ["Measure", ...rs.map((r) => r.t)],
+        keys.map((key) => {
+          let g = (r) => r.v[key],
+            adj = mode === 3 ? adjust(all, g) : {};
+          return [
+            metrics[key],
+            ...rs.map((r, i) => {
+              let p =
+                mode === 3
+                  ? stats(Object.values(adj), adj[r.t])
+                  : peer(r, g, mode);
+              return (
+                fmtN(g(r)) + (mode ? " · P " + bar(p.p, i) + " / n " + p.n : "")
+              );
+            }),
+          ];
+        }),
+      );
+  }
+  $("eqMetric").onchange = $("eqPerspective").onchange = draw;
+  draw();
+  function history() {
+    let j = +$("eqAnnual").value,
+      k = ["sales", "op", "net", "eps", "o", "c", "fcf"][j],
+      dates = unique(rs.flatMap((r) => r.a.map((x) => x.d))).sort(),
+      d = dates.map(Date.parse),
+      vs = rs.map((r) => ({
+        t: r.t,
+        v: dates.map((t) => {
+          let x = r.a.find((a) => a.d === t)?.[k];
+          return num(x) && (![1, 4, 5, 6].includes(j) || r.firm)
+            ? x / (j === 3 ? 1 : 1e9)
+            : null;
+        }),
+      }));
+    $("eqYears").innerHTML =
+      lines(
+        vs,
+        d.map((x) => (x - d[0]) / (d.at(-1) - d[0] || 1)),
+        [dates[0], dates.at(-1)],
+        d,
+      ) +
+      tbl(
+        ["Fiscal end", ...rs.map((r) => r.t)],
+        dates.map((t, i) => [t, ...vs.map((v) => fmtN(v.v[i]))]),
+      );
+  }
+  $("eqAnnual").onchange = history;
+  history();
+}
+function radar(rs) {
+  let xy = (i, v) => [
+      350 + v * 1.19 * Math.sin((i * Math.PI) / 4),
+      166 - v * 1.19 * Math.cos((i * Math.PI) / 4),
+    ],
+    s = "";
+  for (let v of [25, 50, 75, 100])
+    s +=
+      '<polygon fill="none" stroke="#cbd7df" points="' +
+      models.map((_, i) => xy(i, v).join(",")).join(" ") +
+      '"/>';
+  models.forEach((m, i) => {
+    let [x, y] = xy(i, 100);
+    s +=
+      '<path stroke="#cbd7df" d="M350 166L' +
+      x +
+      " " +
+      y +
+      '"/>' +
+      txt(
+        ...xy(i, 129),
+        m,
+        i === 0 || i === 4 ? "middle" : i < 4 ? "start" : "end",
+      );
+  });
+  rs.forEach((r, j) =>
+    models.forEach((m, i) => {
+      let v = score(r, m),
+        u = score(r, models[(i + 1) % 8]);
+      if (!num(v)) return;
+      if (num(u))
+        s +=
+          '<path fill="none" stroke="' +
+          cols[j] +
+          '" stroke-width="2" d="M' +
+          xy(i, v) +
+          "L" +
+          xy(i + 1, u) +
+          '"/>';
+      s += point(...xy(i, v), j, r.t + " " + m + " " + fmtN(v), 4);
+    }),
+  );
+  return svg(s, "Model fit · rings 25 to 100 · missing axes open", 700, 338);
+}
+function modelView(rs) {
+  let common = models.filter((m) =>
+    rs.every((r) => pos(r, m) && pos(r, m) <= 25),
+  );
+  let spans = models
+    .map((m) => [m, clean(rs.map((r) => score(r, m)))])
+    .filter(([, v]) => v.length > 1)
+    .map(([m, v]) => [m, Math.max(...v) - Math.min(...v)])
+    .sort((a, b) => b[1] - a[1]);
+  let out =
+    note(
+      "Shared top 25 · " +
+        (common.join(", ") || "none") +
+        " · Largest comparable score gap · " +
+        (spans.length
+          ? spans[0][0] + " (" + fmtN(spans[0][1]) + " points)"
+          : "unavailable"),
+    ) +
+    legend(rs.map((r) => r.t)) +
+    flex(
+      rs
+        .map(
+          (r, i) =>
+            '<label><input class="eqToggle" type="checkbox" checked value="' +
+            i +
+            '"> ' +
+            r.t +
+            "</label>",
+        )
+        .join(""),
+    ) +
+    '<div id="eqRadar"></div>' +
+    note(
+      "Each spoke is a strategy. Further from the center means a stronger fit. Checkboxes show or hide radar lines only. Rings 25 / 50 / 75 / 100. Missing scores leave gaps. Each cell shows score, rank and eligible percentile. Shared inputs can produce similar scores. No probabilities or validated forecasts.",
+    ) +
+    tbl(
+      ["Strategy", ...rs.map((r) => r.t)],
+      models.map((m, j) => [
+        '<a href="#exposure/' + j + '">' + m + "</a>",
+        ...rs.map((r, i) => {
+          let n = pos(r, m),
+            a = orders[m];
+          return n
+            ? "Score " +
+                bar(score(r, m), i) +
+                " · Rank #" +
+                n +
+                "/" +
+                a.length +
+                " · Percentile " +
+                fmtN(
+                  stats(
+                    a.map((x) => score(x, m)),
+                    score(r, m),
+                  ).p,
+                  1,
+                ) +
+                (n <= 25 ? " ★ Top 25" : "")
+            : "Ineligible";
+        }),
+      ]),
+    ) +
+    models
+      .map((m, j) => {
+        let entries = Object.entries(E.weights[m]);
+        return (
+          "<details><summary>" +
+          m +
+          " · contributions</summary>" +
+          note(
+            (j === 1
+              ? "Above SMA200 and positive 12–1 momentum. "
+              : j === 3
+                ? "Close above sample −11 and last ten samples’ mean. "
+                : "") +
+              'All weighted inputs required. Raw / percentile / points. <a href="#learn/strategy/' +
+              j +
+              '">Methodology</a>',
+          ) +
+          rs
+            .map(
+              (r) =>
+                "<p>" +
+                r.t +
+                " · " +
+                (num(score(r, m))
+                  ? fmtN(score(r, m)) + " · #" + pos(r, m)
+                  : "Excluded · " +
+                    (entries
+                      .filter(([k]) => !num(E.ranks[r.t][k]))
+                      .map(([k]) => labels[k])
+                      .join(", ") || "Gate failed or unavailable")) +
+                '</p><div style="display:flex;background:#edf2f6">' +
+                (num(score(r, m))
+                  ? entries
+                      .map(
+                        ([k, w], i) =>
+                          '<div title="' +
+                          labels[k] +
+                          " " +
+                          fmtN((w * E.ranks[r.t][k]) / 100) +
+                          '" style="height:12px;background:' +
+                          cols[i] +
+                          ";width:" +
+                          (w * E.ranks[r.t][k]) / 100 +
+                          '%"></div>',
+                      )
+                      .join("")
+                  : "") +
+                "</div>",
+            )
+            .join("") +
+          tbl(
+            ["Factor", ...rs.map((r) => r.t)],
+            entries.map(([k, w], i) => [
+              '<b style="color:' +
+                cols[i] +
+                '">● ' +
+                labels[k] +
+                " " +
+                w +
+                "%</b>",
+              ...rs.map((r) => {
+                let v = E.ranks[r.t][k];
+                return (
+                  "Raw " +
+                  fmtN(E.raw[r.t][k], 5) +
+                  " · Percentile " +
+                  fmtN(v) +
+                  " · Points " +
+                  fmtN(num(v) ? (v * w) / 100 : null)
+                );
+              }),
+            ]),
+          ) +
+          "</details>"
+        );
+      })
+      .join("");
+  $("eqModels").innerHTML = out;
+  function draw() {
+    let active = Array.from(document.querySelectorAll(".eqToggle")).map(
+      (c) => c.checked,
+    );
+    $("eqRadar").innerHTML = radar(
+      rs.map((r, i) => (active[i] ? r : { t: "" })),
+    );
+  }
+  document.querySelectorAll(".eqToggle").forEach((c) => (c.onchange = draw));
+  draw();
+}
+function profile(r) {
+  let a = models.filter((m) => pos(r, m)).sort((a, b) => pos(r, a) - pos(r, b)),
+    desc = (m) => (m ? m + " #" + pos(r, m) : "—"),
+    x = r.f,
+    flags = [
+      ...(x.flags || []),
+      ...(x.review ? [x.review] : []),
+      ...(r.a200 === false ? ["Below SMA200"] : []),
+      ...(r.off <= -30 ? ["30%+ off high"] : []),
+    ];
+  let guide = r.bank
+    ? "Financials · inspect ROE. Capital adequacy, NIM and underwriting measures unavailable."
+    : r.reit
+      ? "REIT · FFO and AFFO unavailable. Earnings may understate property cash generation."
+      : {
+          Utilities: "Inspect capex intensity and interest cover.",
+          Energy: "Check cash generation against cycle-sensitive investment.",
+          Industrials: "Check operating margins and capital spending.",
+          "Information Technology":
+            "Compare growth and margins. Recurring revenue unavailable.",
+        }[r.s] ||
+        "Compare sales growth and operating margins with industry peers.";
+  let shared = Object.keys(labels)
+    .filter(
+      (k) =>
+        E.ranks[r.t]?.[k] >= 75 && a.filter((m) => E.weights[m][k]).length > 1,
+    )
+    .map((k) => labels[k]);
+  let conflict =
+    num(x.Quality) && num(r.mp) && Math.abs(x.Quality - r.mp) >= 40
+      ? "Wide quality / momentum gap"
+      : "Quality / momentum";
+  return (
+    "<p><b>Best rank</b> " +
+    desc(a[0]) +
+    " · weakest " +
+    desc(a.at(-1)) +
+    "</p>" +
+    note(
+      "Top 25 in " +
+        memberships(r.t).length +
+        " of 8 · excluded " +
+        (models.filter((m) => !pos(r, m)).join(", ") || "none") +
+        " · " +
+        conflict +
+        " " +
+        fmtN(x.Quality, 0) +
+        " / " +
+        fmtN(r.mp, 0),
+    ) +
+    (shared.length
+      ? note("Upper quartile in multiple models · " + shared.join(", "))
+      : "") +
+    note("Flags · " + (flags.map(esc).join(" · ") || "None reported")) +
+    note(guide)
+  );
+}
+function comparison(ts) {
+  let rs = ts.map((t) => by[t]),
+    base = rs[0],
+    peers = all
+      .filter((r) => r !== base && r.s === base.s)
+      .sort(
+        (a, b) =>
+          Number(b.industry === base.industry) -
+            Number(a.industry === base.industry) ||
+          (base.cap
+            ? (a.cap ? Math.abs(Math.log(a.cap / base.cap)) : Infinity) -
+              (b.cap ? Math.abs(Math.log(b.cap / base.cap)) : Infinity)
+            : a.t.localeCompare(b.t)),
+      );
+  if (rs.length === 1 && peers.length) rs.push(peers[0]);
+  let names = rs.map((r) => r.t),
+    inputs = Array.from(
+      { length: 4 },
+      (_, i) =>
+        "<label>" +
+        (i ? "Peer " + i : "Primary") +
+        ' <input list="eqList" class="eqPick" placeholder="Ticker or name" value="' +
+        esc(names[i] || "") +
+        '"></label>',
+    ).join("");
+  let picker =
+    '<datalist id="eqList">' +
+    all
+      .map((r) => '<option value="' + esc(r.t) + '">' + esc(r.n) + "</option>")
+      .join("") +
+    "</datalist>" +
+    flex(inputs + '<button id="eqSwap">Swap</button>') +
+    '<div id="eqWarn" role="status"></div>' +
+    note(
+      "Same industry first, then sector peers by size where reported · " +
+        peers
+          .slice(0, 6)
+          .map(
+            (r) => '<a href="' + compare([base.t, r.t]) + '">' + r.t + "</a>",
+          )
+          .join(" · "),
+    );
+  $("eq").innerHTML =
+    card(
+      "Compare companies",
+      guideLink("compare", "How to read this comparison") + picker,
+    ) +
+    '<div class="eqGrid">' +
+    rs
+      .map(
+        (r, i) =>
+          '<section class="eqCard" style="border-top:4px solid ' +
+          cols[i] +
+          '"><h2>' +
+          link(r.t) +
+          " · " +
+          esc(r.n) +
+          "</h2>" +
+          sec(r.s) +
+          " · " +
+          esc(r.industry) +
+          "<h2>" +
+          money(r.c) +
+          " " +
+          change(r.chg) +
+          "</h2>" +
+          bn(r.cap) +
+          " · " +
+          r.band +
+          " · " +
+          esc(r.stg) +
+          " · Legacy Buy Score " +
+          fmtN(r.sc, 0) +
+          note(
+            "Financial period " +
+              esc(r.f.period) +
+              " · Annual " +
+              esc(r.a.at(-1)?.d),
+          ) +
+          profile(r) +
+          "</section>",
+      )
+      .join("") +
+    "</div>" +
+    card("Relative performance", '<div id="eqPrice"></div>') +
+    card(
+      "Financial & technical comparison",
+      '<div id="eqFinancial"></div>' +
+        note(
+          "Annual measures use the last reported fiscal year. Other financial fields follow producer conventions. See Valuation for available forward estimates. Market cap bands in USD billions · small <2, mid 2–10, lower large 10–50, upper large 50–200, mega ≥200.",
+        ),
+    ) +
+    card("Eight strategies · " + esc(E.version), '<div id="eqModels"></div>');
+  $("eqSwap").onclick = () => {
+    [names[0], names[1]] = [names[1], names[0]];
+    location.hash = compare(names);
+  };
+  function uniqueName(t) {
+    const a = all.filter((r) => r.n.toUpperCase().includes(t));
+    return a.length === 1 ? a[0].t : null;
+  }
+  let picks = [...document.querySelectorAll(".eqPick")];
+  picks.forEach((input) => {
+    input.onfocus = () => input.select();
+    input.onkeydown = (e) => {
+      if (e.key === "Enter") input.blur();
+    };
+    input.onchange = () => {
+      let a = picks
+        .map((i) => i.value.trim().toUpperCase())
+        .filter(Boolean)
+        .map((t) => by[t]?.t || uniqueName(t));
+      if (
+        a.includes(undefined) ||
+        a.length < 2 ||
+        unique(a).length !== a.length
+      ) {
+        $("eqWarn").textContent =
+          "Select two to four different listed companies.";
+        return;
+      }
+      location.hash = compare(a);
+    };
+  });
+  performance(
+    rs.map((r) => L.stocks[r.t]),
+    "eqPrice",
+  );
+  fundamentals(rs);
+  modelView(rs);
+  marketPanels(rs);
+}
+const summary = (s) => {
+  let a = groups(s),
+    t = tickers[s],
+    e = etf(t),
+    spy = etf("SPY"),
+    caps = clean(a.filter(r=>!r.f.issuerKey||r.t===r.f.issuerKey).map((r) => r.cap)),
+    cap = sum(caps),
+    ret = clean(a.map((r) => r.r3)),
+    pctKey = (k) =>
+      mean(a.map((r) => (typeof r[k] === "boolean" ? +r[k] * 100 : null)));
+  let spread = (k) => (num(e[k]) && num(spy[k]) ? e[k] - spy[k] : null),
+    x = spread("r3"),
+    recent = spread("r1"),
+    y = num(x) && num(recent) ? recent - x / 3 : null;
+  let v = Object.fromEntries(keys.map((k) => [k, q(a.map((r) => r.v[k]))])),
+    p = pathValues(e, 125, 4);
+  return {
+    s,
+    t,
+    e,
+    a,
+    cap,
+    n: caps.length,
+    top: ratio(q(caps, 1), cap),
+    ew: mean(ret),
+    disp: sd(ret),
+    n3: ret.length,
+    x,
+    y,
+    state:
+      !num(x) || !num(y)
+        ? "Unavailable"
+        : x >= 0
+          ? y >= 0
+            ? "Leading"
+            : "Weakening"
+          : y >= 0
+            ? "Improving"
+            : "Lagging",
+    v,
+    vol: p.at(-2),
+    ma: pctKey("a50"),
+    long: pctKey("a200"),
+    bull: mean(
+      a.map((r) => (r.stg ? 100 * Number(r.stg === "Stage 2") : null)),
+    ),
+    mp: q(a.map((r) => r.mp)),
+  };
+};
+const sectorsData = sectors.map(summary);
+const sectorLabel = (g) =>
+  '<a href="#industry/' + g.t + '">' + g.t + " · " + esc(g.s) + "</a>";
+const heat = (x) =>
+  num(x)
+    ? '<span style="display:block;padding:5px;background:rgba(' +
+      (x >= 0 ? "0,145,113" : "205,80,56") +
+      "," +
+      Math.min(0.29, Math.abs(x) / 60 + 0.04) +
+      ')">' +
+      pc(x) +
+      "</span>"
+    : "—";
+function scatter(gs, j) {
+  let [xl, yl, f, h] = [
+    [
+      "3M vs SPY · pp",
+      "1M spread − ⅓ of 3M spread · pp",
+      (g) => g.x,
+      (g) => g.y,
+    ],
+    ["Median P/E", "Median revenue growth %", (g) => g.v.pe, (g) => g.v.rev],
+    ["Median P/E", "Median operating margin %", (g) => g.v.pe, (g) => g.v.om],
+    ["Sample volatility %", "ETF 3M %", (g) => g.vol, (g) => g.e.r3],
+  ][j];
+  let a = gs.filter((g) => num(f(g)) && num(h(g))),
+    domain = (k) => [Math.min(0, ...a.map(k)), Math.max(0, ...a.map(k))],
+    [l, r] = domain(f),
+    [b, t] = domain(h);
+  if (!a.length) return note("No valid pairs");
+  const X = (v) => 85 + (605 * (v - l)) / (r - l || 1),
+    Y = (v) => 264 - (212 * (v - b)) / (t - b || 1);
+  let z = txt(385, 25, yl) + txt(385, 316, xl);
+  for (let i = 0; i <= 4; i++) {
+    let u = l + ((r - l) * i) / 4,
+      v = b + ((t - b) * i) / 4;
+    z +=
+      '<path stroke="#e2e8ee" d="M85 ' +
+      Y(v) +
+      "H690 M" +
+      X(u) +
+      ' 52V264"/>' +
+      txt(74, Y(v) + 4, fmtN(v, 1), "end") +
+      txt(X(u), 285, fmtN(u, 1));
+  }
+  z += '<path stroke="#60768a" d="M85 ' + Y(0) + "H690 M" + X(0) + ' 52V264"/>';
+  let used = [];
+  a.forEach((g) => {
+    let x = X(f(g)),
+      y = Y(h(g)),
+      u = x + 11,
+      v = y - 7;
+    while (used.some(([s, t]) => Math.abs(s - u) < 40 && Math.abs(t - v) < 15))
+      v += 16;
+    used.push([u, v]);
+    z +=
+      '<a href="#industry/' +
+      g.t +
+      '">' +
+      point(
+        x,
+        y,
+        gs.indexOf(g),
+        g.s + " · " + fmtN(f(g)) + " / " + fmtN(h(g)),
+        6,
+      ) +
+      txt(u, v, g.t, "start") +
+      "</a>";
+  });
+  return svg(z, yl + " vs " + xl, 760, 330);
+}
+const sectorRank = (g) =>
+  num(g.x) ? 1 + sectorsData.filter((h) => num(h.x) && h.x > g.x).length : null;
+const fundRow = (g) => L.etfs.find((r) => r.t === g.t) || {};
+const guideLink = (kind, label) =>
+  '<a class="eqJump" href="#learn/' + kind + '">' + label + " →</a>";
+function sectorExample(g) {
+  if (!g || !num(g.x) || !num(g.y))
+    return "A complete comparison needs one- and three-month changes for the ETF and SPY.";
+  const spy = etf("SPY"),
+    recent = g.e.r1 - spy.r1;
+  return (
+    "<b>" +
+    esc(g.s) +
+    " · " +
+    g.t +
+    " · " +
+    esc(D.etf) +
+    "</b><p>Over three months, " +
+    g.t +
+    " moved " +
+    pc(g.e.r3) +
+    " and SPY moved " +
+    pc(spy.r3) +
+    ". The difference was <b>" +
+    fmtN(g.x, 1) +
+    " percentage points</b>, giving a three-month rank of #" +
+    sectorRank(g) +
+    ".</p><p>Over one month, " +
+    g.t +
+    " moved " +
+    pc(g.e.r1) +
+    " versus " +
+    pc(spy.r1) +
+    " for SPY. Its " +
+    fmtN(recent, 1) +
+    " point spread compares with a monthly pace of " +
+    fmtN(g.x / 3) +
+    " points over three months. Subtracting the pace gives " +
+    fmtN(g.y) +
+    " points, placing it in <b>" +
+    g.state +
+    "</b>.</p>"
+  );
+}
+const stateKey =
+  '<div class="eqKey">' +
+  [
+    ["Leading", "Ahead of SPY and keeping up with or beating its recent pace."],
+    [
+      "Weakening",
+      "Ahead over three months, but the latest month fell short of that pace.",
+    ],
+    [
+      "Improving",
+      "Behind over three months, but the latest spread improved on that pace.",
+    ],
+    [
+      "Lagging",
+      "Behind over three months and falling further behind the pace.",
+    ],
+  ]
+    .map(([a, b]) => "<div><b>" + a + "</b><br>" + b + "</div>")
+    .join("") +
+  "</div>";
+function guideLessons() {
+  const book = $("learnBook");
+  if (!book) return;
+  if (!$("eqLessons")) {
+    book
+      .querySelector(".lIndex")
+      .insertAdjacentHTML(
+        "beforeend",
+        '<a href="#learn/sectors">8 &nbsp; How sectors are ranked</a><a href="#learn/compare">9 &nbsp; How to compare stocks</a>',
+      );
+    const first = sectorsData.find((g) => sectorRank(g) === 1),
+      leader = sectorsData.find((g) => fundRow(g).rk === 1),
+      pick = L.rotation?.picks?.[0];
+    book.insertAdjacentHTML(
+      "beforeend",
+      `<div id="eqLessons">
+ <article class="panel lPart" tabindex="-1" id="lesson-sectors"><small>PART VIII · SECTOR INTELLIGENCE</small>
+ <h2>How can three sectors each be number one?</h2>
+ <p>A sector ETF is a fund that follows a group of companies. SPY tracks the S&amp;P 500. The answer depends on the period and the question you ask.</p>
+ <h3>Which sector beat SPY by the most over three months?</h3>
+ <p><a href="#intelligence">Sector Intelligence</a> subtracts SPY’s 63-session change from each sector ETF’s change. The largest spread ranks first. A fund down 2% when SPY falls 5% is ahead by 3 percentage points (pp), even though investors lost money. Ties on the displayed source data share a rank.</p>
+ <h3>Is that lead growing or fading?</h3><p>Read the map from left to right for relative strength. Read it from bottom to top for pace. Divide the three-month spread by three, then subtract that from the latest one-month spread. This simple approximation uses overlapping periods. Zero counts on the positive side of each axis.</p>${stateKey}
+ <h3>Follow the numbers in this snapshot</h3>${sectorExample(first)}
+ <h3>Which ETF has the strongest longer trend?</h3>
+ <p><a href="#sectors">Sector Rotation</a> averages three price changes over 63, 126 and 252 sessions, with equal weight. The highest average takes the first sector rank. ${leader ? "At " + esc(D.etf) + ", " + leader.t + " led at " + pc(fundRow(leader).sc) + "." : ""} The sampled six-month chart spans 125 sessions, so it cannot reproduce the exact score.</p>
+ <h3>Which funds made the monthly list?</h3>
+ <p>The producer repeats the average using 3, 6 and 12 completed calendar months and keeps the top three. ${pick ? "On " + esc(L.rotation.month) + ", " + esc(pick.t) + " ranked first at " + pc(pick.sc) + "." : ""} The ten-month trend checks whether the last month-end close was above its ten-month average. It does not set the rank.</p>
+ <h3>Are the underlying companies participating?</h3>
+ <p>Compare the ETF with the equally weighted average of current members. Breadth counts the percentage above a moving average. A strong ETF with few companies above their 200-day average deserves a closer look at the largest holdings. Dispersion measures how widely individual returns vary. Neither metric changes the ETF rank.</p>
+ <p>The <a href="#exposure/7">Sector Rotation stock model</a> ranks individual companies. It weights sector momentum 40%, stock strength relative to the sector 30%, price acceleration 15% and revenue growth acceleration 15%. An ETF leader can contain many ineligible stocks.</p>
+ <a href="#intelligence">Explore the sector map →</a></article>
+ <article class="panel lPart" tabindex="-1" id="lesson-compare"><small>PART IX · COMPANY COMPARISON</small>
+ <h2>How to read a stock comparison</h2>
+ <p>Try <a href="#compare/NVDA/AMD">Nvidia and AMD</a> to study competitors. Then try <a href="#compare/NVDA/JPM">Nvidia and JPMorgan</a> to see why different businesses need different yardsticks. Pick up to four companies. Swap changes their order. The Reference menu chooses the chart benchmark.</p>
+ <h3>1. Separate price movement from relative performance</h3>
+ <p>Imagine two companies starting at 100. One reaches 120 while the other reaches 110. Their changes are +20% and +10%, a gap of 10 percentage points. Against the second company, the first has a relative index of 100 × 120 ÷ 110 = 109.09. That is a ratio, so it differs from the point gap. The chart uses the selected ETF as the reference.</p>
+ <p>A drop from 120 to 108 is a 10% drawdown from the peak, even though the stock remains 8% above its starting point. Sampled prices can miss a deeper dip between observations. These charts do not establish dividend-inclusive returns.</p>
+ <h3>2. Choose the right peers</h3>
+ <p><b>Raw</b> keeps the published units and uses the full market for context. <b>Industry / sector</b> starts with companies in the same business and uses their sector when fewer than ten have the metric. <b>Size</b> compares companies in the same market-cap band. <b>Combined</b> measures how far a company sits above or below a fitted value for its sector and size.</p>
+ <p>Imagine a 22% margin, a peer median of 15% and a percentile of 80 among 40 observations. The gap is +7 percentage points. The company sits above about four out of five peers. For debt or P/E, a high percentile means more leverage or a higher price per dollar of earnings. Whether that makes sense depends on the business.</p>
+ <p><b>Middle 50%</b> runs from the 25th to 75th percentile. <b>Robust z</b> measures the gap in units of typical variation around the median. A value of +2 is two such units above the median. Without meaningful variation, the value is unavailable. In combined mode, the distribution uses residuals while the raw company value remains visible.</p>
+ <h3>3. Trace a model score back to its drivers</h3>
+ <p>For example, a score of 82 with rank 8 of 100 means seven eligible companies finished ahead. The eligible percentile is about 93. A factor at the 90th percentile with a weight of 40% adds 36 points. Open the model below the radar to see each input. The bar colors within a contribution breakdown identify factors.</p>
+ <p>Radar gaps mean an input or entry condition is missing. A measured zero sits at the center. Count shared factors before interpreting several high scores as agreement. The legacy Buy Score is a separate trend and pullback measure. No score estimates the probability of profit.</p>
+ <a href="#compare">Try a company comparison →</a></article></div>`,
+    );
+  }
+  const target = $("lesson-" + location.hash.split("/")[1]);
+  if (target) {
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start" });
+  }
+}
+
+function sectorsPage() {
+  $("eq").innerHTML =
+    card(
+      "Leadership map",
+      flex(
+        select("eqAxes", "Axes", [
+          "Rotation quadrant",
+          "Valuation / growth",
+          "Valuation / profitability",
+          "Risk / return",
+        ]) + '<button id="eqAll">All sectors</button>',
+      ) +
+        flex(
+          sectorsData
+            .map(
+              (g) =>
+                '<label><input type="checkbox" class="eqSector" value="' +
+                g.t +
+                '" checked> ' +
+                g.t +
+                "</label>",
+            )
+            .join(""),
+        ) +
+        guideLink("sectors", "How sectors are ranked") +
+        '<div id="eqScatter"></div>',
+    ) +
+    '<div id="eqSectorTables"></div>' +
+    card("ETF comparison", '<div id="eqFunds"></div>');
+  let boxes = [...document.querySelectorAll(".eqSector")];
+  function draw() {
+    let a = sectorsData.filter((g, i) => boxes[i].checked);
+    const axis = +$("eqAxes").value;
+    $("eqScatter").innerHTML =
+      '<div class="eqRead">' +
+      [
+        "<b>Right of zero</b> means the sector kept up with or beat SPY over three months. <b>Above zero</b> means the latest one-month lead exceeded the average pace. Zero counts as positive. Select a dot to explore companies.",
+        "<b>Further right</b> means a higher median price per dollar of earnings. <b>Higher up</b> means faster median revenue growth. Only positive P/E values enter the median.",
+        "<b>Further right</b> means higher median P/E. <b>Higher up</b> means a larger share of sales becomes operating profit. Sectors without comparable margins are omitted.",
+        "<b>Further right</b> means more variable sampled price changes. <b>Higher up</b> means a larger three-month ETF return. The two windows differ.",
+      ][axis] +
+      "</div>" +
+      scatter(a, axis) +
+      (axis === 0 ? stateKey : "");
+    $("eqSectorTables").innerHTML =
+      card(
+        "ETF momentum · price changes",
+        note(
+          "Default order is the three-month lead over SPY, highest first. Rank stays fixed across filters and sorting. Pace = one-month lead minus one third of the three-month lead. Both use percentage points (pp). The ETF score averages 63-, 126- and 252-session changes.",
+        ) +
+          tbl(
+            [
+              "Sector",
+              "3M rank",
+              "Map position",
+              "1M",
+              "3M",
+              "~6M",
+              "12M",
+              "3M vs SPY pp",
+              "Pace pp",
+              "ETF rank",
+              "ETF score %",
+              "Sample volatility %",
+            ],
+            [...a]
+              .sort(
+                (g, h) =>
+                  (sectorRank(g) ?? Infinity) - (sectorRank(h) ?? Infinity),
+              )
+              .map((g) => [
+                sectorLabel(g),
+                sectorRank(g) ?? "—",
+                g.state,
+                heat(g.e.r1),
+                heat(g.e.r3),
+                heat(pathValues(g.e, 125, 1).at(-1)),
+                heat(g.e.r12),
+                fmtN(g.x),
+                fmtN(g.y),
+                fundRow(g).rk ?? "—",
+                pc(fundRow(g).sc),
+                fmtN(g.vol),
+              ]),
+          ) +
+          note(
+            "Volatility uses the latest ten sampled two-session changes before the close. No annualization.",
+          ),
+      ) +
+      card(
+        "Constituents · breadth & concentration",
+        tbl(
+          [
+            "Sector",
+            "Stocks",
+            "Above 50-day avg",
+            "Above 200-day avg",
+            "Stage 2",
+            "Median off high",
+            "Median momentum percentile",
+            "Equal-weight 3M",
+            "N",
+            "Dispersion pp",
+            "Known cap",
+            "Known issuer caps",
+            "Largest share",
+          ],
+          a.map((g) => [
+            sectorLabel(g),
+            g.a.length,
+            pc(g.ma),
+            pc(g.long),
+            pc(g.bull),
+            pc(g.v.off),
+            fmtN(g.mp),
+            heat(g.ew),
+            g.n3,
+            fmtN(g.disp),
+            bn(g.cap || null),
+            g.n,
+            pc(g.top),
+          ]),
+        ) +
+          note(
+            "Equal mean and sample SD of available current members’ 3M changes. Cap share uses known capitalizations. No official index weights, prior breadth or constituent contribution history.",
+          ),
+      ) +
+      card(
+        "Sector fundamentals · medians",
+        tbl(
+          [
+            "Sector",
+            "P/E",
+            "P/B",
+            "E/P",
+            "FCF yield",
+            "Op margin",
+            "Sales growth",
+            "Net income growth",
+            "Strength",
+            "Quality Q1 / Q2 / Q3",
+          ],
+          a.map((g) => [
+            sectorLabel(g),
+            fmtN(g.v.pe),
+            fmtN(g.v.pb),
+            pc(g.v.ey),
+            pc(g.v.fy),
+            pc(g.v.om),
+            pc(g.v.rev),
+            pc(g.v.eps),
+            fmtN(g.v.str),
+            [0.25, 0.5, 0.75]
+              .map((p) =>
+                fmtN(
+                  q(
+                    g.a.map((r) => r.v.quality),
+                    p,
+                  ),
+                  1,
+                ),
+              )
+              .join(" / "),
+          ]),
+        ) +
+          select("eqBars", "Compare", Object.values(metrics)) +
+          '<div id="eqSectorBars"></div>',
+      ) +
+      card(
+        "Top 25 representation · company counts",
+        tbl(
+          ["Sector", ...models],
+          a.map((g) => [
+            sectorLabel(g),
+            ...models.map(
+              (m) => g.a.filter((r) => pos(r, m) && pos(r, m) <= 25).length,
+            ),
+          ]),
+        ),
+      );
+    function bars() {
+      let k = keys[+$("eqBars").value],
+        max = Math.max(...a.map((g) => Math.abs(g.v[k])));
+      $("eqSectorBars").innerHTML = tbl(
+        ["Sector", "Median", "Valid"],
+        a.map((g, i) => [
+          sectorLabel(g),
+          bar(g.v[k], i, max, true),
+          clean(g.a.map((r) => r.v[k])).length,
+        ]),
+      );
+    }
+    $("eqBars").onchange = bars;
+    bars();
+    if (a.length)
+      performance(
+        a.map((g) => g.e),
+        "eqFunds",
+      );
+    else $("eqFunds").textContent = "Select sectors above.";
+  }
+  boxes.forEach((c) => (c.onchange = draw));
+  $("eqAxes").onchange = draw;
+  $("eqAll").onclick = () => {
+    boxes.forEach((c) => (c.checked = true));
+    draw();
+  };
+  draw();
+}
+function drillSector(g) {
+  let a = g.a,
+    leaders = rank(a, (r) => r.r3),
+    largest = rank(a.filter(r=>!r.f.issuerKey||r.t===r.f.issuerKey), (r) => r.cap),
+    links = (b) => b.map((r) => link(r.t)).join(" · "),
+    unusual = a.filter((r) => r.rv >= 2 || r.f.flags?.length);
+  $("eq").innerHTML =
+    card(
+      esc(g.s) + " · " + g.t,
+      guideLink("sectors", "How sectors are ranked") +
+        '<div class="eqRead">' +
+        sectorExample(g) +
+        "</div>" +
+        flex(
+          [
+            "1M " + pc(g.e.r1),
+            "3M " + pc(g.e.r3),
+            "12M " + pc(g.e.r12),
+            "Above SMA50 " + pc(g.ma),
+            "Above SMA200 " + pc(g.long),
+            "Stage 2 " + pc(g.bull),
+            g.state,
+          ]
+            .map((x) => "<b>" + x + "</b>")
+            .join(""),
+        ) +
+        note(
+          "Known issuer cap " +
+            bn(g.cap || null) +
+            " · " +
+            g.n +
+            "/" +
+            a.length +
+            " · EW 3M " +
+            pc(g.ew) +
+            " · 3M ETF versus SPY " +
+            fmtN(g.x) +
+            " pp",
+        ) +
+        '<div id="eqETF"></div>',
+    ) +
+    card(
+      "Constituent distribution",
+      tbl(
+        [
+          "Measure",
+          "Valid",
+          "Low",
+          "25th",
+          "Median",
+          "75th",
+          "High",
+          "Middle 50% · own range",
+        ],
+        keys.map((k) => {
+          let v = clean(a.map((r) => r.v[k])),
+            z = [0, 0.25, 0.5, 0.75, 1].map((i) => q(v, i)),
+            w = z[4] - z[0];
+          return [
+            metrics[k],
+            v.length,
+            ...z.map((x) => fmtN(x)),
+            w
+              ? '<div style="background:#edf2f6;width:160px"><div style="background:#087766;height:10px;margin-left:' +
+                (100 * (z[1] - z[0])) / w +
+                "%;width:" +
+                (100 * (z[3] - z[1])) / w +
+                '%"></div></div>'
+              : "—",
+          ];
+        }),
+      ),
+    ) +
+    card(
+      "Company leadership",
+      "<p>3M leaders · " +
+        links(leaders.slice(0, 5)) +
+        "</p><p>3M laggards · " +
+        links(leaders.slice(-5).reverse()) +
+        "</p><p>Largest · " +
+        links(largest.slice(0, 5)) +
+        "</p>" +
+        note(
+          "Relative volume ≥2× or producer flags · " +
+            (links(unusual) || "none"),
+        ) +
+        tbl(
+          ["Strategy", "Highest scores in sector · global rank"],
+          models.map((m, j) => [
+            '<a href="#exposure/' + j + '">' + m + "</a>",
+            orders[m]
+              .filter((r) => r.s === g.s)
+              .slice(0, 5)
+              .map((r) => link(r.t) + " #" + pos(r, m))
+              .join(" · ") || "—",
+          ]),
+        ) +
+        tbl(
+          [
+            "Company",
+            "Research",
+            "Market cap",
+            "3M",
+            "RV",
+            "P/E",
+            "Operating margin",
+            "Sales growth",
+            "Quality",
+            "Flags",
+          ],
+          a.map((r) => [
+            link(r.t),
+            pair(r.t, leaders.find((x) => x !== r)?.t),
+            bn(r.cap),
+            heat(r.r3),
+            fmtN(r.rv),
+            fmtN(r.v.pe),
+            pc(r.v.om),
+            pc(r.v.rev),
+            fmtN(r.v.quality),
+            r.f.flags?.map(esc).join(", ") || "—",
+          ]),
+        ),
+    );
+  performance([g.e], "eqETF");
+}
+const counts = (a, key) => {
+  let map = new Map();
+  for (let r of a) map.set(r[key], (map.get(r[key]) || 0) + 1);
+  return [...map].sort((a, b) => b[1] - a[1]);
+};
+function concentration(a, key = "s") {
+  return a.length
+    ? sum(counts(a, key).map(([, n]) => (n / a.length) ** 2))
+    : null;
+}
+const overlap = (a, b) => a.filter((r) => b.includes(r)).length;
+function rerank(m, mode) {
+  let weights = Object.entries(E.weights[m]),
+    parts = weights.map(([k, w]) => {
+      let get = (r) =>
+          !r.cap && ["earnings", "cashflow"].includes(k)
+            ? null
+            : E.raw[r.t]?.[k],
+        res = mode === 3 ? adjust(all, get) : {},
+        p = {};
+      if (
+        mode === 3 &&
+        q(Object.values(res), 1) - q(Object.values(res), 0) < 1e-10
+      )
+        return p;
+      let buckets = new Map();
+      for (let r of all) {
+        let key = mode === 1 ? r.s : mode === 2 ? r.band : "All",
+          v = mode === 3 ? res[r.t] : get(r);
+        if (!num(v) || key === "Unknown") continue;
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push([r, v]);
+      }
+      for (let pairs of buckets.values()) {
+        if (pairs.length < 10) continue;
+        pairs.sort((a, b) => a[1] - b[1]);
+        for (let start = 0, end; start < pairs.length; start = end) {
+          end = start + 1;
+          while (end < pairs.length && pairs[end][1] === pairs[start][1]) end++;
+          let contribution = (w * (start + end - 1)) / (2 * (pairs.length - 1));
+          for (let i = start; i < end; i++) p[pairs[i][0].t] = contribution;
+        }
+      }
+      return p;
+    });
+  let values = (r) => sum(parts.map((p) => p[r.t]));
+  return rank(orders[m], values);
+}
+function exposure(j) {
+  $("eq").innerHTML =
+    card(
+      "Strategy exposure",
+      flex(
+        select("eqStrategy", "Model", models, j) +
+          select("eqCount", "Selections", ["Top 10", "Top 25", "Top 50"], 1) +
+          '<a href="#lab">Quant Lab →</a>',
+      ) +
+        note(
+          "Current selections only · equal company counts. These are neither historical positions nor official cap weights. Changes here never alter strategy inputs.",
+        ) +
+        '<div id="eqSelection"></div>',
+    ) + '<div id="eqBreak"></div>';
+  $("eqStrategy").onchange = () =>
+    (location.hash = "#exposure/" + $("eqStrategy").value);
+  let m = models[j],
+    a = orders[m],
+    alts = [a, ...[1, 2, 3].map((i) => rerank(m, i))];
+  function draw() {
+    let n = [10, 25, 50][+$("eqCount").value],
+      sel = a.slice(0, n),
+      dist = (key, choices) =>
+        tbl(
+          [
+            key === "s" ? "Sector" : "Size",
+            "All N",
+            "Eligible N",
+            "Chosen N",
+            "All %",
+            "Eligible %",
+            "Chosen %",
+            "vs all pp",
+            "vs eligible pp",
+            "Chosen / eligible",
+            "Top 10",
+            "Top 25",
+            "Top 50",
+          ],
+          choices.map((k) => {
+            let count = (b) => b.filter((r) => r[key] === k).length,
+              share = (b) => ratio(count(b), b.length),
+              delta = (b) =>
+                sel.length && b.length ? fmtN(share(sel) - share(b)) : "—";
+            return [
+              key === "s" ? sec(k) : k,
+              count(all),
+              count(a),
+              count(sel),
+              pc(share(all)),
+              pc(share(a)),
+              bar(share(sel), 0),
+              delta(all),
+              delta(a),
+              pc(ratio(count(sel), count(a))),
+              ...[10, 25, 50].map((x) => count(a.slice(0, x))),
+            ];
+          }),
+        );
+    $("eqSelection").innerHTML =
+      flex(
+        [
+          "Eligible " + a.length,
+          "Selected " + sel.length + "/" + n,
+          "Mean cap " + bn(mean(sel.map((r) => r.cap))),
+          "Median " + bn(q(sel.map((r) => r.cap))),
+          "Sector HHI " + fmtN(concentration(sel), 3),
+          "Industry HHI " + fmtN(concentration(sel, "industry"), 3),
+        ]
+          .map((x) => "<b>" + x + "</b>")
+          .join(""),
+      ) +
+      note(
+        "Largest industries · " +
+          counts(sel, "industry")
+            .slice(0, 5)
+            .map(([k, v]) => esc(k) + " (" + v + ")")
+            .join(" · "),
+      ) +
+      dist("s", sectors);
+    let fac = Object.keys(labels);
+    $("eqBreak").innerHTML =
+      card(
+        "Size distribution",
+        dist("band", [
+          "Mega",
+          "Upper large",
+          "Lower large",
+          "Mid",
+          "Small",
+          "Unknown",
+        ]),
+      ) +
+      card(
+        "Factor exposure · mean market percentile",
+        tbl(
+          ["Factor", "Chosen", "N", "Eligible", "N", "Gap pp"],
+          fac.map((k) => {
+            let v = (b) => clean(b.map((r) => E.ranks[r.t][k])),
+              s = v(sel),
+              u = v(a);
+            return [
+              labels[k],
+              bar(mean(s), 0),
+              s.length,
+              fmtN(mean(u)),
+              u.length,
+              s.length && u.length ? fmtN(mean(s) - mean(u)) : "—",
+            ];
+          }),
+        ) +
+          note(
+            "Fundamental factors use the model’s annual definitions. Growth is acceleration. HHI sums squared group weights from 0 to 1.",
+          ),
+      ) +
+      card(
+        "Overlap at selected depth",
+        tbl(
+          ["Strategy", "Available selections", "Shared", "Shared names"],
+          models.map((k, i) => [
+            '<a href="#exposure/' + i + '">' + k + "</a>",
+            orders[k].slice(0, n).length,
+            overlap(sel, orders[k].slice(0, n)),
+            sel
+              .filter((r) => pos(r, k) && pos(r, k) <= n)
+              .map((r) => link(r.t))
+              .join(" · "),
+          ]),
+        ),
+      ) +
+      card(
+        "Experimental reranking · unchanged gates",
+        note(
+          "Each raw factor is ranked within sectors, within fixed size bands or on sector + log-size residuals across the market. Minimum 10. Tied groups receive midpoint rank. A sector-wide signal becomes neutral within sector and can vanish entirely after regression. Original eligibility is an upper bound. No performance inference.",
+        ) +
+          tbl(
+            [
+              "Method",
+              "Eligible",
+              "Lost",
+              "Top 25 shared",
+              "Top 25 sector HHI",
+            ],
+            alts.map((b, i) => [
+              ["Original", "Sector", "Size", "Combined"][i],
+              b.length,
+              a.length - b.length,
+              overlap(b.slice(0, 25), a.slice(0, 25)),
+              fmtN(concentration(b.slice(0, 25)), 3),
+            ]),
+          ) +
+          note(
+            "Change = original rank minus new rank. Positive moves upward. Includes all originally eligible companies.",
+          ) +
+          tbl(
+            [
+              "Company",
+              "Compare",
+              "Sector",
+              "Cap",
+              "Score",
+              "Original",
+              "Sector rank · Δ",
+              "Size rank · Δ",
+              "Combined · Δ",
+            ],
+            a.map((r, i) => [
+              link(r.t),
+              pair(r.t, sel.find((x) => x !== r)?.t),
+              sec(r.s),
+              bn(r.cap),
+              fmtN(score(r, m)),
+              i + 1,
+              ...alts.slice(1).map((b) => {
+                let p = b.indexOf(r);
+                return p < 0 ? "—" : p + 1 + " · " + (i - p);
+              }),
+            ]),
+          ),
+      );
+  }
+  $("eqCount").onchange = draw;
+  draw();
+}
+const style = document.createElement("style");
+style.textContent = `
+.eqKey{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin:14px 0}.eqKey>div,.eqRead{background:#f1f6f9;padding:12px;border-radius:8px;font-size:14px;color:#34465d}.eqKey b,.eqRead b{color:#05695f}.eqRead{margin:12px 0;border-left:3px solid #047665}.eqRead p{margin:5px 0}#eqLessons a{text-decoration:underline;color:#006f62}
+.eqCard{background:white;padding:20px;border:1px solid var(--edge);border-radius:14px;min-width:0;margin:15px 0;overflow-wrap:anywhere}
+.eqCard h2{font-size:19px;margin:0 0 14px}.eqFlex{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.eqFlex label{max-width:100%;font-size:13px;font-weight:600}.eqFlex select,.eqPick{display:block;width:100%;margin-top:5px;font-weight:400}.eqPick{width:158px}
+.eqFlex input[type=checkbox]{width:auto;accent-color:#047665}.eqNote{color:#51657b;line-height:1.6;font-size:13px}
+.eqGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:14px}.eqGrid .eqCard{margin:0}
+#eq a,.eqJump,a.eqAdd{color:#006f62;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+#eq button{color:#076a60;font-weight:600;cursor:pointer}#eq button:not(.eqSort){padding:7px 12px;border:1px solid #c5dadd;border-radius:7px;background:#f3faf9;margin:8px 4px 4px 0}
+#eq details{border-top:1px solid #dfe5ec;padding:12px 0}#eq summary{cursor:pointer;font-weight:bold}
+#eq th:first-child,#eq td:first-child{position:sticky;left:0;background:#f4f7fa;z-index:1}#eq th:first-child{z-index:2}
+#eq td,#eq th{padding:10px;font-size:13px}#eq th{z-index:1}.eqSort:after{content:' ⇅';font-size:10px}
+.eqBar{display:inline-block;vertical-align:middle;width:84px;background:#e7edf2;margin-right:8px}.eqBar i{display:block;height:9px}
+.eqAdd{font-size:12px;margin-left:5px;padding:6px}.eqCard svg circle:hover{stroke:#102238;stroke-width:2px}.eqCanvas:focus-visible{outline:2px solid #047665} @media(max-width:600px){.eqFlex select,.eqFlex input,#query{font-size:16px}#eq .eqSort{min-height:30px}.eqAdd{padding:9px}}.eqJump{display:inline-block;margin:6px 12px 10px 0}
+@media(max-width:600px){.eqCard{padding:12px}.eqPick{width:119px}#eq svg{min-width:550px}.eqCanvas{overflow:auto}#eq td:first-child,#eq th:first-child{white-space:normal;min-width:85px;max-width:135px}#eq .eqSort{white-space:normal}}
+`;
+document.head.append(style);
+function download(data, type, file) {
+  let a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([data], { type }));
+  a.download = file;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+document.addEventListener("click", (e) => {
+  let b = e.target.closest("#eq button");
+  if (!b) return;
+  if (b.matches(".eqCSV")) {
+    let csv = [...b.previousElementSibling.querySelectorAll("tr")]
+      .map((row) =>
+        [...row.cells]
+          .map(
+            (c) =>
+              '"' +
+              c.textContent
+                .replace(/^([=+@-])(?![0-9.])/, "'$1")
+                .replaceAll('"', '""') +
+              '"',
+          )
+          .join(","),
+      )
+      .join("\r\n");
+    download(csv, "text/csv", "IndexScope-" + D.technical + ".csv");
+  }
+  if (b.matches(".eqSave")) {
+    const copy = b.previousElementSibling.cloneNode(true);
+    copy.querySelectorAll("a").forEach((a) => a.removeAttribute("href"));
+    copy.setAttribute("style", "font:13px Arial");
+    download(copy.outerHTML, "image/svg+xml", "IndexScope.svg");
+  }
+  if (b.matches(".eqSort")) {
+    let body = b.closest("table").tBodies[0],
+      idx = b.parentElement.cellIndex,
+      dir = b.dataset.dir === "1" ? -1 : 1;
+    b.dataset.dir = dir;
+    for (const cell of b.closest("tr").cells)
+      cell.setAttribute(
+        "aria-sort",
+        cell === b.parentElement
+          ? dir === 1
+            ? "ascending"
+            : "descending"
+          : "none",
+      );
+    let value = (row) =>
+      row.cells[idx].textContent
+        .trim()
+        .replace(/^(Score|Raw)\s*/, "")
+        .replace(/^[$#]/, "");
+    body.append(
+      ...[...body.rows].sort((r, s) => {
+        let x = value(r),
+          y = value(s);
+        if (["—", "Ineligible"].includes(x) || ["—", "Ineligible"].includes(y))
+          return (
+            Number(["—", "Ineligible"].includes(x)) -
+            Number(["—", "Ineligible"].includes(y))
+          );
+        return (
+          dir *
+          (num(parseFloat(x)) && num(parseFloat(y))
+            ? parseFloat(x) - parseFloat(y)
+            : x.localeCompare(y))
+        );
+      }),
+    );
+  }
+});
+const nav = document.querySelector("nav");
+for (let [k, title, target] of [
+  ["compare", "Company Comparison", "opportunities"],
+  ["intelligence", "Sector Intelligence", "sectors"],
+  ["exposure", "Strategy Exposure", "models"],
+]) {
+  let a = document.createElement("a");
+  a.href = "#" + k;
+  a.innerHTML =
+    '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 16V9m7 7V3m7 13v-5"/></svg>' +
+    title;
+  nav.querySelector('[href="#' + target + '"]').after(a);
+}
+const jump = (url, text) =>
+  '<a class="eqJump" href="' + url + '">' + text + " →</a>";
+function context() {
+  let [k, ...ts] = location.hash.slice(1).split("/"),
+    h = $("content").querySelector("h1");
+  if (!h) return;
+  let links = "";
+  if (k === "learn") {
+    guideLessons();
+    return;
+  }
+  if (k === "sectors")
+    h.insertAdjacentHTML(
+      "afterend",
+      note(
+        "ETF rank orders sectors by their average 63-, 126- and 252-session changes, highest first. Monthly picks use completed month-ends. " +
+          guideLink("sectors", "Why the lists differ"),
+      ),
+    );
+  if (k === "company" && Object.hasOwn(by, ts[0]))
+    links =
+      jump(compare(ts), "Company Comparison") +
+      jump("#industry/" + by[ts[0]].et, "Sector peers");
+  if (["overview", "sectors", ""].includes(k))
+    links = jump("#intelligence", "Sector Intelligence");
+  if (["opportunities", "models", "lab", "watchlist"].includes(k))
+    links =
+      jump("#exposure", "Strategy Exposure") +
+      jump("#compare", "Compare companies");
+  if (k === "overview" || k === "") {
+    for (let td of $("content").querySelectorAll("td"))
+      if (sectors.includes(td.textContent.trim()))
+        td.innerHTML = sec(td.textContent.trim());
+  }
+  if (links) h.insertAdjacentHTML("afterend", links);
+}
+function route() {
+  let [k, ...ts] = location.hash.slice(1).split("/"),
+    title = {
+      compare: "Company Comparison",
+      intelligence: "Sector Intelligence",
+      industry: "Sector research",
+      exposure: "Strategy Exposure",
+    }[k];
+  if (typeof title !== "string") return false;
+  nav
+    .querySelectorAll("a")
+    .forEach((a) =>
+      a.setAttribute(
+        "aria-current",
+        a.hash === "#" + (k === "industry" ? "intelligence" : k)
+          ? "page"
+          : "false",
+      ),
+    );
+  $("content").innerHTML =
+    "<h1>" +
+    title +
+    "</h1>" +
+    note(
+      "Stocks " +
+        esc(D.technical) +
+        " · ETFs " +
+        esc(D.etf) +
+        " · Financial snapshot " +
+        esc(D.fundamental) +
+        " · Current ticker joins · Experimental descriptive research · " +
+        all.filter((r) => r.cap).length +
+        "/" +
+        all.length +
+        " usable caps. Requires ≥1M implied shares. Reviewed caps use dated issuer evidence or screened quotes. Original model scores retain source limitations.",
+    ) +
+    jump("#intelligence", "Sectors") +
+    jump("#sectors", "ETF rotation") +
+    jump("#opportunities", "Rankings") +
+    jump("#exposure", "Exposure") +
+    jump("#lab", "Quant Lab") +
+    '<div id="eq"></div>';
+  $("eq").textContent =
+    "Unavailable selection. Use the navigation to choose a listed company or sector.";
+  if (
+    k === "compare" &&
+    ts.length <= 4 &&
+    ts.every((t) => Object.hasOwn(by, t)) &&
+    unique(ts).length === ts.length
+  )
+    comparison(
+      ts.length
+        ? ts
+        : ["NVDA", "AMD"].every((t) => by[t])
+          ? ["NVDA", "AMD"]
+          : all.slice(0, 2).map((r) => r.t),
+    );
+  if (k === "intelligence") { sectorsPage(); breadthPanel(sectorsData); }
+  let g = sectorsData.find((x) => x.t === ts[0]);
+  if (k === "industry" && g) { drillSector(g); breadthPanel([g]); }
+  if (k === "exposure" && models[Number(ts[0] || 0)])
+    exposure(Number(ts[0] || 0));
+  window.scrollTo(0, 0);
+  $("content").focus({ preventScroll: true });
+  return true;
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a");
+  if (
+    a &&
+    a.hash === location.hash &&
+    ["#learn/compare", "#learn/sectors"].includes(a.hash)
+  )
+    guideLessons();
+});
+const before = window.onhashchange;
+window.onhashchange = (e) => {
+  if (!route()) {
+    before(e);
+    context();
+  }
+};
+if (!route()) context();
+
 })();

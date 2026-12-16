@@ -1289,3 +1289,8 @@ dialog:has(.scroll) {
 #learnBook .lStats>div{min-width:0}
 #learnBook .lPair b{color:var(--ink)}
 .lBar>i,.lBar i i{width:100%;box-shadow:none}
+.dailyTab[aria-pressed=true]{background:#00796b;color:white}
+#eq>[hidden]{display:none!important}
+#chartTools:fullscreen{color:#162c42}
+#chartTools input[type=checkbox]{min-width:0;width:auto}
+#dailyRead{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
