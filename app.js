@@ -475,6 +475,286 @@ function priority(t) {
 const legacy = D.equities
   .filter((r) => num(r.sc))
   .sort((a, b) => b.sc - a.sc || priority(a.t) - priority(b.t));
+// The reader uses only the selected snapshot and model version.
+function readingPath() {
+  return [
+    [
+      "overview",
+      "Start with the market",
+      "Check how many stocks rose today. Compare that with how many are still above their long-term average. A good day can happen in a weak trend.",
+    ],
+    [
+      "intelligence",
+      "Read sector leadership",
+      "Breadth counts participating stocks. ETF relative strength measures a fund against SPY. If the ETF leads but participation is narrow, check whether a few large stocks dominate.",
+    ],
+    [
+      "opportunities",
+      "Choose one company",
+      "Pick a strategy that fits your question. Open a top-25 name and identify its biggest score contribution. A high score measures fit, without assigning a probability of profit.",
+    ],
+    [
+      "models",
+      "Understand the score",
+      "Multiply each factor percentile by its weight, then add the points. A 90th percentile at 40% contributes 36 points. Overlapping factors can repeat the same idea.",
+    ],
+    [
+      "technical",
+      "Read the trend",
+      "A moving average is the mean close over a window. Above both the 50- and 200-day averages suggests strength at two horizons. Near a reversal both averages can lag.",
+    ],
+    [
+      "fundamentals",
+      "Read the business",
+      "Operating margin divides operating profit by sales. Compare similar businesses. A higher margin can reflect pricing power or a temporary windfall. Read the report date before comparing.",
+    ],
+    [
+      "compare",
+      "Compare two peers",
+      "Use the same dates. A lower P/E means paying less per dollar of earnings. Check whether earnings are falling before calling the company inexpensive.",
+    ],
+    [
+      "exposure",
+      "Check concentration",
+      "Look at the sector weights of the selected stocks. Ten tickers in one industry may all react to the same event. Check what happens when you broaden the list.",
+    ],
+    [
+      "lab",
+      "Question the evidence",
+      "Compare returns with a matched benchmark after costs. Drawdown measures the decline from a prior peak. A deep loss or a result dominated by one period deserves scrutiny.",
+    ],
+    [
+      "watchlist",
+      "Write a research note",
+      "Record one reason to investigate, one risk and one fact that would change your view. Check Form 4 transaction types before interpreting insider activity. Revisit after earnings.",
+    ],
+  ];
+}
+function readerGuide() {
+  return (
+    '<section class="panel reader" id="readingPath"><small>START HERE</small><h2>How to read IndexScope in 10 steps</h2>' +
+    readingPath()
+      .map(
+        ([route, title, lesson], i) =>
+          "<details><summary>" +
+          (i + 1) +
+          ". " +
+          title +
+          "</summary><p>" +
+          lesson +
+          '</p><a href="#' +
+          route +
+          '">Try it in the dashboard →</a></details>',
+      )
+      .join("") +
+    "</section>"
+  );
+}
+function briefLink(t) {
+  return '<a href="#company/' + encodeURIComponent(t) + '">' + esc(t) + "</a>";
+}
+function readMarket() {
+  const stocks = D.equities,
+    moves = stocks.filter((r) => num(r.chg)).sort((a, b) => b.chg - a.chg);
+  const count = moves.filter((r) => r.chg > 0).length,
+    down = moves.filter((r) => r.chg < 0).length;
+  const trend = stocks.filter((r) => typeof r.a200 === "boolean"),
+    above = trend.filter((r) => r.a200).length;
+  const sectors = D.sector
+    .filter((r) => num(r.a200) && r.n200 > 0)
+    .sort((a, b) => b.a200 - a.a200);
+  const sector = (r) => esc(r.s) + " (" + r.a200 + "% of " + r.n200 + ")";
+  const overlap = report
+    ? stocks
+        .map((r) => ({ t: r.t, models: memberships(r.t) }))
+        .filter((x) => x.models.length >= 2)
+        .sort(
+          (a, b) => b.models.length - a.models.length || a.t.localeCompare(b.t),
+        )
+    : [];
+  const movers = [moves[0], moves.at(-1)]
+    .filter((r, i) => r && (i ? r.chg < 0 : r.chg > 0))
+    .map((r) => briefLink(r.t) + " " + pct(r.chg));
+  const mood = trend.length
+    ? above * 2 < trend.length
+      ? "Fewer than half are above their long-term average"
+      : above * 2 === trend.length
+        ? "Participation is evenly split"
+        : "Most stocks are above their long-term average"
+    : "Long-term breadth unavailable";
+  const line = (name, body) => "<div><h3>" + name + "</h3>" + body + "</div>";
+  return `<section class="panel reader" id="morning"><small>DAILY BRIEFING · CLOSE OF ${esc(D.technical)}</small>
+ <h2>${mood}</h2>
+ <p>${trend.length ? above + " of " + trend.length + " stocks with sufficient history closed above their 200-day average. " : ""}${moves.length ? count + " rose and " + down + " fell over the latest session (" + moves.length + " reported)." : "Daily moves unavailable."}</p>
+ <details open id="briefBody"><summary>Movers, sectors and research ideas</summary><div class="readGrid">
+ ${line("What changed", movers.length ? "Biggest daily moves<br>" + movers.join(" &nbsp; · &nbsp; ") : "No directional moves available.")}
+ ${line("Strongest and weakest sectors by breadth", sectors.length > 1 ? "Share above the 200-day average<br>" + sector(sectors[0]) + " vs " + sector(sectors.at(-1)) + "." : "Sector comparison unavailable.")}
+ ${line(
+   "Names to investigate",
+   report
+     ? overlap.length
+       ? overlap
+           .slice(0, 3)
+           .map(
+             ({ t, models }) =>
+               briefLink(t) + " · " + models.length + " top-25 lists",
+           )
+           .join("<br>")
+       : "No repeated top-25 names."
+     : "No aligned rankings.",
+ )}
+ </div>
+ <details><summary>Why these names and what could go wrong?</summary>
+ ${overlap
+   .slice(0, 3)
+   .map(
+     ({ t, models }) =>
+       "<p>" +
+       briefLink(t) +
+       " · " +
+       models.map(esc).join(", ") +
+       ". " +
+       riskNote(t) +
+       "</p>",
+   )
+   .join("")}
+ <p>Sorted by appearances across eight experimental lists, then ticker. Shared factors can count the same strength twice. Sector breadth gives each measured stock one vote. It does not measure a sector fund’s return.</p>
+ <p>${D.movement ? "The movement table in Top Opportunities compares published versions." : "Rank changes are unavailable without a comparable prior ranking."} Daily moves use reported percentage changes.</p></details>
+ </details><div class="readLinks"><a href="#intelligence">Check sectors →</a><a href="#opportunities">Explore candidates →</a><a href="#learn/path">10-step guide →</a></div></section>`;
+}
+function riskNote(t) {
+  const f = D.library.funds[t],
+    r = technical.get(t);
+  const risks = (f?.flags || []).slice(0, 2).map(esc);
+  if (r?.a200 === false) risks.push("Price is at or below its 200-day average");
+  if (!num(f?.pe)) risks.push("A usable trailing P/E is unavailable");
+  return risks.length
+    ? risks.join(". ") + "."
+    : "Check whether recent earnings support the current price.";
+}
+function companyReading(t) {
+  const f = D.library.funds[t],
+    r = technical.get(t);
+  if (!r || !f) return "";
+  const fits = report
+    ? experiments
+        .filter((m) => num(report.scores[t][m]))
+        .sort((a, b) => report.scores[t][b] - report.scores[t][a])
+    : [];
+  const m = fits[0];
+  let driver =
+    "No complete experimental score is available. Check the eligibility conditions and missing inputs below.";
+  if (m) {
+    const parts = Object.entries(report.weights[m])
+      .map(([k, w]) => ({
+        k,
+        w,
+        p: report.ranks[t][k],
+        points: (w * report.ranks[t][k]) / 100,
+      }))
+      .sort((a, b) => b.points - a.points);
+    const a = parts[0];
+    driver =
+      esc(m) +
+      " has the highest score for this stock (" +
+      report.scores[t][m].toFixed(1) +
+      "/100). " +
+      esc(labels[a.k] || a.k) +
+      " contributes the most points (" +
+      a.points.toFixed(1) +
+      ").";
+  }
+  const peers = Object.values(D.library.funds)
+    .filter((x) => x.sector === f.sector && x.t !== t && num(x.pe) && x.pe > 0)
+    .map((x) => x.pe)
+    .sort((a, b) => a - b);
+  const n = peers.length,
+    med = (peers[Math.floor((n - 1) / 2)] + peers[Math.floor(n / 2)]) / 2;
+  const valuation =
+    num(f.pe) && n >= 5
+      ? "Trailing P/E is " +
+        f.pe.toFixed(1) +
+        "× versus " +
+        med.toFixed(1) +
+        "× for the median of " +
+        n +
+        " other " +
+        esc(f.sector) +
+        " securities with positive P/E."
+      : "A comparable trailing P/E is unavailable.";
+  return `<article class="panel reader companyRead"><small>${esc(t)} · ${esc(D.technical)}</small><h2>What stands out</h2>
+ <p>${typeof r.a200 === "boolean" ? "The stock closed " + (r.a200 ? "above" : "at or below") + " its 200-day average. " : ""}${driver}</p>
+ <p>${valuation}</p><h3>What to check</h3><p>${riskNote(t)} ${num(f.pe) && n >= 5 ? (f.pe > med ? "Does growth justify paying more than peers?" : "Could unusually high earnings make the stock look inexpensive?") : "Check the latest filing for losses or missing reporting periods."}</p>
+ ${
+   m
+     ? `<details><summary>Explain this score</summary><p>${esc(hypotheses[m])}</p>${Object.entries(
+         report.weights[m],
+       )
+         .map(
+           ([k, w]) =>
+             "<p>" +
+             esc(labels[k] || k) +
+             " · " +
+             report.ranks[t][k].toFixed(1) +
+             " percentile points × " +
+             w +
+             "% = " +
+             ((report.ranks[t][k] * w) / 100).toFixed(1) +
+             " points</p>",
+         )
+         .join(
+           "",
+         )}<p>Higher percentiles indicate a better fit. Rounded points may differ slightly from the total. These experimental scores cannot predict a return.</p><a href="#learn/strategy/${experiments.indexOf(m)}">Read the strategy guide →</a></details>`
+     : ""
+ }</article>`;
+}
+function explainPage() {
+  const route = location.hash.slice(1).split("/")[0] || "overview";
+  const lesson =
+    readingPath().find((x) => x[0] === route) ||
+    {
+      company: [
+        "company",
+        "Read this company",
+        "Read the trend, score drivers and risks together. A stock can have a high percentile on a weak absolute result if peers are doing worse.",
+      ],
+      sectors: [
+        "sectors",
+        "Read fund rankings",
+        "Check the window and the benchmark. A sector can outperform SPY while losing money if the market falls further.",
+      ],
+      industry: [
+        "industry",
+        "Review peers",
+        "Compare companies in the same industry. Check how many names have usable values before trusting a percentile.",
+      ],
+      weekly: [
+        "weekly",
+        "Read this week",
+        "Start with the week in brief. Check the release period and the original source before linking an economic report to a price move.",
+      ],
+      record: [
+        "record",
+        "Check recorded picks",
+        "Look for the selection date and benchmark. An incomplete holding period has no final return.",
+      ],
+    }[route];
+  const h = $("content").querySelector("h1");
+  if (!h || !lesson || $("readerHelp")) return;
+  const button = document.createElement("button");
+  button.id = "readerHelp";
+  button.className = "hint";
+  button.textContent = "ⓘ Explain this page";
+  button.onclick = () =>
+    modal(
+      lesson[1],
+      "<p>" +
+        lesson[2] +
+        "</p><p>Open the 10-step guide under Learn &amp; Methodology for a walkthrough.</p>",
+    );
+  h.after(button);
+}
+
 function overview() {
   const b = D.breadth;
   return `<div class="cards">${["SPY", "QQQ", "IWM", "TLT"]
@@ -718,7 +998,7 @@ function render() {
     `<h1>${pages[i]}</h1><p class="sub">${note}</p><div id="body"></div>`;
   switch (i) {
     case 0:
-      $("body").innerHTML = overview();
+      $("body").innerHTML = readMarket()+overview();
       chart();
       document.querySelectorAll(".quote").forEach(
         (b) =>
@@ -2483,6 +2763,7 @@ function company(names) {
  <form id="pair"><label>Compare with<input id="peer" list="tickers" placeholder="Ticker" value="${esc(second || "")}" required></label><button>Compare</button></form>
  ${second ? `<a href="${symbolRoute(first)}">Remove comparison</a>` : ""}<datalist id="tickers">${options}</datalist></div>
  <p role="status" id="message"></p>
+ ${names.map(companyReading).join("")}
  ${second ? `<div class="signals companies">${names.map((t) => `<div><a href="${symbolRoute(t)}">${esc(t)} · ${esc(title(t))}</a><strong>${money(technical.get(t)?.c)} &nbsp; ${change(technical.get(t)?.chg)}</strong></div>`).join("")}</div>` : ""}
  <p>Current ticker lookup only. Historical identity and filing availability unverified. Source dates have no intraday timestamps.</p>
  ${second ? comparison(names) : ""}
@@ -2948,6 +3229,7 @@ function guide(){
  <h1>A Beginner’s Guide</h1><p>Discover interesting stocks, understand why they might be attractive and evaluate them from several perspectives. You don’t need advanced mathematics, statistics or financial modeling to start.</p>
  <p>Think of the eight strategies as eight different investors looking at the same market. Each is searching for different qualities in a company.</p>
  <div class="lIndex">${chapters.map((c,i)=>`<a href="#learn/part/${i}">${i+1} &nbsp; ${c}</a>`).join("")}</div></div>
+ ${readerGuide()}
  ${part(0,"Understanding the eight strategies",'<p>Open a strategy to explore its idea, example, weights and risks. All charts are hypothetical. The scores describe experimental model fit.</p>'+names.map(card).join(""))}
  ${part(1,"Quick strategy cheat sheet",`<p>These strategies look for different opportunities. They can complement each other.</p>${links.map((l,i)=>`<div class="lPair">${l}<span>${simple[i][3]}</span></div>`).join("")}<div class="lPair"><a href="#learn/legacy">Original Buy Score</a>Established uptrends with attractive pullbacks</div>`)}
  ${part(2,"Understanding the scores",`<h3>What does a score of 90 mean?</h3><p>Every strategy evaluates characteristics called factors. The model ranks each factor relative to other companies with that input and combines the percentile ranks using predetermined weights. A percentile of 95 puts a factor near the top 5%. The weighted score itself need not be a percentile.</p>
@@ -3027,7 +3309,8 @@ function show(){
   calculator();glossary();
  }
  let el=$("learnBook");
- if(kind==="strategy"&&names[i]){
+ if(kind==="path") el=$("readingPath");
+ else if(kind==="strategy"&&names[i]){
   el=$("lesson-"+i); el.open=true;
  }else if(kind==="calculator"&&names[i]){
   $("lSelect").selectedIndex=i;calculator();el=$("lCalc");
@@ -6482,3 +6765,6 @@ window.onhashchange = (e) => {
 if (!route()) context();
 
 })();
+
+window.addEventListener("hashchange",explainPage);
+explainPage();
