@@ -8,7 +8,7 @@ pytz==2026.6
 toolz==1.2.0
 tzdata==2026.6
 
-yfinance
+yfinance==1.8.0
 requests
 lxml
 openpyxl

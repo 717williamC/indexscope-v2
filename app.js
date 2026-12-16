@@ -189,6 +189,10 @@ function reviewedView(data) {
   const lists = Object.fromEntries(
     Object.entries(lib.lists).map(([k, a]) => [k, a.map(project)]),
   );
+  const evidence = audit.records || {};
+  const supplemental = Object.values(evidence).filter(r=>r.financial.trailing).length;
+  const covered = Object.values(evidence).filter(r=>r.latest).length;
+  const ranges = Object.values(audit.ranges || {}).filter(x=>x!=="1d").length;
   const alerts = [
     ...(audit.features
       ? [
@@ -216,14 +220,16 @@ function reviewedView(data) {
             " · watchlist membership and commentary retain publication inputs",
         ]
       : []),
-    ...data.monitor.alerts,
-    hidden +
-      " caps withheld · " +
-      old +
-      " trailing periods missing or stale · original scores retain producer inputs",
+    ...data.monitor.alerts.filter(x=>!x.startsWith("Insider raw feed unavailable") && !x.startsWith("Missing financial periods") && !x.startsWith("Valuations at ")),
+    "Latest SEC report timestamps · "+covered+" securities · individual financial facts can have other dates",
+    "Valuations at "+data.fundamental+" · SEC cache "+data.fetched,
+    "Chart basis · "+ranges+" ranges reconstructed from intraday bars · split and dividend adjustments unverified",
+    "SEC trailing gaps · "+old+" securities · "+supplemental+" supplemental results available in Company Research. Scoring still uses the original reporting rules.",
+
+    ...(hidden ? [hidden+" caps withheld"] : []),
   ];
   return {
-    ...data,
+    ...data, evidence,
     sector,
     breadth: {
       ...data.breadth,
@@ -337,7 +343,7 @@ const feeds = [
   ["Weekly", D.weekly.week, list(D.weekly.summary).length, 10],
   ["Watchlist", D.watchDate, D.watch.length],
   ["Watchlist fundamentals", D.watchFund, D.watch.length],
-  ["Insiders", D.insider.asof, D.monitor.alerts.some(x=>x.includes("Insider raw feed unavailable"))?0:D.insider.complete, 4],
+  ["Insiders", D.insider.asof, D.insider.complete, 4],
   ["Tracking", last, D.cohorts.length, 40],
 
 ];
@@ -361,7 +367,12 @@ function health() {
   const ids = new Set(D.equities.map((r) => r.t));
   if (ids.size !== D.funds.length || D.funds.some((r) => !ids.has(r.t)))
     issues.push("Ticker coverage mismatch");
-  return issues.concat(D.monitor.alerts);
+  return issues.concat(D.monitor.alerts.filter(x=>!informational(x)));
+}
+function informational(x) {
+  return /^(descriptive-|Original scores|Yahoo quotes|Valuations at |Tracking cohorts retained|Chart basis|Latest SEC report timestamps)/.test(x) ||
+    (x.startsWith("Daily chart history") && x.includes(" · "+D.equities.length+" securities")) ||
+    x.startsWith("SEC trailing gaps · 0 ");
 }
 function refreshHealth() {
   const issues = health();
@@ -383,7 +394,7 @@ $("sources").onclick = () =>
   modal(
     "Data status",
     "<p>" +
-      esc(health().join(" • ")) +
+      esc(health().join(" • ") || "No current alerts") + "</p><h3>Source notes</h3><p>" + esc(D.monitor.alerts.filter(informational).join(" • ")) +
       "</p>" +
       feeds.map((f, i) => '<p class="line">' + stamp(i) + "</p>").join("") +
       D.provenance
@@ -2110,7 +2121,8 @@ function watchTools() {
     fmt(meta.window) +
     " days · Minimum reported USD " +
     fmt(meta.min_value) +
-    " · Raw feed unavailable.</p>" +
+    " · Published purchase screen. SEC filings include other transaction types.</p>" +
+    (D.evidence ? '<details><summary>SEC Form 4 purchase details</summary>'+L.lists.sugg.map(x=>filingCard(x.t,true)).join("")+'</details>' : "") +
     '<div class="tools"><label>List <select id="listName">' +
     ["watch", "risk", "sugg"]
       .map(
@@ -2390,6 +2402,20 @@ function comparison([left, right]) {
  <p>Differences in displayed points. Higher pullback means lower relative RSI. Sector scores use each company’s own peer group. Fiscal periods may differ.</p>
  <b>Reported flags</b><p>${esc(left)} · ${flags(a)}<br>${esc(right)} · ${flags(b)}</p></article>`;
 }
+function filingCard(t, purchases=false) {
+  const r=D.evidence?.[t];
+  if(!r)return "";
+  const link=(f,label)=>f.link.startsWith("https://www.sec.gov/Archives/edgar/data/") ? '<a target="_blank" rel="noopener noreferrer" href="'+esc(f.link)+'">'+esc(label)+'</a>' : "";
+  const staff=r.buys.map(b=>'<p>'+link(b,b.date+" · "+b.owner)+" · "+money(b.value)+" · filed "+esc(b.filed)+"</p>").join("");
+  const forms=r.forms.map(f=>'<p>'+link(f,"Form "+f.form+" · "+f.accepted)+'</p>').join("");
+  const report=r.latest;
+  const figures=Object.entries(r.financial).map(([period,f])=>'<p>'+esc(f.basis || 'Yahoo')+' '+esc(period)+' · '+esc(f.end)+' · Net income '+money(f.NetIncome)+(f.basis?' · Revenue '+money(f.Revenue):' · Operating revenue '+money(f.OperatingRevenue))+'</p>').join("");
+  return '<article class="panel"><h2>'+esc(t)+' · SEC filings</h2>'+
+    (report?'<p>'+link(report,report.form+" · "+report.end)+" · Accepted "+esc(report.accepted)+" · Latest report only</p>":"<p>Latest periodic filing unavailable</p>")+
+    (figures?figures+'<p>Supplemental USD figures. Provider periods may differ from SEC periods. Excluded from strategy scores.</p>':"")+
+    (purchases?(staff||"<p>Transaction detail unavailable</p>"):"")+
+    (forms?'<details><summary>Form 4 filings · 60 days · includes sales and awards</summary>'+forms+'</details>':'<p>No linked Form 4 records. This does not establish zero transactions.</p>')+'</article>';
+}
 function company(names) {
   const [first, second] = names;
   const title = (t) => technical.get(t)?.n || fundamental.get(t)?.name || NA;
@@ -2461,7 +2487,7 @@ function company(names) {
  <p>Current ticker lookup only. Historical identity and filing availability unverified. Source dates have no intraday timestamps.</p>
  ${second ? comparison(names) : ""}
  <p>Historical company trends unavailable · No verified dated share-class series.</p>
- ${names.map(annualDetails).join('')}${modelProfile(names)}
+ ${names.map(t=>filingCard(t)).join('')}${names.map(annualDetails).join('')}${modelProfile(names)}
  ${formula}
  <div class="models">${Object.keys(values[0])
    .map(
@@ -3722,7 +3748,7 @@ function marketPanels(rs) {
     "Daily OHLCV · " +
       tape.end +
       (tape.provider
-        ? " · Yahoo Finance via yfinance · unadjusted request. Blank final closes use matching regular-session quotes. Invalid candles are excluded. Prior-session charts are labeled and omitted from current statistics. "
+        ? " · Yahoo Finance via yfinance · unadjusted request. Blank final closes use matching regular-session quotes. Recovered high/low ranges use full-session intraday bars where indicated. Other invalid candles are excluded. Prior-session charts are labeled and omitted from current statistics. "
         : " · DarkMatterNet snapshot · provider price basis, adjustments unverified. ") +
       "Dashboard and sampled strategy factors · " +
       D.technical +

@@ -14,7 +14,7 @@ def capture(day, folder):
     def run(script,*args,keys=(),optional=False):
         env={k:v for k,v in os.environ.items() if k not in ('SEC_CONTACT','FRED_API_KEY','ANTHROPIC_API_KEY')}
         env.update({k:os.environ[k] for k in keys if os.environ.get(k)})
-        env.update(TARGET_CLOSE=day,PYTHONPATH=str(ENGINE),INDEXSCOPE_FULL_WATCHLIST=FULL)
+        env.update(V2_SUBMISSIONS=str(Path("../field").resolve()),TARGET_CLOSE=day,PYTHONPATH=str(ENGINE),INDEXSCOPE_FULL_WATCHLIST=FULL)
         print('Collecting',script,*args,flush=True)
         result=subprocess.run([sys.executable,str(ENGINE/script),*args],cwd=folder,env=env,
                               stdout=subprocess.DEVNULL if keys else None,

@@ -108,7 +108,14 @@ def parse_form4(xml_text):
 def recent_filings(sess, cik, since):
     r = get(sess, f"https://data.sec.gov/submissions/CIK{int(cik):010d}.json")
     r.raise_for_status()
-    rec = r.json().get("filings", {}).get("recent", {})
+    data = r.json()
+    if int(data['cik'])!=int(cik):raise ValueError("SEC issuer mismatch")
+    if os.environ.get("V2_SUBMISSIONS"):
+        from pathlib import Path
+        folder=Path(os.environ["V2_SUBMISSIONS"])
+        folder.mkdir(exist_ok=True)
+        (folder/f"{int(cik)}.sub").write_bytes(r.content)
+    rec = data["filings"]["recent"]
     out = []
     for form, filed, acc, doc in zip(rec.get("form", []), rec.get("filingDate", []),
                                      rec.get("accessionNumber", []), rec.get("primaryDocument", [])):
@@ -296,7 +303,7 @@ def main():
     if "@" not in contact:
         print("Set your contact email first (the SEC requires it). In Jupyter:  %env SEC_CONTACT=you@example.com")
         return
-    live(contact)
+    live(contact,today=os.getenv("TARGET_CLOSE"))
 
 
 if __name__ == "__main__":

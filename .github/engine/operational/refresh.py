@@ -226,15 +226,15 @@ def stage(root, folder, pins, tracker, previous, receipt=None):
         for k, v in docs.items()
     ]
     alerts = [
-        "Insider raw feed unavailable · published suggestions only",
+
         "Valuations at "
         + d["fundamental"]
         + " · SEC cache "
         + d["fetched"]
-        + " · filing timestamps unavailable",
+        + " · separate from filing timestamps",
     ]
     if not d["insider"]["complete"] or (
-        receipt and any("insider buying" in w for w in receipt["warnings"])
+        receipt and any("insider" in w.lower() for w in receipt["warnings"])
     ):
         alerts.append("Insider update unavailable · no confirmed count")
         d["insider"]["complete"] = False
