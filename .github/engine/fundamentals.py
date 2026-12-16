@@ -414,11 +414,9 @@ def compute(table, cache, prices, weights=None):
 # Prices
 # --------------------------------------------------------------------------
 def latest_prices(tickers):
-    import yfinance as yf
-    data = yf.download(list(tickers), period="5d", interval="1d", auto_adjust=False,
-                       progress=False, threads=True, group_by="column")
-    close = data["Close"].ffill().iloc[-1]
-    return close.to_dict(), str(data.index[-1].date())
+    from close_prices import prices
+    close, = prices(tickers, "5d", False)
+    return close.iloc[-1].to_dict(), str(close.index[-1].date())
 
 
 # --------------------------------------------------------------------------

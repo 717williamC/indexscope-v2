@@ -54,24 +54,8 @@ def get_sp500_constituents() -> pd.DataFrame:
 
 
 def download_prices(tickers, period="4y"):
-    """Return (close, high, low, volume) DataFrames: rows = dates, columns = tickers."""
-    import yfinance as yf
-
-    data = yf.download(
-        list(tickers), period=period, interval="1d",
-        auto_adjust=True, progress=True, threads=True, group_by="column",
-    )
-    if isinstance(data.columns, pd.MultiIndex):
-        close, high, low, vol = data["Close"], data["High"], data["Low"], data["Volume"]
-    else:  # single ticker
-        t = list(tickers)[0]
-        close, high, low, vol = (data[[c]].rename(columns={c: t}) for c in ("Close", "High", "Low", "Volume"))
-
-    good = close.columns[close.notna().sum() > 0]
-    missing = sorted(set(tickers) - set(good))
-    if missing:
-        print(f"\nNo data for {len(missing)} ticker(s): {', '.join(missing)}")
-    return close[good], high[good], low[good], vol[good]
+    from close_prices import prices
+    return prices(tickers, period, True)
 
 
 # --------------------------------------------------------------------------
@@ -129,7 +113,7 @@ def factor_returns(start="2005-01-01"):
     RF = 13-week T-bill yield (^IRX) at the previous month-end, as a monthly rate."""
     import yfinance as yf
     data = yf.download(["SPY", "IWM", "IWD", "IWF", "^IRX"], start=start, interval="1d",
-                       auto_adjust=True, progress=False, threads=True, group_by="column")
+                       auto_adjust=True, progress=False, threads=False, group_by="column")
     c = data["Close"].ffill()
     m = c.groupby(c.index.to_period("M")).last()
     ret = m[["SPY", "IWM", "IWD", "IWF"]].pct_change()
@@ -418,7 +402,7 @@ def get_etf_view(close=None):
     if close is None:
         import yfinance as yf
         data = yf.download(list(ETF_SECTORS) + list(ETF_ASSETS), period="3y", interval="1d",
-                           auto_adjust=True, progress=False, threads=True, group_by="column")
+                           auto_adjust=True, progress=False, threads=False, group_by="column")
         close = data["Close"]
     close = close.dropna(how="all").ffill(limit=5)
     me = close.groupby(close.index.to_period("M")).tail(1)

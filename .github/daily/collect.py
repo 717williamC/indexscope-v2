@@ -129,6 +129,7 @@ if __name__ == "__main__":
     day = source["technical"]
     dest = Path("../yftrial") / day
     dest.mkdir(exist_ok=True)
+    yf.set_tz_cache_location(str(dest / ("cache-" + sys.argv[2])))
     session = Trial(impersonate="chrome")
     names = sorted(source["library"]["stocks"])
     import re

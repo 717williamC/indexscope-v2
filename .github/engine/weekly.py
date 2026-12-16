@@ -102,7 +102,7 @@ TOP_Q = 0.25          # "top ranks" = top quarter by momentum score
 def download(period="4y"):
     import yfinance as yf
     tick = [t for t, _, _ in ASSETS] + list(MACRO)
-    data = yf.download(tick, period=period, interval="1d", auto_adjust=True, progress=False, threads=True, group_by="column")
+    data = yf.download(tick, period=period, interval="1d", auto_adjust=True, progress=False, threads=False, group_by="column")
     return data["Close"]
 
 
