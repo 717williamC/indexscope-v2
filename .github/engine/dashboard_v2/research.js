@@ -440,7 +440,7 @@ function show(){
  document.querySelectorAll("nav a").forEach(a=>a.setAttribute("aria-current",a.id==="lNav"?"page":"false"));
  if(!$("learnBook")){
   $("content").innerHTML=guide();
-  if(document.querySelector('script[src="./app.js"]') && !D.monitor?.archived && !location.pathname.endsWith("local.html")){
+  if(document.querySelector('script[src^="./app.js"]') && !D.monitor?.archived && !location.pathname.endsWith("local.html")){
     $("part-6").insertAdjacentHTML("beforeend",'<p><a href="./local.html">Open an approved private ZIP on this device →</a></p>');
   }
   $("lSelect").onchange=calculator;
