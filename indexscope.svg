@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <title>IndexScope</title>
+  <defs>
+    <linearGradient id="navy" x2=".65" y2="1">
+      <stop stop-color="#193953"/><stop offset="1" stop-color="#061425"/>
+    </linearGradient>
+    <linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="133" y1="30" x2="68" y2="154">
+      <stop stop-color="#bcffec"/><stop offset=".48" stop-color="#54e7c9"/><stop offset="1" stop-color="#1eb5a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" fill="url(#navy)"/>
+  <path fill="url(#jade)" d="M38 139V93L66 73V139ZM76 139V73L104 53V139ZM114 139V53L142 33V139Z"/>
+</svg>
