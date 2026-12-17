@@ -296,12 +296,13 @@ busy=true;$('send').disabled=$('clear').disabled=true;$('q').value='';add('user'
 let a=add('answer','Checking the dashboard…');a.scrollIntoView()
 try{
 const currentView=panel?view:undefined;const recent=historyLog.slice(-6).map(([r,v])=>[r,v.slice(0,500)])
-const plan=JSON.parse((await ask('plan',{meta,currentView,recent,question})).replace(/^\s*\x60\x60\x60(json)?|\x60\x60\x60\s*$/g,''))
+const local=/sector/i.test(question)&&/correlat|move.*opposite/i.test(question)
+const plan=local?{action:'sectorPairs',question}:JSON.parse((await ask('plan',{meta,currentView,recent,question})).replace(/^\s*\x60\x60\x60(json)?|\x60\x60\x60\s*$/g,''))
 const result=await execute(plan)
 if(result.error)throw Error(result.error)
-const text=await ask('answer',{currentView,date:meta.date,stale:meta.stale,version:meta.version,recent,question,plan,result})
+const text=local?result.summary:await ask('answer',{currentView,date:meta.date,stale:meta.stale,version:meta.version,recent,question,plan,result})
 format(a,text);show(a,result);historyLog.push(['user',question],['answer',text]);historyLog=historyLog.slice(-60);save()
-}catch(e){a.textContent=e instanceof SyntaxError?'Could not interpret the question. Try using a ticker.':e.message||'Reload to renew your session.'}
+}catch(e){a.textContent=e instanceof SyntaxError?'Could not read the research request or response. Try a simpler question.':e.message||'Reload to renew your session.'}
 finally{busy=false;$('send').disabled=$('clear').disabled=false;a.scrollIntoView({block:'nearest'})}}
 $('send').onclick=submit;$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)submit()}
 for(let t of ['Compare NVDA and AMD','Why does MSFT rank in Quality Momentum?','Build a low debt value strategy','Explain market breadth']){let b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('q').value=t;$('q').focus()};$('ideas').append(b)}

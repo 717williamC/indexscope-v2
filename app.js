@@ -409,6 +409,19 @@ $("sources").onclick = () =>
   );
 let selected = "SPY",
   horizon = 125;
+const tickers = {
+  "Information Technology": "XLK",
+  Financials: "XLF",
+  "Health Care": "XLV",
+  Energy: "XLE",
+  Industrials: "XLI",
+  "Consumer Discretionary": "XLY",
+  "Consumer Staples": "XLP",
+  Utilities: "XLU",
+  Materials: "XLB",
+  "Real Estate": "XLRE",
+  "Communication Services": "XLC",
+};
 const etf = (t) => D.etfs.find((r) => r.t === t) || {};
 function plot(row, span, mini = false) {
   const px = list(row.px);
@@ -4824,19 +4837,6 @@ const L = D.library,
     "#bc395f",
     "#036066",
   ];
-const tickers = {
-  "Information Technology": "XLK",
-  Financials: "XLF",
-  "Health Care": "XLV",
-  Energy: "XLE",
-  Industrials: "XLI",
-  "Consumer Discretionary": "XLY",
-  "Consumer Staples": "XLP",
-  Utilities: "XLU",
-  Materials: "XLB",
-  "Real Estate": "XLRE",
-  "Communication Services": "XLC",
-};
 const all = D.equities.map((r) => {
   const f = L.funds[r.t] || {},
     a = annual(f.hist).filter((x) => x.d <= D.fundamental),
@@ -9537,6 +9537,40 @@ function academy() {
     explainPage();
   }
 })();
+function sectorPairs(question){
+  const q=question.toLowerCase()
+  const span=q.match(/\b(1|one|3|three|6|six)[ -]*(?:months?|mos?|m)\b/)
+  if(!span||/\bdaily\b/.test(q))return 'Sector ETF history is sampled. Ask for sector correlation over 1, 3 or 6 months.'
+  const months={one:1,three:3,six:6}[span[1]]||Number(span[1])
+  const count={1:11,3:32,6:63}[months]
+  const unavailable='Sector correlation unavailable. All 11 funds need complete, varying prices over the requested window.'
+  const series=[]
+  for(const [name,t] of Object.entries(tickers)){
+    const fund=etf(t)
+    if(fund.px?.length!==63)return unavailable
+    const p=fund.px.slice(-count)
+    if(p.some(v=>!Number.isFinite(v)||v<=0))return unavailable
+    const returns=p.slice(1).map((v,i)=>v/p[i]-1)
+    const mean=returns.reduce((a,b)=>a+b,0)/returns.length
+    const centered=returns.map(v=>v-mean)
+    const norm=Math.hypot(...centered)
+    if(!(norm>1e-12))return unavailable
+    series.push({name,t,values:centered.map(v=>v/norm)})
+  }
+  const pairs=[]
+  for(const [i,a] of series.entries())for(const b of series.slice(i+1)){
+    const r=a.values.reduce((s,v,j)=>s+v*b.values[j],0)
+    pairs.push({a,b,r})
+  }
+  const low=/invers|negativ|lowest|opposite/.test(q)
+  pairs.sort((a,b)=>low?a.r-b.r:b.r-a.r)
+  const {a,b,r}=pairs[0]
+  const value=x=>x.toFixed(3)
+  const intro=low&&r>=0?'No pair had negative correlation. ':''
+  return intro+(low?'Lowest':'Highest')+' correlation · '+a.name+' ('+a.t+') and '+b.name+' ('+b.t+') · '+value(r)+
+    '\n\n'+pairs.slice(0,3).map(x=>x.a.t+' / '+x.b.t+'   '+value(x.r)).join('\n')+
+    '\n\n'+D.etf+' ETF snapshot · about '+months+' month'+(months===1?'':'s')+' · 55 pairs. Pearson correlation of '+(count-1)+' two-session price changes (%), ending one session before the snapshot. Rounded prices may include forward fills. Near zero means little linear relationship. No guarantee of a hedge.'
+}
 ;(()=>{
 const z=window.IndexScopeV3,media=matchMedia('(prefers-color-scheme: dark)'),root=document.documentElement
 $('sources').insertAdjacentHTML('afterend','<label id="scheme"><select aria-label="Color theme" title="Color theme"><option value="system">◐ System</option><option value="light">☀ Light</option><option value="dark">☾ Dark</option></select></label>')
@@ -9580,6 +9614,7 @@ function companies(q){
  return [...ids]
 }
 function reply(q){
+ if(/sector/i.test(q)&&/correlat|move.*opposite/i.test(q))return esc(sectorPairs(q)).replaceAll('\n','<br>')
  const l=q.toLowerCase().replace(/[?!.]+$/,'').trim()
  const model=z.models.find(m=>l.includes(m.toLowerCase()))
  if(/backtest|historical performance|beat the market/.test(l))return 'Screening scores cannot establish outperformance. See the <a href="#lab">Quant Lab</a> for historical samples, costs and coverage limits.'
@@ -9665,7 +9700,7 @@ function reply(q){
  }
  return help
 }
-for(let q of ['Market conditions','Compare Nvidia and AMD','Model overlap','Profitable stocks with low debt','Sector breadth','Build a defensive strategy']){
+for(let q of ['Market conditions','Compare Nvidia and AMD','Model overlap','Lowest sector correlation over 3 months','Profitable stocks with low debt','Sector breadth','Build a defensive strategy']){
 let b=document.createElement('button');b.textContent=q;b.onclick=()=>send(q);$('askIdeas').append(b)}
 function send(q){if(!q.trim())return;say(q,true);input.value='';try{say(reply(q.trim()))}catch{say('I could not verify those inputs. '+help)}input.focus()}
 $('askLab').onclick=()=>{dialog.showModal();input.focus()}
@@ -9735,6 +9770,7 @@ if(ev.target.dataset.draft){window.openLabDraft(JSON.parse(ev.target.dataset.dra
     )
       throw Error();
     switch (p.action) {
+      case "sectorPairs": return {summary:sectorPairs(String(p.question))};
       case "market":
         return { breadth: marketLens(), sectors: D.sector };
       case "compare":
