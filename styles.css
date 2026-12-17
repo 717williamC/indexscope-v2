@@ -1608,3 +1608,14 @@ main{padding-bottom:84px}
 [data-theme=dark] #chartTools{background:var(--paper)!important}
 [data-theme=dark] :is(#v3 #vgo,#v3 button:hover,#lReset){background:#066c60;color:white}
 [data-theme=dark] #v3 .acScale{color:#11253a}
+
+#researchChat .chatGrid{overflow:auto;margin:10px 0}
+#researchChat .chatGrid table{min-width:100%;width:auto;font-size:13px}
+#researchChat .chatGrid :is(th,td){white-space:nowrap;padding:7px;text-align:right;position:static}
+#researchChat .chatGrid :is(th,td):first-child{text-align:left}
+#researchChat .chatGrid button{white-space:normal;text-align:left}
+#researchChat #askIdeas{display:flex;overflow-x:auto;flex-shrink:0;padding:5px 12px}
+#researchChat #askIdeas button{white-space:nowrap}
+#researchChat #privateChat{font-size:12px}
+#researchChat #messages{height:45dvh;min-height:75px}
+@media(max-height:500px){#researchChat .askIntro,#researchChat #askIdeas{display:none}}

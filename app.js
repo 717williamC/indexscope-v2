@@ -9547,7 +9547,7 @@ select.onchange=()=>{apply();try{localStorage.setItem('indexscope.theme',select.
 media.addEventListener('change',apply);apply()
 document.body.insertAdjacentHTML('beforeend',`<button id="askLab" aria-haspopup="dialog">✧　Ask IndexScope</button><dialog id="researchChat" aria-label="IndexScope research assistant">
 <div class="askTitle"><strong>✧　Ask IndexScope</strong><button id="askClose" aria-label="Close assistant">×</button></div>
-<div class="askIntro">Local research tools · ${esc(z.X.date)}<br>Preset question types. No AI service or chat storage.</div>
+<div class="askIntro">Local research tools · ${esc(z.X.date)}<br>Free · Runs in your browser ${pastDeadline()?'· STALE':''}<br>Experimental scores · — unavailable · No paid calls</div>
 <div id="messages" role="log" aria-live="polite"></div>
 <div id="askIdeas"></div>
 <div class="askEntry"><input maxlength="220" id="askText" aria-label="Research question" placeholder="Compare NVDA and AMD"><button id="askSend" aria-label="Send question">↑</button></div></dialog>`)
@@ -9555,43 +9555,124 @@ const dialog=$('researchChat'),input=$('askText'),log=$('messages')
 function say(s,mine=false){
 let el=document.createElement('div');el.className=mine?'mine':'answer'
 if(mine)el.textContent=s;else el.innerHTML=s
-log.append(el);log.scrollTop=log.scrollHeight}
-say('What would you like to investigate? Try a stock ticker, a model name or one of these examples.')
+log.append(el);log.scrollTop=mine?log.scrollHeight:log.scrollTop+el.getBoundingClientRect().top-log.getBoundingClientRect().top-8}
+say('What would you like to investigate? Ask about a ticker, compare stocks or screen the market. Type “help” for examples. Use $ before ambiguous tickers.')
 const link=t=>'<a href="#company/'+encodeURIComponent(t)+'">'+esc(t)+'</a>',fmt=v=>Number.isFinite(v)?v.toFixed(2):'—'
 const aliases={NVIDIA:'NVDA',APPLE:'AAPL',MICROSOFT:'MSFT',AMAZON:'AMZN',GOOGLE:'GOOGL',TESLA:'TSLA'}
+const all=Object.values(z.by), finite=Number.isFinite
+const percent=v=>finite(v)?fmt(v*100)+'%':'—'
+const grid=(head,rows)=>'<div class="chatGrid"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const ask=q=>'<button data-question="'+esc(q)+'">'+esc(q)+'</button>'
+const help='Try a ticker, a company comparison or a screen. I use dashboard data and fixed rules. I can’t predict prices or explain breaking news.'+
+ '<p>'+ask('Compare Nvidia and AMD')+ask('Profitable stocks with low debt')+ask('What is RSI?')+'</p>'
+let last=[]
+const common=new Set('RANK POORLY SCORE DOES HIGH RANKING STRONG GOOD A ON IT ALL ARE IS FOR NOW HAS LOW CAN GO SO TELL THE HOW AND ME MY DO BE AT OF OR IN BY TO AS AN SEE WHAT WHY P E VS WITH AM ABOUT MORE BEST ANY OPEN WELL UP OUT YOU C WHY THAT THIS STOCK SHOW FIND'.split(' '))
+function companies(q){
+ const ids=new Set()
+ let text=q.toUpperCase()
+ for(const [name,t] of Object.entries(aliases)){
+   text=text.replace(new RegExp('\\b'+name+'\\b','g'),t)
+ }
+ for(const part of text.match(/\$?[A-Z]+(?:[.-][A-Z]+)?/g)||[]){
+   const t=part.replace('$','')
+   if(Object.hasOwn(z.by,t)&&(!common.has(t)||part[0]==='$'||t===text))ids.add(t)
+ }
+ return [...ids]
+}
 function reply(q){
-const l=q.toLowerCase(),model=z.models.find(m=>l.includes(m.toLowerCase()))
-const words=q.toUpperCase().match(/[A-Z]+(?:[.-][A-Z]+)?/g)||[]
-const ts=[...new Set(words.map(t=>aliases[t]||t).filter(t=>Object.hasOwn(z.by,t)&& (words.length===1||!['A','ON','IT','ALL','ARE','IS','FOR','NOW','HAS','LOW','CAN','GO','SO','TELL','THE','HOW','AND'].includes(t))))].slice(0,4)
-const n=Math.min(25,Math.max(1,Number(l.match(/(?:top|find|show)\s+(\d+)/)?.[1]||5)))
-if(/market conditions|market breadth|buying environment|buying context|good time to buy/.test(l)){let a=marketLens();return '<b>'+a.label+'</b><p>'+a.meaning+'</p><a href="#overview">Market overview →</a>'}
-if(/build|create|make a strategy/.test(l)){
-let c=z.examples.find(x=>l.includes(x.name.toLowerCase()))||z.examples[0]
-let draft=structuredClone(c),cap=l.match(/sector[^0-9]{0,25}(\d{1,3})%/)
-if(cap)draft.sector=+cap[1]
-if(/low debt|avoid.*leverag/.test(l))draft.filters.leverage=1
-if(draft.sector<1||draft.sector>100)return 'Choose a sector cap from 1% to 100%.'
-let result=z.run(draft)
-return '<b>Suggested template · '+esc(c.name)+'</b><p>'+draft.factors.map(f=>z.registry[f.id].name+' '+f.weight+'%').join(' · ')+'</p>Sector cap '+draft.sector+'%'+(draft.filters.leverage?' · debt/equity ≤ 1':'')+' · '+result.ranked.length+' eligible. Only the settings shown are applied.<p><button data-draft="'+esc(JSON.stringify(draft))+'">Replace unsaved draft in Builder →</button></p>'}
-if(/profitable|pullbacks|uptrend/.test(l)&&!model){
-let list=z.call('screen',{filters:{profit:'Yes',ma200:'Above',mom:0}}).data.filter(r=>r.raw.momentum>0&&r.raw.reversal>0).sort((a,b)=>b.raw.reversal-a.raw.reversal)
-return '<b>'+list.length+' qualifying stocks</b><p>Positive annual earnings yield and momentum, above the 200-day average, with recent market-adjusted weakness. Sorted by reversal. Only these rules apply.</p>'+list.slice(0,n).map(r=>link(r.t)+' · '+fmt(r.raw.reversal)).join('<br>')}
-if(ts.length>1&&/compare| vs |versus/.test(l)){
-return z.call('compare',{tickers:ts}).data.map(r=>link(r.t)+' · P/E '+fmt(r.pe)+' · annual margin '+(Number.isFinite(r.raw.profitability)?fmt(100*r.raw.profitability)+'%':'—')).join('<br>')+'<p><a href="#compare/'+ts.join('/')+'">Full comparison →</a></p>'}
-if(model&&ts.length===1&&/explain|why|score/.test(l)){
-let x=z.call('explain',{ticker:ts[0],model}).data
-return link(x.t)+' · '+model+' <b>'+fmt(x.score)+'</b><p>'+x.parts.map(y=>z.registry[y.id].name+' · '+fmt(y.points)+' points').join('<br>')+'</p>'+(x.gate?'':'Eligibility condition unmet. ' )+'Missing values are shown as —.'}
-if(model&&/top|leaders|rank/.test(l))return '<b>'+model+' · experimental</b><p>'+z.original(model).slice(0,n).map(x=>link(x.t)+' · '+fmt(x.score)).join('<br>')+'</p>'
-if(words.length===1&&ts.length===1){let r=z.by[ts[0]];return link(r.t)+' · '+esc(r.n)+'<p>'+esc(r.s)+' · P/E '+fmt(r.pe)+'</p>'+z.models.map(m=>m+' · '+fmt(r.scores[m])).join('<br>')}
-return 'I can answer snapshot questions using the examples below. For a score breakdown, try “Explain NVDA Quality Momentum”. I cannot verify news causes or predict future returns.'}
-for(let q of ['Market conditions','Compare NVDA and AMD','Top 5 Residual Momentum','Find 10 profitable pullbacks','Explain NVDA Fundamental Value','Build Quality Value Momentum']){
+ const l=q.toLowerCase().replace(/[?!.]+$/,'').trim()
+ const model=z.models.find(m=>l.includes(m.toLowerCase()))
+ if(/backtest|historical performance|beat the market/.test(l))return 'Screening scores cannot establish outperformance. See the <a href="#lab">Quant Lab</a> for historical samples, costs and coverage limits.'
+ if(/^(help|examples|what can you do)$/.test(l))return help+ask('Top 10 Quality Momentum')+ask('What is residual momentum?')+ask('Build a strategy')
+ const n=Math.min(25,Math.max(1,Number(l.match(/(?:top|find|show)\s+(\d+)/)?.[1]||5)))
+ if(/predict|tomorrow|forecast|breaking news|should i (buy|sell)|price target/.test(l))return help
+ if(/^(what is|define|explain) /.test(l)){
+   const term=l.replace(/^(what is|define|explain) (the )?/,'')
+   const glossary={'rsi':'Relative strength index measures recent gains relative to losses on a 0–100 scale. A low reading alone does not establish a reversal.','p/e':'Price divided by earnings per share. Losses can make comparisons misleading.','market breadth':'The share of measured stocks participating in a trend. Try “Market conditions” for current readings.','drawdown':'The percentage decline from a previous peak. A 20% drop takes a 25% gain to recover.'}
+   if(Object.hasOwn(glossary,term))return glossary[term]+' <a href="#learn">Learn →</a>'
+   const factor=Object.values(z.registry).find(f=>f.name.toLowerCase()===term)
+   if(factor)return '<b>'+esc(factor.name)+'</b><p>'+esc(factor.formula)+'</p>'+esc(factor.limit)+' <a href="#lab/factors">Factor Lab →</a>'
+   if(model&&term===model.toLowerCase())return '<b>'+model+'</b><p>'+esc(hypotheses[model])+'</p>'+ask('Top 5 '+model)
+ }
+ if(/market conditions|market breadth|buying environment|buying context|good time to buy|how.*market/.test(l)){
+   const a=marketLens()
+   return '<b>'+a.label+'</b><p>'+a.meaning+'</p>'+grid(['Above average','Share','Measured'],[50,200].map(d=>{const x=d===50?a.short:a.long;return [d+' days',x.n?fmt(x.p)+'%':'—',x.n]}))+'<a href="#overview">Market overview →</a>'
+ }
+ if(/sectors|sector leadership|sector breadth/.test(l)&&!model){
+   const rows=D.sector.filter(r=>finite(r.a200)&&r.n200>0).sort((a,b)=>b.a200-a.a200)
+   return '<b>Sector breadth</b><p>Sorted by participation above the 200-day average. A single snapshot cannot establish improving strength.</p>'+grid(['Sector','Above 200d','Measured'],rows.map(r=>[esc(r.s),fmt(r.a200)+'%',r.n200]))+'<a href="#intelligence">Sector intelligence →</a>'
+ }
+ if(/multiple (models|strategies)|across (models|strategies)|overlap|agreement/.test(l)){
+   const rows=all.map(r=>[r.t,memberships(r.t)]).filter(x=>x[1].length>=2).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]))
+   return '<b>'+rows.length+' names in multiple top 25s</b><p>Models share factors. Agreement is not independent evidence.</p>'+rows.slice(0,n).map(([t,ms])=>link(t)+' · '+ms.length+' lists<br>'+ms.map(esc).join(' · ')).join('<hr>')
+ }
+ if(/build|create|make a strategy/.test(l)){
+   const c=z.examples.find(x=>l.includes(x.name.toLowerCase()))||z.examples.find(x=>/defensive/.test(l)&&x.name==='Defensive Value')
+   if(!c)return 'Choose a starting template or use the <a href="#lab/builder">custom builder</a>.'+z.examples.map(x=>ask('Build '+x.name)).join('')
+   const draft=structuredClone(c),cap=l.match(/sector[^0-9]{0,25}(\d+)%/)
+   if(cap)draft.sector=+cap[1]
+   if(/low debt|avoid.*leverag/.test(l))draft.filters.leverage=1
+   if(draft.sector<1||draft.sector>100)return 'Choose a sector cap from 1% to 100%.'
+   const result=z.run(draft)
+   return '<b>Experimental template · '+esc(c.name)+'</b><p>'+draft.factors.map(f=>esc(z.registry[f.id].name)+' '+f.weight+'%').join(' · ')+'</p>Sector cap '+draft.sector+'%'+(draft.filters.leverage?' · debt/equity ≤ 1':'')+' · '+result.ranked.length+' eligible. Only these settings apply.<p><button data-draft="'+esc(JSON.stringify(draft))+'">Replace unsaved draft in Builder →</button></p>'
+ }
+ const filters={},rules=[]
+ const sectors=z.options.sector.filter(s=>s&&l.includes(s.toLowerCase()))
+ if(sectors.length>1)return 'Please screen one sector at a time.'
+ const sector=sectors[0]
+ if(sector){filters.sector=sector;rules.push(esc(sector))}
+ if(/profitable|positive earnings|pullbacks/.test(l)){filters.profit='Yes';rules.push('Positive earnings yield')}
+ if(/low debt|low leverage/.test(l)){filters.leverage=1;rules.push('Debt/equity 0–1')}
+ if(/positive (free cash flow|fcf)/.test(l)){filters.fcf='Yes';rules.push('Positive FCF yield')}
+ const pe=l.match(/p\/?e (under|below|up to|<)\s*(\d+(?:\.\d+)?)/)
+ if(pe){filters.pe=+pe[2];rules.push('Positive P/E '+(pe[1]==='up to'?'≤':'<')+' '+pe[2])}
+ for(const [,side,d] of l.matchAll(/\b(above|below|over|under) (?:the |their |its )?(50|200)\b/g)){
+   filters['ma'+d]=/above|over/.test(side)?'Above':'Below'
+   rules.push(filters['ma'+d]+' '+d+'d average')
+ }
+ if(/pullbacks/.test(l)){filters.ma200='Above';rules.push('Above 200d, positive momentum and recent market-adjusted weakness')}
+ if(new Set(rules.filter(x=>x.includes('200d')).map(x=>x.split(' ')[0])).size>1||rules.includes('Above 50d average')&&rules.includes('Below 50d average'))return 'Choose one direction per moving average.'
+ if(/uptrend/.test(l))rules.push('Established uptrend')
+ if(rules.length||model&&/top|leaders|rankings|best/.test(l)){
+   const eligible=z.call('screen',{filters}).data.filter(r=>
+     (!pe||pe[1]==='up to'||r.pe<filters.pe)&&
+     (!/uptrend/.test(l)||r.raw.uptrend===true)&&
+     (!/pullbacks/.test(l)||r.raw.momentum>0&&r.raw.reversal>0))
+   const set=new Set(eligible.map(r=>r.t))
+   const rows=model?z.original(model).filter(r=>set.has(r.t)):eligible.sort((a,b)=>/pullbacks/.test(l)?b.raw.reversal-a.raw.reversal:a.t.localeCompare(b.t))
+   const order=model||(/pullbacks/.test(l)?'Reversal':'Ticker')
+   return '<b>'+rows.length+' qualifying stocks · '+esc(order)+'</b><p>Only applied rules: '+(rules.join(' · ')||'model eligibility')+'. Missing required inputs excluded. Showing '+Math.min(n,rows.length)+'.</p>'+grid(['Stock',model?'Score':'P/E','Debt/equity','Margin'],rows.slice(0,n).map(x=>{const r=z.by[x.t];return [link(r.t),fmt(model?x.score:r.pe),fmt(r.debt),percent(r.raw.profitability)]}))
+ }
+ let ts=companies(model?q.replace(new RegExp(model,'i'),''):q)
+ const here=location.hash.split('/'),current=here[0]==='#company'&&Object.hasOwn(z.by,here[1])?here[1]:null
+ if(/\b(this company|this stock|it|them|these)\b/.test(l))ts=[...new Set([...(current?[current]:last),...ts])]
+ if(!ts.length&&model&&current)ts=[current]
+ if(ts.length>4)return 'Compare up to four tickers at once.'
+ if(/compare| vs |versus/.test(l)&&ts.length<2)return 'Please give two to four listed tickers, for example “Compare NVDA and AMD”. Prefix ambiguous symbols with $.'
+ if(ts.length>1&&/compare| vs |versus|them|these/.test(l)){
+   last=ts
+   const rows=z.call('compare',{tickers:ts}).data
+   return '<b>Side by side</b>'+grid(['Metric',...ts.map(link)],[['Price USD',r=>fmt(r.c)],['P/E',r=>fmt(r.pe)],['Annual operating margin',r=>percent(r.raw.profitability)],['Debt/equity',r=>fmt(r.debt)],...z.models.map(m=>[m,r=>fmt(r.scores[m])])].map(([k,f])=>[k,...rows.map(f)]))+'<a href="#compare/'+ts.join('/')+'">Full comparison →</a>'
+ }
+ if(ts.length===1){
+   const r=z.by[ts[0]]
+   last=ts
+   if(model){
+     const x=z.call('explain',{ticker:r.t,model}).data
+     return link(x.t)+' · '+model+' <b>'+fmt(x.score)+'</b>'+grid(['Factor','Weight','Rank / 100','Points'],x.parts.map(y=>[esc(z.registry[y.id].name),y.weight+'%',fmt(y.p),fmt(y.points)]))+(x.gate?'':'Eligibility condition unmet or unavailable. ')+'Higher favorable percentiles contribute more points.'
+   }
+   return link(r.t)+' · '+esc(r.n)+'<p>'+esc(r.s)+' · P/E '+fmt(r.pe)+' · operating margin '+percent(r.raw.profitability)+'</p>'+grid(['Model','Score'],z.models.map(m=>[ask('Explain $'+r.t+' '+m),fmt(r.scores[m])]))
+ }
+ return help
+}
+for(let q of ['Market conditions','Compare Nvidia and AMD','Model overlap','Profitable stocks with low debt','Sector breadth','Build a defensive strategy']){
 let b=document.createElement('button');b.textContent=q;b.onclick=()=>send(q);$('askIdeas').append(b)}
-function send(q){if(!q.trim())return;say(q,true);input.value='';say(reply(q.trim()));input.focus()}
+function send(q){if(!q.trim())return;say(q,true);input.value='';try{say(reply(q.trim()))}catch{say('I could not verify those inputs. '+help)}input.focus()}
 $('askLab').onclick=()=>{dialog.showModal();input.focus()}
 $('askClose').onclick=()=>dialog.close()
 $('askSend').onclick=()=>send(input.value)
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send(input.value)}
-log.onclick=ev=>{if(ev.target.closest('a'))dialog.close()
+log.onclick=ev=>{if(ev.target.dataset.question)send(ev.target.dataset.question);if(ev.target.closest('a'))dialog.close()
 if(ev.target.dataset.draft){window.openLabDraft(JSON.parse(ev.target.dataset.draft));dialog.close()}}
 })()
 ;
