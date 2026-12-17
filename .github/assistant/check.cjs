@@ -52,6 +52,11 @@ for(const width of [1440,390]){
  await p.fill('#q','what two sectors are the most inversely correlated to each other over the last 3 months')
  await p.click('#send');await p.waitForSelector('#send:enabled')
  assert.match(await p.innerText('#chat'),/55 pairs/);assert.equal(calls,before)
+ await p.fill('#q','should I be buying deep cyclical companies like MU when they have a low Pe Ratio or should I buy a deep cyclical like MU when the Pe ratio is high?');await p.click('#send');await p.waitForSelector('#send:enabled')
+ assert.match(await p.innerText('#chat'),/normalized earnings/);assert.equal(calls,before)
+ plan={action:'education'}
+ await p.fill('#q','Explain duration');await p.click('#send');await p.waitForSelector('#send:enabled')
+ assert.match(result.scope,/General education/)
  console.log(width,'owner dashboard, theme, navigation, context and safe formatting passed')
 }
 assert.deepEqual(errors,[])

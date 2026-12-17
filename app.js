@@ -9537,6 +9537,15 @@ function academy() {
     explainPage();
   }
 })();
+function cycleLesson(q){
+  const micron=/\b(mu|micron)\b/i.test(q)
+  if(!(/\bcyclicals?\b/i.test(q)||micron)||!/\bp[ /.]?e\b|price.to.earnings/i.test(q)||!/\b(low|high|when|why|cycle|cheap|expensive|buy|buying|interpret|misleading)\b/i.test(q))return ''
+  return 'Neither high nor low trailing P/E alone tells you when to buy a cyclical business.'+
+    '\n\nAt a peak, unusually high earnings can make the stock look cheap just before profits fall. At a trough, depressed earnings can make it look expensive just before profits recover. With losses, P/E is not meaningful.'+
+    '\n\nExample at a fixed $100 share price: $10 of earnings per share gives 10×, $2 gives 50×. If sustainable earnings across the cycle are $5, both represent 20× normalized earnings.'+
+    (micron?'\n\nFor Micron (MU), check DRAM and NAND selling prices, customer inventories, capacity additions and gross margins. Falling inventories and stabilizing prices can support a recovery case. New supply can undermine it.':'')+
+    '\n\nEstimate earnings across a full cycle and check cash flow after capital spending and debt capacity in a downturn. This example does not identify the current cycle stage.'
+}
 function sectorPairs(question){
   const q=question.toLowerCase()
   const span=q.match(/\b(1|one|3|three|6|six)[ -]*(?:months?|mos?|m)\b/)
@@ -9614,6 +9623,8 @@ function companies(q){
  return [...ids]
 }
 function reply(q){
+ const lesson=cycleLesson(q)
+ if(lesson)return esc(lesson).replaceAll('\n','<br>')+(/\b(mu|micron)\b/i.test(q)?'<p>'+link('MU')+' · Company research</p>':'')
  if(/sector/i.test(q)&&/correlat|move.*opposite/i.test(q))return esc(sectorPairs(q)).replaceAll('\n','<br>')
  const l=q.toLowerCase().replace(/[?!.]+$/,'').trim()
  const model=z.models.find(m=>l.includes(m.toLowerCase()))
@@ -9770,6 +9781,7 @@ if(ev.target.dataset.draft){window.openLabDraft(JSON.parse(ev.target.dataset.dra
     )
       throw Error();
     switch (p.action) {
+      case "lesson": return {summary:cycleLesson(String(p.question))};
       case "sectorPairs": return {summary:sectorPairs(String(p.question))};
       case "market":
         return { breadth: marketLens(), sectors: D.sector };
