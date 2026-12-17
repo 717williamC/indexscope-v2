@@ -9594,3 +9594,141 @@ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send(input.value)}
 log.onclick=ev=>{if(ev.target.closest('a'))dialog.close()
 if(ev.target.dataset.draft){window.openLabDraft(JSON.parse(ev.target.dataset.draft));dialog.close()}}
 })()
+;
+(() => {
+  const worker = "https://indexscope-ai.717william.workers.dev";
+  if (window.parent === window) {
+    const bar = document.querySelector("#askIdeas");
+    if (bar && !D.monitor.archived && new URLSearchParams(location.search).get("claude")==="1")
+      bar.insertAdjacentHTML(
+        "beforebegin",
+        '<a id="privateChat" style="padding:10px 18px;font-weight:700" href="' +
+          worker +
+          '/" target="_blank" rel="noopener noreferrer">Open private Claude workspace ↗</a>',
+      );
+    return;
+  }
+  if (location.hash !== "#research-tools") return;
+  const z = window.IndexScopeV3;
+  const slim = (r) => ({
+    ticker: r.t,
+    name: r.n,
+    sector: r.s,
+    capUSD: r.cap,
+    pe: r.pe,
+    operatingMargin: r.raw.profitability,
+    momentum: r.raw.momentum,
+  });
+  function run(p) {
+    const ids = p.tickers || [],
+      model = p.model,
+      limit = Math.min(15, Math.max(1, Number(p.limit) || 5));
+    if (
+      !Array.isArray(ids) ||
+      ids.length > 4 ||
+      ids.some((t) => typeof t !== "string" || !Object.hasOwn(z.by, t))
+    )
+      throw Error();
+    switch (p.action) {
+      case "market":
+        return { breadth: marketLens(), sectors: D.sector };
+      case "compare":
+        return ids.map((t) => {
+          let r = z.by[t];
+          return {
+            ...slim(r),
+            closeUSD: r.c,
+            annualEnds: r.annualEnds,
+            period: r.period,
+            raw: r.raw,
+            scores: r.scores,
+          };
+        });
+      case "explain":
+        return ids.map((ticker) => z.call("explain", { ticker, model }).data);
+      case "screen": {
+        let a = z.call("screen", { filters: p.filters || {} }).data;
+        if (model && !z.models.includes(model)) throw Error();
+        if (model)
+          a = a
+            .filter((r) => Number.isFinite(r.scores[model]))
+            .sort((a, b) => b.scores[model] - a.scores[model]);
+        else a.sort((a, b) => a.t.localeCompare(b.t));
+        return {
+          eligible: a.length,
+          order: model || "ticker",
+          filters: p.filters || {},
+          leaders: a
+            .slice(0, limit)
+            .map((r) => ({ ...slim(r), score: r.scores[model] })),
+        };
+      }
+      case "strategy": {
+        const c = z.validate({
+          ...z.examples[0],
+          name: "Claude draft",
+          filters: p.filters || {},
+          count: p.count ?? 25,
+          sector: p.sectorCap ?? 100,
+          factors: p.factors,
+        });
+        const a = z.run(c);
+        return {
+          config: c,
+          eligible: a.ranked.length,
+          cash: a.cash,
+          leaders: a.portfolio
+            .slice(0, limit)
+            .map(({ t, score, weight }) => ({ ticker: t, score, weight })),
+        };
+      }
+      case "history":
+        return z
+          .call("historical", { model, period: p.period, size: p.count })
+          .data.map((h) => ({
+            matched: h.matched,
+            results: h.results.map((r) => ({
+              start: r.start,
+              end: r.end,
+              stats: r.stats,
+            })),
+          }));
+      case "method":
+        return p.factors.slice(0, 4).map((k) => z.registry[k]);
+      default:
+        throw Error();
+    }
+  }
+  addEventListener("message", (ev) => {
+    if (
+      ev.source !== parent ||
+      ev.origin !== worker ||
+      ev.data?.type !== "query"
+    )
+      return;
+    let result;
+    try {
+      result = run(ev.data.plan);
+    } catch {
+      result = {
+        error:
+          "Unsupported tool settings. Ask for exact ticker, model or filters.",
+      };
+    }
+    parent.postMessage({ type: "result", id: ev.data.id, result }, worker);
+  });
+  parent.postMessage(
+    {
+      type: "ready",
+      date: z.X.date,
+      version: z.X.version,
+      stale: pastDeadline(),
+      models: z.models,
+      registry: Object.fromEntries(
+        Object.entries(z.registry).map(([k, v]) => [k, v.name]),
+      ),
+      sectors: z.options.sector,
+    },
+    worker,
+  );
+})();
