@@ -103,7 +103,8 @@ def download(period="4y"):
     import yfinance as yf
     tick = [t for t, _, _ in ASSETS] + list(MACRO)
     data = yf.download(tick, period=period, interval="1d", auto_adjust=True, progress=False, threads=False, group_by="column")
-    return data["Close"]
+    from close_prices import complete_funds
+    return complete_funds(data["Close"],tick,yf.download,weekly=True)
 
 
 def prepare(close):

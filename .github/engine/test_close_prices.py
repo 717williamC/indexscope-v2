@@ -27,3 +27,15 @@ class Coverage(unittest.TestCase):
     def test_stop(self):
         with self.assertRaisesRegex(ValueError,'MOS'):
             prices(['MOS'],'5d',False,lambda *a,**k:pd.DataFrame(),lambda _:None)
+
+    def test_session_recheck(self):
+        from close_prices import complete_funds
+        def fake(names, **kwargs):
+            exact = 'start' in kwargs
+            values = [42.] if exact else [41.,float('nan')]
+            return pd.DataFrame({('Close',names[0]):values},index=pd.to_datetime(['2026-12-15','2026-12-16'][-len(values):]))
+        data = fake(['SPY'])['Close']
+        self.assertEqual(complete_funds(data,['SPY'],fake,True).iloc[-1].SPY,42.)
+        self.assertEqual(prices(['MOS'],'5d',False,fake,lambda _:None)[0].iloc[-1].MOS,42.)
+        with self.assertRaises(ValueError):
+            complete_funds(data,['SPY'],lambda *a,**kw:data.iloc[:1],True)

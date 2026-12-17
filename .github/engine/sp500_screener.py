@@ -403,7 +403,8 @@ def get_etf_view(close=None):
         import yfinance as yf
         data = yf.download(list(ETF_SECTORS) + list(ETF_ASSETS), period="3y", interval="1d",
                            auto_adjust=True, progress=False, threads=False, group_by="column")
-        close = data["Close"]
+        from close_prices import complete_funds
+        close = complete_funds(data["Close"],list(ETF_SECTORS)+list(ETF_ASSETS),yf.download)
     close = close.dropna(how="all").ffill(limit=5)
     me = close.groupby(close.index.to_period("M")).tail(1)
     # if the latest month isn't finished, the rotation uses the last COMPLETED month-end
