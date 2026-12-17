@@ -1,0 +1,142 @@
+[
+  {
+    "schema": "strategy/1",
+    "name": "Quality Value Momentum",
+    "mode": "Universe",
+    "factors": [
+      {
+        "id": "residual",
+        "weight": 35,
+        "direction": "high"
+      },
+      {
+        "id": "earnings",
+        "weight": 25,
+        "direction": "high"
+      },
+      {
+        "id": "profitability",
+        "weight": 25,
+        "direction": "high"
+      },
+      {
+        "id": "strength",
+        "weight": 15,
+        "direction": "high"
+      }
+    ],
+    "filters": {},
+    "count": 25,
+    "allocation": "Equal",
+    "position": 100,
+    "sector": 100,
+    "period": "Monthly",
+    "bps": 10,
+    "benchmark": "EW"
+  },
+  {
+    "schema": "strategy/1",
+    "name": "Growth at a Reasonable Price",
+    "mode": "Universe",
+    "factors": [
+      {
+        "id": "revenue",
+        "weight": 25,
+        "direction": "high"
+      },
+      {
+        "id": "income",
+        "weight": 25,
+        "direction": "high"
+      },
+      {
+        "id": "earnings",
+        "weight": 25,
+        "direction": "high"
+      },
+      {
+        "id": "profitability",
+        "weight": 25,
+        "direction": "high"
+      }
+    ],
+    "filters": {},
+    "count": 25,
+    "allocation": "Equal",
+    "position": 100,
+    "sector": 100,
+    "period": "Monthly",
+    "bps": 10,
+    "benchmark": "EW"
+  },
+  {
+    "schema": "strategy/1",
+    "name": "Technical Breakout",
+    "mode": "Universe",
+    "factors": [
+      {
+        "id": "compression",
+        "weight": 30,
+        "direction": "high"
+      },
+      {
+        "id": "acceleration",
+        "weight": 30,
+        "direction": "high"
+      },
+      {
+        "id": "relative",
+        "weight": 25,
+        "direction": "high"
+      },
+      {
+        "id": "rv",
+        "weight": 15,
+        "direction": "high"
+      }
+    ],
+    "filters": {},
+    "count": 25,
+    "allocation": "Equal",
+    "position": 100,
+    "sector": 100,
+    "period": "Monthly",
+    "bps": 10,
+    "benchmark": "EW"
+  },
+  {
+    "schema": "strategy/1",
+    "name": "Defensive Value",
+    "mode": "Universe",
+    "factors": [
+      {
+        "id": "earnings",
+        "weight": 30,
+        "direction": "high"
+      },
+      {
+        "id": "cashflow",
+        "weight": 25,
+        "direction": "high"
+      },
+      {
+        "id": "strength",
+        "weight": 25,
+        "direction": "high"
+      },
+      {
+        "id": "vol63",
+        "weight": 20,
+        "direction": "low"
+      }
+    ],
+    "filters": {},
+    "count": 25,
+    "allocation": "Equal",
+    "position": 100,
+    "sector": 100,
+    "period": "Monthly",
+    "bps": 10,
+    "benchmark": "EW"
+  }
+]

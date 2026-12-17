@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>IndexScope • Quant Lab</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">IndexScope • Quant Lab</h1>
+</header>
+<h1 id="indexscope-v3-implementation-and-verification-report">IndexScope
+V3 implementation and verification report</h1>
+<p><a href="./#lab">Open Quant Lab</a> · <a
+href="./#lab/builder">Strategy Builder</a> · <a
+href="./#lab/factors">Factor Research</a> · <a
+href="./#lab/history">Historical Backtests</a></p>
+<h2 id="release-decision">Release decision</h2>
+<p>Owner-approved GitHub Pages release for the existing IndexScope URL.
+Base 8da1200, private implementation 7dbe2ea and review bb1451c. Only
+browser assets, this report and descriptive documentation are released.
+The original S&amp;P 500 website, workflow files and strategy formulas
+are unchanged.</p>
+<p>The release bundles the workspace scripts into app.js and styling
+into styles.css. The existing daily process copies these assets when
+archiving a prior close. Both asset URLs include updated content hashes.
+An isolated same-date promotion with the actual refresh function
+preserved the V3 assets and HTML references. The weekday 22:30 UTC
+schedule and 00:15 and 02:15 UTC retry windows remain configured. No
+scheduled run was started for verification. Check the displayed close
+after the next production cycle.</p>
+<p>All results below describe the December 16, 2026 release dataset. The
+live dashboard may show a later date. The registry and examples linked
+here document the launch version. References to Python files, private
+inputs and test commands concern the development checkout only. No
+brokerage connection, live AI service or prospective recording was
+enabled.</p>
+<h3 id="a-first-research-session">A first research session</h3>
+<ol type="1">
+<li>Open Quality Value Momentum and inspect the eligibility exceptions.
+Select a sector and regenerate. Notice that the universe percentiles
+remain fixed.</li>
+<li>Change Rank within to Sector. Recalculate, set a 4% stock cap and a
+17% sector cap, then inspect the cash line. A narrow screen may leave
+most of the money in cash.</li>
+<li>Save a revision, duplicate it in the library and compare funded
+names. Click a ticker for company research or use the comparison link
+against the first other candidate.</li>
+<li>Select two factors in the matrix. Compare sample counts and overlap
+before interpreting agreement across models.</li>
+<li>In Historical Backtests select a sample, frequency, size and chart.
+Scroll down for the original separate cost and uncertainty
+controls.</li>
+</ol>
+<h2 id="phase-0-audit-and-integration-boundaries">Phase 0 audit and
+integration boundaries</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Existing source</th>
+<th>Reused unchanged</th>
+<th>V3 additions and limits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>.github/engine/research/discovery.py</td>
+<td>Eight weights, gates, V2 ranking scale and raw definitions</td>
+<td>research.js reads the embedded candidate. No replacement model.</td>
+</tr>
+<tr class="even">
+<td>.github/daily and financial reconciliation</td>
+<td>Dated bars, Yahoo overlay, SEC cache, valuation masks, share and
+structural break flags</td>
+<td>Snapshot adapter only. Daily jobs update embedded data in
+place.</td>
+</tr>
+<tr class="odd">
+<td>V2 app, company, comparison, sector and education routes</td>
+<td>All existing routes and original Quant Lab controls</td>
+<td>Two app.js routing edits, local CSS and scripts. Hash tabs under
+lab.</td>
+</tr>
+<tr class="even">
+<td>Historical study, independent accounting, portfolio simulation,
+metrics and validation</td>
+<td>lab/ contains the prior Python sources and tests. Historical reports
+retained in lab/ANALYSIS.md and lab/QUANT_LAB.md</td>
+<td>Optional percentile export in study.py, independent aggregate
+reconstruction, browser accounting and charts. Prior research commands
+require original dated inputs.</td>
+</tr>
+<tr class="odd">
+<td>Prior prospective draft and XNYS calendar</td>
+<td>Publication gate, eight-model check, sessions, gross cohort
+evaluation</td>
+<td>Offline sealed rehearsal, net legs, evidence masks and factor tests.
+No external writer or UI feed.</td>
+</tr>
+<tr class="even">
+<td>Snapshot versions and monitor</td>
+<td>Prior version files, warning states and timestamps unchanged</td>
+<td>V3 is tied to this vintage. No automated release approved.</td>
+</tr>
+</tbody>
+</table>
+<p>All four embedded JSON blocks matched the base byte for byte.
+Reviewed close <strong>December 16, 2026</strong>, annual cache fetch
+December 15, base snapshot created December 17 at 01:33:35 UTC. This
+timestamp describes the producer, not proof of independent
+dissemination. Model version descriptive-sampled-v1 · inputs review 2.
+The 503 securities include three withheld caps (DASH, NWS, NWSA). KMB
+structural break excludes annual yields even with a current cap.
+Fourteen SEC trailing gaps, 13 supplemental observations. Supplemental
+figures do not silently replace original scores. Current ticker joins,
+later industry classifications and period ends cannot establish
+historical identity or filing availability.</p>
+<h2 id="current-screens">Current screens</h2>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Experimental example</th>
+<th style="text-align: right;">Eligible / 503</th>
+<th>Highest score on this snapshot</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quality Value Momentum</td>
+<td style="text-align: right;">272</td>
+<td>FSLR 81.9062</td>
+</tr>
+<tr class="even">
+<td>Growth at a Reasonable Price</td>
+<td style="text-align: right;">314</td>
+<td>MU 97.8449</td>
+</tr>
+<tr class="odd">
+<td>Technical Breakout</td>
+<td style="text-align: right;">448</td>
+<td>FFIV 89.2368</td>
+</tr>
+<tr class="even">
+<td>Defensive Value</td>
+<td style="text-align: right;">329</td>
+<td>EXE 87.5323</td>
+</tr>
+</tbody>
+</table>
+<p>These are screening results only. See <a href="registry.json">24
+factor definitions</a>, <a href="examples.json">four strategy
+definitions</a> and the in-app registry. Every raw factor uses the
+existing producer or reviewed daily fields. Relative strength here means
+stock versus sector. The volume ratio uses the 50-session mean, distinct
+from V2’s signed log volume. Earnings growth uses net income. Quality
+and strength measure operating margin and negative debt/equity.
+Volatility uses daily simple returns with sample SD. Stability uses
+sampled log returns. Growth additions require positive annual endpoints
+320–410 days apart, latest within 550 days. The two-session sampled
+series rejects adjacent equal closes and may still include hidden
+carried prices. The market-only residual model fits 41 of 62 returns,
+with residual standard error using 39 degrees of freedom. Annual
+observations and daily bars are separate clocks. See profile annualEnds,
+period, balance, date, registry source and snapshot fingerprints.</p>
+<h3 id="configuration-contract">Configuration contract</h3>
+<p>Each element of examples.json is a complete strategy/1 object. Import
+one object per file. Unknown fields, invalid names, duplicate factors,
+unsupported categories, missing required settings, nonfinite weights or
+incorrect sums are rejected. No executable expressions. Local storage
+appends revisions under indexscope.strategies.v1. Storage is neither
+shared across origins nor tamper-proof.</p>
+<ul>
+<li>name is 1–80 characters. mode is Universe, Sector, Size or Sector ×
+size. Each factors entry supplies registry id, strictly positive weight
+in percent and high or low direction. Sum 100 with tolerance 1e-7.</li>
+<li>Percentile is 100 times (average one-based rank − 1) / (n − 1). Low
+uses 100 minus percentile. Multiply by weight / 100 then sum. Require
+all inputs. Universe minimum two observations per factor, grouped
+minimum ten. Cap bins are divided at USD 2B, 10B, 50B and 200B. These
+are exploratory peer ranks. No validated size premium or point-in-time
+neutralization is implied.</li>
+<li>filters accepts sector, industry, ma50 and ma200 (Above or Below),
+profit, fcf and quality (Yes), cap in billions, margin and mom in
+percent, pe and leverage as ratios, liquid in USD millions and vol in
+annualized percent. Positive earnings and FCF require usable yield
+inputs. Quality requires a dated daily feature row, cap band and annual
+revenue date. Ranking precedes filtering. Unknowns never pass. No silent
+weight redistribution across missing factors.</li>
+<li>count is 1–503. allocation is Equal or Score. Allocate
+proportionally until position or sector percentage caps bind, then
+redistribute among remaining positive-weight selections. Ties use
+ticker. No borrowing or replacement beyond N. period is Monthly or
+Quarterly, bps per traded side 0–500, benchmark SPY, RSP or EW. Costs
+and schedule never change current scores.</li>
+</ul>
+<h2 id="historical-coverage">Historical coverage</h2>
+<p>The archived price-only diagnostic covers January 2010 through March
+2020. There are three strategies, two schedules, three sizes and two
+samples. Each has 0/10/25/50 bp versions. Membership and sectors use
+December 2026 survivors. The 434 sample removes seven discontinuities
+from the 441 sample with hindsight. Missing delistings, later
+classifications, name matching and unverified corporate actions preclude
+investment conclusions. The approved original results remain intact. No
+original model is optimized.</p>
+<p>The added charts draw growth, cumulative gaps, drawdowns and trailing
+12-month differences from month-end wealth at 10 bp versus gross
+eligible EW. The first rolling observation needs two month ends twelve
+months apart. Annual observations include partial 2020. Year selectors
+crop existing paths without resetting wealth. New sector weights are
+post-trade month-end exposures. Monthly turnover is summed absolute
+traded dollars / pre-trade NAV at each fill. Daily risk metrics use 252
+sessions per year and zero cash yield. Sortino uses root mean squared
+downside including zeroes. Calmar uses CAGR / absolute peak loss. Daily
+OLS uses a matched gross SPY entry with zero first interval, annual
+intercept and Bartlett HAC SE at lag 63. No statistical claim follows
+from an intercept. See the original uncertainty analysis and
+multiple-testing warnings below the charts.</p>
+<h3 id="optional-custom-technical-backtests">Optional custom technical
+backtests</h3>
+<p>The website and offline edition contain the aggregates, not
+restricted constituent histories. Exact matching Residual Momentum and
+Volatility Compression settings can be inspected immediately via
+Historical Backtests → Load these weights. Momentum Pullback requires
+its original uptrend gate. It remains in the original archive only.</p>
+<p>With an independently authorized local <a
+href="https://www.kaggle.com/datasets/jacksoncrow/stock-market-dataset">Jackson
+Crow v2 archive</a>, use Python 3.12 and the pinned requirements. The
+converter requires SHA-256
+072d36a18e3e2f675e7775fcd4ff1af6508a439dc7c39d73ce3be2b432f0f356. No
+data is fetched. Keep the panel outside any served directory.</p>
+<pre><code>python -m pip install -r lab/requirements.txt
+python lab/local_panel.py /path/to/market.zip ../personal.panel</code></pre>
+<p>In Strategy Builder open a supported configuration and select the
+panel under Historical feasibility. Browser checks SHA-256
+97f7d7962c7c5a6359b7443b5ee9e024408c43d07057b71022068ef13cfcb5e7.
+Different upstream versions or numerical builds may fail closed. No
+upload or persistence. Do not redistribute the panel. The exploratory
+local mapping uses this release’s later roster and hindsight
+discontinuity screen. It matched the original diagnostic in regression
+checks.</p>
+<p>Supports universe-ranked momentum, residual, relative, adjusted,
+consistency, acceleration, reversal, stability, compression, rotation
+and directional volume. Equal weights, top 1–50, no additional filters
+or caps. Monthly or calendar-quarter signals, first eligible next-close
+entry, minimum 50 eligible or hold prior positions. Rebalance at
+post-cost wealth solved by iteration including buys and sells. Shares
+drift, no terminal liquidation, no extra dividend credits on adjusted
+prices. Missing owned marks stop calculation. EW rebalances on matching
+dates, ETFs enter once, controls gross. Export daily paths for separate
+inspection. The four custom templates require other inputs and do not
+have an authorized complete historical panel. Do not substitute today’s
+statements or current constituents as unbiased history. GitHub Pages can
+run this browser calculation but cannot execute Python.</p>
+<h2 id="prospective-readiness">Prospective readiness</h2>
+<p>Disabled. No historical snapshot was sealed as a forecast. The
+frontend has no connected records. Empty metrics are unavailable, not
+zero performance. lab/protocol.py is a local rehearsal using the
+canonical producer, source bytes and independently retained digest. The
+prior draft refuses display-only overlays, including the current
+candidate. It checks the session close, publication, creation and actual
+UTC clock before next session open. Ranking, eligibility, raw factors,
+reasons, point contributions, selections, input bytes, hashes, timing
+and model metadata are retained. Exclusive day creation refuses
+overwrites. Filesystem access cannot protect against privileged
+deletion. Signed trusted time, independent immutable storage, source
+verification and key custody remain mandatory before activation.</p>
+<p>Eight models × three portfolio sizes × four horizons produce 96
+correlated cells per date. Equal capital at next XNYS close, exit
+21/63/126/252 sessions later. SPY, RSP and complete eligible EW match
+entry. Each leg independently multiplies total wealth by (1−c)/(1+c) at
+0/5/10/25 bp per side. Unreconciled splits, distributions, delistings,
+losses with no positive path or any unknown marks block completion. No
+proxy assumption for total loss. A verified action processor and
+identity ledger must supply positive total wealth levels and per-session
+evidence. The portfolio engine separately supports documented actions.
+Cohort paths are overlapping event studies, never a compounded
+account.</p>
+<p>The factor panel helper requires aligned matured labels. Month-end
+quintiles and deciles, rank IC, 12-month IC stability, spreads,
+top-decile membership turnover and optional historical peer ranks are
+prepared. Require complete scored outcomes, consecutive XNYS sessions,
+conservative circular block lengths and a complete predeclared family
+for Holm adjustment. No predictive metrics displayed. Independent label
+generation, cutoff verification and family registration are activation
+gates.</p>
+<h2 id="future-ai-boundary">Future AI boundary</h2>
+<p>Browser console example with structured results</p>
+<pre><code>IndexScopeV3.call(&quot;compare&quot;,{tickers:[&quot;NVDA&quot;,&quot;AMD&quot;]})
+IndexScopeV3.call(&quot;screen&quot;,{filters:{ma200:&quot;Above&quot;,margin:1}})
+IndexScopeV3.call(&quot;explain&quot;,{ticker:&quot;NVDA&quot;,model:&quot;Fundamental Value&quot;})
+IndexScopeV3.call(&quot;custom&quot;,{config:IndexScopeV3.examples[0]})</code></pre>
+<p>Allowlisted calls include profile({ticker}), compare({tickers}),
+screen({filters}), rankings({model}), explain and
+contributions({ticker,model}), sector({sector}),
+historical({model,size,period}), registry({}), quality({}), validate and
+custom({config}). Output envelope contains asOf, modelVersion, inputs,
+created, units, limitations and data. Profile rows carry raw
+observations, cap and prices in USD, factor dates and scores. Historical
+results use their own start/end dates and archive digests. Missing
+observations must stay missing. Do not infer causality from descriptive
+attribution.</p>
+<p>A future authenticated backend should pin an audited snapshot and
+shared calculation module, validate narrowly typed JSON inputs and
+outputs, isolate untrusted text, and return data citations. Use
+short-lived sessions via OIDC with PKCE, exact-origin CORS, CSRF
+defenses, per-user quotas, request size limits, cost ceilings, redacted
+logs and server-side secret storage. Compare hosted structured tool
+calling with a self-hosted model on a fixed evaluation set for citation
+accuracy, latency, privacy and cost. Prefer deterministic responses for
+lookup requests. Never allow model-generated SQL, shell, arbitrary URLs,
+unrestricted actions or client keys. No AI integration or account
+activation here.</p>
+<h2 id="verification-and-next-review">Verification and next review</h2>
+<p>Run from the development checkout with a local server on port 3155,
+Node, Playwright and Chromium available. Set CHROME to the browser
+executable if needed. The Python tests run from lab. The final command
+requires the optional personal panel.</p>
+<pre><code>(cd lab &amp;&amp; python -B -m unittest)
+node lab/browser.cjs
+python lab/verify.py ../verification/verify.json
+python lab/registry_check.py ../verification/verify.json
+node lab/replay_test.cjs ../personal.panel</code></pre>
+<ul>
+<li>58 Python tests passed including portfolio fees, drift, actions,
+missing marks, timing, no-future mutation, forward horizons, seal
+rejection and synthetic factor labels.</li>
+<li>Chromium checked seven tabs at 1440, 820 and 390 pixels, original 14
+routes, JSON rejection and restoration, weights, caps, imports, heatmap,
+controls and exports of audit inputs. Device emulation does not prove
+native Safari behavior.</li>
+<li>503 rows checked against embedded sources, eight complete model
+vectors and orderings reconciled. Maximum original percentile difference
+4.99 × 10⁻¹¹ points. Four examples and all four adjusted Technical
+Breakout screens matched independent pandas calculations. With a 4%
+position cap and 17% sector cap the latter left 31%, 7%, 30% and 7% cash
+respectively.</li>
+<li>All 36 archived paths reconciled against retained research order
+files via python lab/paths.py .. in the development workspace.
+Rebuilding those aggregates requires private original inputs. Annual
+compounding, CAGR and 432 excess cells matched. The optional local
+engine matched 48 configurations across two strategies for CAGR,
+volatility, drawdown, EW gap and turnover within 1e-7. No independent
+investment validation is claimed.</li>
+</ul>
+<p><strong>Phase 2 gates.</strong> Review the branch and browser output.
+Keep historical data rights, point-in-time universe, issuer mapping,
+delistings and filing evidence separate from descriptive approval.
+Approve and test signed storage and independent backups before
+recording. Resolve the reviewed overlay versus producer version before
+any live cohort. Verify registry compatibility after any future schema
+change. No workflow was modified, triggered or tested against live
+providers. AI integration requires separate approval.</p>
+</body>
+</html>
