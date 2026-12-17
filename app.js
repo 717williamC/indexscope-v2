@@ -553,6 +553,18 @@ function readerGuide() {
 function briefLink(t) {
   return '<a href="#company/' + encodeURIComponent(t) + '">' + esc(t) + "</a>";
 }
+function marketLens(){
+ const share=k=>{const known=D.equities.filter(x=>typeof x[k]==='boolean');return {n:known.length,p:known.length?100*known.filter(x=>x[k]).length/known.length:null}}
+ const long=share('a200'),short=share('a50'),valid=Math.min(long.n,short.n)>=.9*D.equities.length&&long.n&&short.n
+ const [label,meaning]=!valid?['Incomplete breadth','Wait for more complete data before drawing a conclusion.']:long.p>=60&&short.p>=60?['Broad participation','Many stocks support the trend. When considering a purchase, check valuation and avoid assuming that recent gains will continue.']:long.p<40&&short.p<40?['Defensive conditions','Few stocks are holding either trend. Investigate balance sheets and the risk of further declines before buying a dip.']:long.p<50&&short.p>=60?['Possible recovery','Shorter trends are stronger than long ones. Look for evidence that the rebound can hold before relying on it.']:long.p>=50&&short.p<40?['Cautious conditions','Short-term weakness is widespread. Check whether pullbacks reflect company news or a wider decline.']:long.p>=50?['Selective conditions','At least half the measured stocks hold their long trend. Compare individual candidates with sector peers and check earnings support.']:['Mixed participation','Long-term strength is limited. Compare companies individually and check downside risk before adding exposure.']
+ return {label,meaning,long,short}
+}
+function lensHTML(){
+ const {label,meaning,long,short}=marketLens()
+ const meter=(x,d)=>'<div><span>Above '+d+' days · '+x.n+' measured</span><strong>'+(x.n?x.p.toFixed(1)+'%':'—')+'</strong><div class="lensTrack"><div style="width:'+x.p+'%"></div></div></div>'
+ return '<div class="lens"><div><small>BUYING CONTEXT　/　'+esc(D.technical)+(pastDeadline()?' · STALE':'')+'</small><h2>'+label+'</h2><p>'+meaning+'</p></div><div class="lensMeters">'+meter(long,200)+meter(short,50)+'</div><details><summary>How to read this</summary>Each bar counts stocks above their moving average among those measured. Both need 90% coverage. In order, broad means both at least 60%, defensive both below 40%, possible recovery under 50% long and at least 60% short, cautious at least 50% long and under 40% short. Other readings are selective at 50% long or mixed below it. These are descriptive rules. They do not forecast returns.</details></div>'
+}
+
 function readMarket() {
   const stocks = D.equities,
     moves = stocks.filter((r) => num(r.chg)).sort((a, b) => b.chg - a.chg);
@@ -583,7 +595,7 @@ function readMarket() {
         : "Most stocks are above their long-term average"
     : "Long-term breadth unavailable";
   const line = (name, body) => "<div><h3>" + name + "</h3>" + body + "</div>";
-  return `<section class="panel reader" id="morning"><small>DAILY BRIEFING · CLOSE OF ${esc(D.technical)}</small>
+  return `<section class="panel reader" id="morning">${lensHTML()}<small>DAILY BRIEFING · CLOSE OF ${esc(D.technical)}</small>
  <h2>${mood}</h2>
  <p>${trend.length ? above + " of " + trend.length + " stocks with sufficient history closed above their 200-day average. " : ""}${moves.length ? count + " rose and " + down + " fell over the latest session (" + moves.length + " reported)." : "Daily moves unavailable."}</p>
  <details open id="briefBody"><summary>Movers, sectors and research ideas</summary><div class="readGrid">
@@ -6544,18 +6556,18 @@ function exposure(j) {
 }
 const style = document.createElement("style");
 style.textContent = `
-.eqKey{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin:14px 0}.eqKey>div,.eqRead{background:#f1f6f9;padding:12px;border-radius:8px;font-size:14px;color:#34465d}.eqKey b,.eqRead b{color:#05695f}.eqRead{margin:12px 0;border-left:3px solid #047665}.eqRead p{margin:5px 0}#eqLessons a{text-decoration:underline;color:#006f62}
-.eqCard{background:white;padding:20px;border:1px solid var(--edge);border-radius:14px;min-width:0;margin:15px 0;overflow-wrap:anywhere}
+.eqKey{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin:14px 0}.eqKey>div,.eqRead{background:var(--shade1c3046,#f1f6f9);padding:12px;border-radius:8px;font-size:14px;color:var(--shadee1edfa,#34465d)}.eqKey b,.eqRead b{color:var(--shade69e3ca,#05695f)}.eqRead{margin:12px 0;border-left:3px solid #047665}.eqRead p{margin:5px 0}#eqLessons a{text-decoration:underline;color:var(--shade69e3ca,#006f62)}
+.eqCard{background:var(--shade132438,white);padding:20px;border:1px solid var(--edge);border-radius:14px;min-width:0;margin:15px 0;overflow-wrap:anywhere}
 .eqCard h2{font-size:19px;margin:0 0 14px}.eqFlex{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin:12px 0}
 .eqFlex label{max-width:100%;font-size:13px;font-weight:600}.eqFlex select,.eqPick{display:block;width:100%;margin-top:5px;font-weight:400}.eqPick{width:158px}
-.eqFlex input[type=checkbox]{width:auto;accent-color:#047665}.eqNote{color:#51657b;line-height:1.6;font-size:13px}
+.eqFlex input[type=checkbox]{width:auto;accent-color:#047665}.eqNote{color:var(--shadeb4c8df,#51657b);line-height:1.6;font-size:13px}
 .eqGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:14px}.eqGrid .eqCard{margin:0}
-#eq a,.eqJump,a.eqAdd{color:#006f62;text-decoration:underline;text-underline-offset:3px;font-weight:600}
-#eq button{color:#076a60;font-weight:600;cursor:pointer}#eq button:not(.eqSort){padding:7px 12px;border:1px solid #c5dadd;border-radius:7px;background:#f3faf9;margin:8px 4px 4px 0}
-#eq details{border-top:1px solid #dfe5ec;padding:12px 0}#eq summary{cursor:pointer;font-weight:bold}
-#eq th:first-child,#eq td:first-child{position:sticky;left:0;background:#f4f7fa;z-index:1}#eq th:first-child{z-index:2}
+#eq a,.eqJump,a.eqAdd{color:var(--shade69e3ca,#006f62);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+#eq button{color:var(--shade69e3ca,#076a60);font-weight:600;cursor:pointer}#eq button:not(.eqSort){padding:7px 12px;border:1px solid var(--shade354960,#c5dadd);border-radius:7px;background:var(--shade1c3046,#f3faf9);margin:8px 4px 4px 0}
+#eq details{border-top:1px solid var(--shade354960,#dfe5ec);padding:12px 0}#eq summary{cursor:pointer;font-weight:bold}
+#eq th:first-child,#eq td:first-child{position:sticky;left:0;background:var(--shade1c3046,#f4f7fa);z-index:1}#eq th:first-child{z-index:2}
 #eq td,#eq th{padding:10px;font-size:13px}#eq th{z-index:1}.eqSort:after{content:' ⇅';font-size:10px}
-.eqBar{display:inline-block;vertical-align:middle;width:84px;background:#e7edf2;margin-right:8px}.eqBar i{display:block;height:9px}
+.eqBar{display:inline-block;vertical-align:middle;width:84px;background:var(--shade1c3046,#e7edf2);margin-right:8px}.eqBar i{display:block;height:9px}
 .eqAdd{font-size:12px;margin-left:5px;padding:6px}.eqCard svg circle:hover{stroke:#102238;stroke-width:2px}.eqCanvas:focus-visible{outline:2px solid #047665} @media(max-width:600px){.eqFlex select,.eqFlex input,#query{font-size:16px}#eq .eqSort{min-height:30px}.eqAdd{padding:9px}}.eqJump{display:inline-block;margin:6px 12px 10px 0}
 @media(max-width:600px){.eqCard{padding:12px}.eqPick{width:119px}#eq svg{min-width:550px}.eqCanvas{overflow:auto}#eq td:first-child,#eq th:first-child{white-space:normal;min-width:85px;max-width:135px}#eq .eqSort{white-space:normal}}
 `;
@@ -7806,6 +7818,7 @@ window.localReplay = (() => {
     );
     examples.forEach((c, i) => on("ex" + i, () => edit(c)));
   }
+  window.openLabDraft=c=>{edit(validate(c));render()};
   function edit(c) {
     draft = structuredClone(c);
     location.hash = "lab/builder";
@@ -8752,6 +8765,8 @@ window.localReplay = (() => {
         ),
     );
     function update() {
+      const selected=original(val("model")).slice(0,+val("size"))
+      const preview=panel("Candidate preview · "+X.date,"<p>Current screen only. No portfolio or forecast has been recorded. The proposed entry is the next trading session’s close. Compare after "+val("h")+" more sessions against "+e(val("ref"))+" at "+val("fee")+" bp per side. Overlapping selections are separate observations.</p>"+(selected.length<+val("size")?"Too few eligible names.":table(["Stock","Model score","Initial target"],selected.map(x=>[company(x.t),fmt(x.score),pc(1/selected.length)]))))
       let a = events.filter(
           (x) =>
             x.model === val("model") &&
@@ -8763,7 +8778,7 @@ window.localReplay = (() => {
         v = done.map((x) => x.excess[val("ref")]);
       put(
         "track",
-        grid(
+        preview+grid(
           stat("Latest signal", a.at(-1)?.date || "—"),
           stat("Active", a.filter((x) => x.status === "active").length),
           stat("Pending", a.filter((x) => x.status === "pending").length),
@@ -9522,3 +9537,60 @@ function academy() {
     explainPage();
   }
 })();
+;(()=>{
+const z=window.IndexScopeV3,media=matchMedia('(prefers-color-scheme: dark)'),root=document.documentElement
+$('sources').insertAdjacentHTML('afterend','<label id="scheme"><select aria-label="Color theme" title="Color theme"><option value="system">◐ System</option><option value="light">☀ Light</option><option value="dark">☾ Dark</option></select></label>')
+const select=$('scheme').firstChild
+try{select.value=localStorage.getItem('indexscope.theme')||'system'}catch{}
+function apply(){root.dataset.theme=select.value==='dark'||(select.value!=='light'&&media.matches)?'dark':'light'}
+select.onchange=()=>{apply();try{localStorage.setItem('indexscope.theme',select.value)}catch{}}
+media.addEventListener('change',apply);apply()
+document.body.insertAdjacentHTML('beforeend',`<button id="askLab" aria-haspopup="dialog">✧　Ask IndexScope</button><dialog id="researchChat" aria-label="IndexScope research assistant">
+<div class="askTitle"><strong>✧　Ask IndexScope</strong><button id="askClose" aria-label="Close assistant">×</button></div>
+<div class="askIntro">Local research tools · ${esc(z.X.date)}<br>Preset question types. No AI service or chat storage.</div>
+<div id="messages" role="log" aria-live="polite"></div>
+<div id="askIdeas"></div>
+<div class="askEntry"><input maxlength="220" id="askText" aria-label="Research question" placeholder="Compare NVDA and AMD"><button id="askSend" aria-label="Send question">↑</button></div></dialog>`)
+const dialog=$('researchChat'),input=$('askText'),log=$('messages')
+function say(s,mine=false){
+let el=document.createElement('div');el.className=mine?'mine':'answer'
+if(mine)el.textContent=s;else el.innerHTML=s
+log.append(el);log.scrollTop=log.scrollHeight}
+say('What would you like to investigate? Try a stock ticker, a model name or one of these examples.')
+const link=t=>'<a href="#company/'+encodeURIComponent(t)+'">'+esc(t)+'</a>',fmt=v=>Number.isFinite(v)?v.toFixed(2):'—'
+const aliases={NVIDIA:'NVDA',APPLE:'AAPL',MICROSOFT:'MSFT',AMAZON:'AMZN',GOOGLE:'GOOGL',TESLA:'TSLA'}
+function reply(q){
+const l=q.toLowerCase(),model=z.models.find(m=>l.includes(m.toLowerCase()))
+const words=q.toUpperCase().match(/[A-Z]+(?:[.-][A-Z]+)?/g)||[]
+const ts=[...new Set(words.map(t=>aliases[t]||t).filter(t=>Object.hasOwn(z.by,t)&& (words.length===1||!['A','ON','IT','ALL','ARE','IS','FOR','NOW','HAS','LOW','CAN','GO','SO','TELL','THE','HOW','AND'].includes(t))))].slice(0,4)
+const n=Math.min(25,Math.max(1,Number(l.match(/(?:top|find|show)\s+(\d+)/)?.[1]||5)))
+if(/market conditions|market breadth|buying environment|buying context|good time to buy/.test(l)){let a=marketLens();return '<b>'+a.label+'</b><p>'+a.meaning+'</p><a href="#overview">Market overview →</a>'}
+if(/build|create|make a strategy/.test(l)){
+let c=z.examples.find(x=>l.includes(x.name.toLowerCase()))||z.examples[0]
+let draft=structuredClone(c),cap=l.match(/sector[^0-9]{0,25}(\d{1,3})%/)
+if(cap)draft.sector=+cap[1]
+if(/low debt|avoid.*leverag/.test(l))draft.filters.leverage=1
+if(draft.sector<1||draft.sector>100)return 'Choose a sector cap from 1% to 100%.'
+let result=z.run(draft)
+return '<b>Suggested template · '+esc(c.name)+'</b><p>'+draft.factors.map(f=>z.registry[f.id].name+' '+f.weight+'%').join(' · ')+'</p>Sector cap '+draft.sector+'%'+(draft.filters.leverage?' · debt/equity ≤ 1':'')+' · '+result.ranked.length+' eligible. Only the settings shown are applied.<p><button data-draft="'+esc(JSON.stringify(draft))+'">Replace unsaved draft in Builder →</button></p>'}
+if(/profitable|pullbacks|uptrend/.test(l)&&!model){
+let list=z.call('screen',{filters:{profit:'Yes',ma200:'Above',mom:0}}).data.filter(r=>r.raw.momentum>0&&r.raw.reversal>0).sort((a,b)=>b.raw.reversal-a.raw.reversal)
+return '<b>'+list.length+' qualifying stocks</b><p>Positive annual earnings yield and momentum, above the 200-day average, with recent market-adjusted weakness. Sorted by reversal. Only these rules apply.</p>'+list.slice(0,n).map(r=>link(r.t)+' · '+fmt(r.raw.reversal)).join('<br>')}
+if(ts.length>1&&/compare| vs |versus/.test(l)){
+return z.call('compare',{tickers:ts}).data.map(r=>link(r.t)+' · P/E '+fmt(r.pe)+' · annual margin '+(Number.isFinite(r.raw.profitability)?fmt(100*r.raw.profitability)+'%':'—')).join('<br>')+'<p><a href="#compare/'+ts.join('/')+'">Full comparison →</a></p>'}
+if(model&&ts.length===1&&/explain|why|score/.test(l)){
+let x=z.call('explain',{ticker:ts[0],model}).data
+return link(x.t)+' · '+model+' <b>'+fmt(x.score)+'</b><p>'+x.parts.map(y=>z.registry[y.id].name+' · '+fmt(y.points)+' points').join('<br>')+'</p>'+(x.gate?'':'Eligibility condition unmet. ' )+'Missing values are shown as —.'}
+if(model&&/top|leaders|rank/.test(l))return '<b>'+model+' · experimental</b><p>'+z.original(model).slice(0,n).map(x=>link(x.t)+' · '+fmt(x.score)).join('<br>')+'</p>'
+if(words.length===1&&ts.length===1){let r=z.by[ts[0]];return link(r.t)+' · '+esc(r.n)+'<p>'+esc(r.s)+' · P/E '+fmt(r.pe)+'</p>'+z.models.map(m=>m+' · '+fmt(r.scores[m])).join('<br>')}
+return 'I can answer snapshot questions using the examples below. For a score breakdown, try “Explain NVDA Quality Momentum”. I cannot verify news causes or predict future returns.'}
+for(let q of ['Market conditions','Compare NVDA and AMD','Top 5 Residual Momentum','Find 10 profitable pullbacks','Explain NVDA Fundamental Value','Build Quality Value Momentum']){
+let b=document.createElement('button');b.textContent=q;b.onclick=()=>send(q);$('askIdeas').append(b)}
+function send(q){if(!q.trim())return;say(q,true);input.value='';say(reply(q.trim()));input.focus()}
+$('askLab').onclick=()=>{dialog.showModal();input.focus()}
+$('askClose').onclick=()=>dialog.close()
+$('askSend').onclick=()=>send(input.value)
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send(input.value)}
+log.onclick=ev=>{if(ev.target.closest('a'))dialog.close()
+if(ev.target.dataset.draft){window.openLabDraft(JSON.parse(ev.target.dataset.draft));dialog.close()}}
+})()
