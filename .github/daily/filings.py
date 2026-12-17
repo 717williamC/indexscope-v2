@@ -8,12 +8,17 @@ dest=Path('../field')
 def request(name,url):
     file=dest/name
     if file.exists():return file
+    stop=dest/"optional-sec-paused"
+    if stop.exists():raise ValueError("SEC paused")
     time.sleep(.55)
     ts=datetime.datetime.now(datetime.timezone.utc).isoformat()
     cmd=['curl','-sS','--max-time','35','-A','IndexScope research review https://github.com/717williamC/indexscope-v2',url,'-o',str(file)+'.tmp','-w','%{response_code}']
     code=subprocess.run(cmd,capture_output=True,text=True).stdout
     with (dest/'requests.jsonl').open('a') as handle:handle.write(json.dumps([url,ts,code])+chr(10))
-    if code in ['403','429']:raise SystemExit('Stop on provider restriction '+code)
+    if code in ['403','429']:
+        stop.touch()
+        print("::warning::Optional SEC requests stopped on HTTP "+code+". Only existing evidence will be used.")
+        raise ValueError("SEC paused")
     if code!='200':raise ValueError(code)
     Path(str(file)+'.tmp').replace(file)
     return file

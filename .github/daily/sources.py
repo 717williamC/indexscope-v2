@@ -5,6 +5,8 @@ from market import read,aligned
 from finance import within
 import re
 dest.mkdir(exist_ok=True)
+from reuse import eligible
+reviewed=eligible()
 wanted=[]
 for t in F:
     k=next(k for k,c in C.items() if resolve(t) is c)
@@ -12,7 +14,7 @@ for t in F:
     try:request(k+'.sub','https://data.sec.gov/submissions/CIK'+k.zfill(10)+'.json')
     except ValueError:continue
     quote=read('info',t)
-    if aligned(quote,t) and (classification(t)!='usable' or not within(quote.get('marketCap'),F[t]['mcap'],.05)):
+    if t not in reviewed and aligned(quote,t) and (classification(t)!='usable' or not within(quote.get('marketCap'),F[t]['mcap'],.05)):
         wanted.append(t)
 if wanted:run(wanted)
 # Retain public filing links only. No raw XML or contact information in the app.

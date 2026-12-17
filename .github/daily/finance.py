@@ -422,6 +422,8 @@ def enrich(meta, docs, patch, funds, out):
     from market import cache, base
     import csv
 
+    from reuse import eligible
+    reviewed=eligible()
     issuer = defaultdict(list)
     for t in funds:
         issuer[id(resolve(t))].append(t)
@@ -462,6 +464,9 @@ def enrich(meta, docs, patch, funds, out):
             event = subsequent_event(t, doc, a)
             if event:
                 cap, basis = a["marketCap"], event
+        if not doc and t in reviewed:
+            cap,basis,doc=reviewed[t]
+            docs[t]=doc
         if basis.startswith("Yahoo"):
             meta["dates"][t] = day
         elif doc and cap and basis != "SEC fallback":

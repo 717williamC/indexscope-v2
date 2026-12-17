@@ -1,0 +1,3299 @@
+{
+ "AAPL": {
+  "basis": "Yahoo \u00b7 latest SEC cover within 1%",
+  "doc": {
+   "accession": "0000320193-26-000026",
+   "cik": "320193",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-23",
+     "precision": "-3",
+     "shares": 14532182000
+    }
+   ],
+   "filed": "2026-11-03",
+   "form": "10-K",
+   "sha256": "a05df2e4561a971d798c26bbfa688267189d0abaa0c3f51b747113df400bdc53",
+   "tickers": [
+    "AAPL"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+  },
+  "implied": 14532182400.0,
+  "shares": 14532182000,
+  "units": {
+   "AAPL": 14532182400.0
+  }
+ },
+ "ABNB": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001559720-26-000032",
+   "cik": "1559720",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-15",
+     "precision": "INF",
+     "shares": 424579862
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-15",
+     "precision": "INF",
+     "shares": 162962335
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassCMember"
+      ]
+     ],
+     "end": "2026-10-15",
+     "precision": "INF",
+     "shares": 0
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "abnb:CommonClassHMember"
+      ]
+     ],
+     "end": "2026-10-15",
+     "precision": "INF",
+     "shares": 9200000
+    }
+   ],
+   "filed": "2026-11-05",
+   "form": "10-Q",
+   "sha256": "9fafdbaa2214f385378a7ede54d08e20a0201f009963e77df95102cfe991c5ae",
+   "tickers": [
+    "ABNB"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1559720/000155972026000032/abnb-20260930.htm"
+  },
+  "implied": 596742174.0173218,
+  "shares": 424579862,
+  "units": {
+   "ABNB": 596742174.0173218
+  }
+ },
+ "ACN": {
+  "basis": "Yahoo \u00b7 SEC net of issuer-held shares",
+  "doc": {
+   "accession": "0001467373-26-000049",
+   "cik": "1467373",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-02",
+     "precision": "INF",
+     "shares": 668722814
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "acn:CommonClassXMember"
+      ]
+     ],
+     "end": "2026-10-02",
+     "precision": "INF",
+     "shares": 300673
+    }
+   ],
+   "filed": "2026-10-16",
+   "form": "10-K",
+   "sha256": "26edacbac632c20c4c530328b7601b7db4496ed7277ecd2b338731cf5046918b",
+   "tickers": [
+    "ACN"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000049/acn-20260831.htm"
+  },
+  "implied": 590737463.0257266,
+  "shares": 590737475,
+  "units": {
+   "ACN": 590737463.0257266
+  }
+ },
+ "AMD": {
+  "basis": "Yahoo \u00b7 latest SEC cover within 1%",
+  "doc": {
+   "accession": "0000002488-26-000191",
+   "cik": "2488",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-28",
+     "precision": "INF",
+     "shares": 1640087251
+    }
+   ],
+   "filed": "2026-11-04",
+   "form": "10-Q",
+   "sha256": "07345c51e5b6e433dd1bdd3e9c54811c9a4f2db5a8a48266d3bf08094dc26c2f",
+   "tickers": [
+    "AMD"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm"
+  },
+  "implied": 1655065584.6076143,
+  "shares": 1655065573,
+  "units": {
+   "AMD": 1655065584.6076143
+  }
+ },
+ "AOS": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0000091142-26-000104",
+   "cik": "91142",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-27",
+     "precision": "INF",
+     "shares": 25860239
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "aos:CommonStockClassUndefinedMember"
+      ]
+     ],
+     "end": "2026-10-27",
+     "precision": "INF",
+     "shares": 108468717
+    }
+   ],
+   "filed": "2026-10-29",
+   "form": "10-Q",
+   "sha256": "b3821d4e148508ad1e5eb34fe48626048380fe09c48b08ddc161c2258a3858a0",
+   "tickers": [
+    "AOS"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/91142/000009114226000104/aos-20260930.htm"
+  },
+  "implied": 134328962.20653424,
+  "shares": 108468717,
+  "units": {
+   "AOS": 134328962.20653424
+  }
+ },
+ "APP": {
+  "basis": "Yahoo \u00b7 SEC within 2%",
+  "doc": {
+   "accession": "0001751008-26-000069",
+   "cik": "1751008",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-31",
+     "precision": "-3",
+     "shares": 301258000
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-31",
+     "precision": "-3",
+     "shares": 30064000
+    }
+   ],
+   "equivalent": 331322000,
+   "filed": "2026-11-04",
+   "form": "10-Q",
+   "reason": "Class A and Class B common stock are identical, except with respect to voting",
+   "reference": "https://www.sec.gov/Archives/edgar/data/1751008/000175100826000069/app-20260930.htm",
+   "referenceHash": "cec8eae55a04f66086386298cf2618fe85a61dc04e4caa975e9d795556166470",
+   "sha256": "cec8eae55a04f66086386298cf2618fe85a61dc04e4caa975e9d795556166470",
+   "tickers": [
+    "APP"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1751008/000175100826000069/app-20260930.htm"
+  },
+  "implied": 331322101.0033754,
+  "shares": 301258338,
+  "units": {
+   "APP": 331322101.0033754
+  }
+ },
+ "ARES": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001628280-26-071628",
+   "cik": "1176948",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-11-02",
+     "precision": "INF",
+     "shares": 224138030
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:NonvotingCommonStockMember"
+      ]
+     ],
+     "end": "2026-11-02",
+     "precision": "INF",
+     "shares": 3489911
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-11-02",
+     "precision": "INF",
+     "shares": 1000
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassCMember"
+      ]
+     ],
+     "end": "2026-11-02",
+     "precision": "INF",
+     "shares": 102689992
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "ares:SeriesBMandatoryConvertiblePreferredStockMember"
+      ]
+     ],
+     "end": "2026-11-02",
+     "precision": "INF",
+     "shares": 30000000
+    }
+   ],
+   "filed": "2026-11-06",
+   "form": "10-Q",
+   "sha256": "7202527a6ee1cec6ba235deccdb01b9bac40ecb9a2af452fbc62f99d1bfbe679",
+   "tickers": [
+    "ARES",
+    "ARES-PB"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1176948/000162828026071628/ares-20260930.htm"
+  },
+  "implied": 331956237.3311635,
+  "shares": 224138030,
+  "units": {
+   "ARES": 331956237.3311635
+  }
+ },
+ "BF-B": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0000014693-26-000059",
+   "cik": "14693",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-11-30",
+     "precision": "0",
+     "shares": 168480849
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:NonvotingCommonStockMember"
+      ]
+     ],
+     "end": "2026-11-30",
+     "precision": "0",
+     "shares": 290383416
+    }
+   ],
+   "filed": "2026-12-03",
+   "form": "10-Q",
+   "sha256": "32e588e82b2aba4a902fa1818d26ee01783633dff98d7cf6eb0c1b11b278939e",
+   "tickers": [
+    "BF-B",
+    "BF-A"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/14693/000001469326000059/bfb-20261031.htm"
+  },
+  "implied": 458864267.23768735,
+  "shares": 290383416,
+  "units": {
+   "BF-B": 458864267.23768735
+  }
+ },
+ "BLK": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001193125-26-447043",
+   "cik": "2012383",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonStockMember"
+      ]
+     ],
+     "end": "2026-10-31",
+     "precision": "0",
+     "shares": 154423421
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "blk:FullyDilutedSharesMember"
+      ]
+     ],
+     "end": "2026-10-31",
+     "precision": "0",
+     "shares": 162030348
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "blk:ExchangeableUnitsMember"
+      ]
+     ],
+     "end": "2026-10-31",
+     "precision": "0",
+     "shares": 7606927
+    }
+   ],
+   "filed": "2026-11-04",
+   "form": "10-Q",
+   "sha256": "13a0e73ccee804cda90460df2c45b0ef9e161868330ad1ab732da1d53b98e942",
+   "tickers": [
+    "BLK"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/2012383/000119312526447043/blk-20260930.htm"
+  },
+  "implied": 154423426.73941928,
+  "shares": 154423421,
+  "units": {
+   "BLK": 154423426.73941928
+  }
+ },
+ "BRK-B": {
+  "basis": "Yahoo \u00b7 SEC within 2%",
+  "doc": {
+   "accession": "0001193125-26-452412",
+   "cik": "1067983",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-28",
+     "precision": "INF",
+     "shares": 480476
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-28",
+     "precision": "INF",
+     "shares": 1403805594
+    }
+   ],
+   "equivalent": 2124519594,
+   "filed": "2026-11-09",
+   "form": "10-Q",
+   "reason": "dividend and distribution rights equal to one-fifteen-hundredth",
+   "reference": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/brka-20260930.htm",
+   "referenceHash": "695b3ebe45452ed5a7c63272a862c1cb92e8a86857af134cbcf794d8acf9d38b",
+   "sha256": "695b3ebe45452ed5a7c63272a862c1cb92e8a86857af134cbcf794d8acf9d38b",
+   "tickers": [
+    "BRK-B",
+    "BRK-A"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/brka-20260930.htm"
+  },
+  "implied": 2124519266.0351827,
+  "shares": 1403805594,
+  "units": {
+   "BRK-B": 2124519266.0351827
+  }
+ },
+ "BX": {
+  "basis": "SEC common \u00b7 Yahoo class corroborated",
+  "doc": {
+   "accession": "0001193125-26-451802",
+   "cik": "1393818",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-30",
+     "precision": "INF",
+     "shares": 751115317
+    }
+   ],
+   "filed": "2026-11-06",
+   "form": "10-Q",
+   "sha256": "65a81270032e10d8aea8d2377853401ce762d2aaf58ceae5d2d2d244a2345f38",
+   "tickers": [
+    "BX"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1393818/000119312526451802/d179995d10q.htm"
+  },
+  "implied": 1234373543.566633,
+  "shares": 751115317,
+  "units": {
+   "BX": 751115317.0
+  }
+ },
+ "BXP": {
+  "basis": "SEC common \u00b7 Yahoo class matches, implied units differ",
+  "doc": {
+   "accession": "0001037540-26-000043",
+   "cik": "1037540",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-30",
+     "precision": "0",
+     "shares": 159713264
+    },
+    {
+     "dimensions": [],
+     "end": "2026-10-30",
+     "precision": "0",
+     "shares": 159713264
+    }
+   ],
+   "filed": "2026-11-06",
+   "form": "10-Q",
+   "sha256": "7b950c2794abb13ff2f33929c81c34a91669bc937828cdc2a0a67a479f927a88",
+   "tickers": [
+    "BXP"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1037540/000103754026000043/bxp-20260930.htm"
+  },
+  "implied": 180641159.6212486,
+  "shares": 159713264,
+  "units": {
+   "BXP": 159661559.5188862
+  }
+ },
+ "C": {
+  "basis": "Yahoo \u00b7 latest SEC cover within 1%",
+  "doc": {
+   "accession": "0000831001-26-000056",
+   "cik": "831001",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-09-30",
+     "precision": "INF",
+     "shares": 1655204519
+    }
+   ],
+   "filed": "2026-11-05",
+   "form": "10-Q",
+   "sha256": "742c2aee09d104ee80d13b38d23bbb612efa1bcc74a937d1d2ddef8e555706bc",
+   "tickers": [
+    "C",
+    "C-PN",
+    "C-PR",
+    "DWTS",
+    "UWTU"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/831001/000083100126000056/c-20260930.htm"
+  },
+  "implied": 1655204557.7524211,
+  "shares": 1655204519,
+  "units": {
+   "C": 1655204557.7524211
+  }
+ },
+ "CHTR": {
+  "basis": "SEC common \u00b7 implied units excluded",
+  "doc": {
+   "accession": "0001091667-26-000073",
+   "cik": "1091667",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-09-30",
+     "precision": "0",
+     "shares": 114454220
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-09-30",
+     "precision": "0",
+     "shares": 1
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassCMember"
+      ]
+     ],
+     "end": "2026-09-30",
+     "precision": "0",
+     "shares": 1
+    }
+   ],
+   "filed": "2026-11-06",
+   "form": "10-Q",
+   "sha256": "29b397a1e2f255e16c681c63aef3b6a60f95f3c062c6cf0239b44ca48ed22f4a",
+   "tickers": [
+    "CHTR",
+    "CHTRP"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1091667/000109166726000073/chtr-20260930.htm"
+  },
+  "implied": 179051550.40064564,
+  "shares": 114454220,
+  "units": {
+   "CHTR": 114454222.0
+  }
+ },
+ "CMCSA": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001628280-26-066863",
+   "cik": "1166691",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-15",
+     "precision": "INF",
+     "shares": 3541561960
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-15",
+     "precision": "INF",
+     "shares": 9444375
+    }
+   ],
+   "filed": "2026-10-22",
+   "form": "10-Q",
+   "sha256": "47a85a803a561d5dafbaec174a9a56d41e8756e2aa2425658fabd72a00206b8c",
+   "tickers": [
+    "CMCSA",
+    "CCZ"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1166691/000162828026066863/cmcsa-20260930.htm"
+  },
+  "implied": 3551006473.827065,
+  "shares": 3541561960,
+  "units": {
+   "CMCSA": 3551006473.827065
+  }
+ },
+ "CME": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001156375-26-000068",
+   "cik": "1156375",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-14",
+     "precision": "0",
+     "shares": 357930746
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "cme:ClassBCommonStockClassB1Member"
+      ]
+     ],
+     "end": "2026-10-14",
+     "precision": "0",
+     "shares": 625
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "cme:ClassBCommonStockClassB2Member"
+      ]
+     ],
+     "end": "2026-10-14",
+     "precision": "0",
+     "shares": 813
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "cme:ClassBCommonStockClassB3Member"
+      ]
+     ],
+     "end": "2026-10-14",
+     "precision": "0",
+     "shares": 1287
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "cme:ClassBCommonStockClassB4Member"
+      ]
+     ],
+     "end": "2026-10-14",
+     "precision": "0",
+     "shares": 413
+    }
+   ],
+   "filed": "2026-10-23",
+   "form": "10-Q",
+   "sha256": "bbfd966ffb80c6be8a0fe7372d784f54c88b1cfdd51a08d96f19501b18c1fd77",
+   "tickers": [
+    "CME"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1156375/000115637526000068/cme-20260930.htm"
+  },
+  "implied": 357933895.3260279,
+  "shares": 357930746,
+  "units": {
+   "CME": 357933895.3260279
+  }
+ },
+ "COIN": {
+  "basis": "Yahoo \u00b7 SEC within 2%",
+  "doc": {
+   "accession": "0001679788-26-000122",
+   "cik": "1679788",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-22",
+     "precision": "INF",
+     "shares": 223729527
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-22",
+     "precision": "INF",
+     "shares": 41033891
+    }
+   ],
+   "equivalent": 264763418,
+   "filed": "2026-10-29",
+   "form": "10-Q",
+   "reason": "Class B common stock are identical, except with respect to voting",
+   "reference": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/coin-20260930.htm",
+   "referenceHash": "57b334dcd2ae22e378a0167131cbddba6c6cbb6623b5c5294b83ec7ee157ae62",
+   "sha256": "57b334dcd2ae22e378a0167131cbddba6c6cbb6623b5c5294b83ec7ee157ae62",
+   "tickers": [
+    "COIN"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/coin-20260930.htm"
+  },
+  "implied": 264763444.16389814,
+  "shares": 223729527,
+  "units": {
+   "COIN": 264763444.16389814
+  }
+ },
+ "CVNA": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001690820-26-000067",
+   "cik": "1690820",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 722713745
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 380547355
+    }
+   ],
+   "filed": "2026-10-28",
+   "form": "10-Q",
+   "sha256": "aa4665ac9ff01876f04711c3641904b93c64387f80ae9663270f87d597158141",
+   "tickers": [
+    "CVNA"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1690820/000169082026000067/cvna-20260930.htm"
+  },
+  "implied": 1103261006.627374,
+  "shares": 722713745,
+  "units": {
+   "CVNA": 1103261006.627374
+  }
+ },
+ "CVX": {
+  "basis": "Yahoo \u00b7 latest SEC cover within 1%",
+  "doc": {
+   "accession": "0000093410-26-000200",
+   "cik": "93410",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-09-30",
+     "precision": "INF",
+     "shares": 1965421686
+    }
+   ],
+   "filed": "2026-11-05",
+   "form": "10-Q",
+   "sha256": "6f95433c776a35197d13566043502c2c9af33ea5d705b7346e7e41d75db2f586",
+   "tickers": [
+    "CVX"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000200/cvx-20260930.htm"
+  },
+  "implied": 1951253601.2537875,
+  "shares": 1951253686,
+  "units": {
+   "CVX": 1951253601.2537875
+  }
+ },
+ "DASH": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001792789-26-000070",
+   "cik": "1792789",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 411998576
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 23977755
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassCMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 0
+    }
+   ],
+   "filed": "2026-10-30",
+   "form": "10-Q",
+   "sha256": "4b7f60568c4aefee4c2e3357665098d1a86f2908a4a8a3e93c0a1421a1e013b3",
+   "tickers": [
+    "DASH"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1792789/000179278926000070/dash-20260930.htm"
+  },
+  "implied": 435976356.4450798,
+  "shares": 411998576,
+  "units": {
+   "DASH": 435976356.4450798
+  }
+ },
+ "DDOG": {
+  "basis": "Yahoo \u00b7 SEC within 2%",
+  "doc": {
+   "accession": "0001628280-26-070292",
+   "cik": "1561550",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-28",
+     "precision": "0",
+     "shares": 337307033
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-28",
+     "precision": "0",
+     "shares": 23735512
+    }
+   ],
+   "equivalent": 361042545,
+   "filed": "2026-11-04",
+   "form": "10-Q",
+   "reason": "Class A and Class B common stock are identical, except with respect to voting",
+   "reference": "https://www.sec.gov/Archives/edgar/data/1561550/000162828026070292/ddog-20260930.htm",
+   "referenceHash": "a0046a930f8259c67ff4f065fbc7727d66925c59371be064ae6560e8f6a63ed1",
+   "sha256": "a0046a930f8259c67ff4f065fbc7727d66925c59371be064ae6560e8f6a63ed1",
+   "tickers": [
+    "DDOG"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1561550/000162828026070292/ddog-20260930.htm"
+  },
+  "implied": 361042547.4415869,
+  "shares": 337307033,
+  "units": {
+   "DDOG": 361042547.4415869
+  }
+ },
+ "DELL": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001571996-26-000054",
+   "cik": "1571996",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassCMember"
+      ]
+     ],
+     "end": "2026-12-01",
+     "precision": "INF",
+     "shares": 305575956
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-12-01",
+     "precision": "INF",
+     "shares": 276744341
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-12-01",
+     "precision": "INF",
+     "shares": 41211855
+    }
+   ],
+   "filed": "2026-12-08",
+   "form": "10-Q",
+   "sha256": "1380b6105845aef4bfbb37e27c5d213a93f2e9033d1c32b8fd2c91142f6220eb",
+   "tickers": [
+    "DELL"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000054/dell-20261030.htm"
+  },
+  "implied": 623532143.9088166,
+  "shares": 305575956,
+  "units": {
+   "DELL": 623532143.9088166
+  }
+ },
+ "DLR": {
+  "basis": "SEC common \u00b7 Yahoo class corroborated",
+  "doc": {
+   "accession": "0001104659-26-120710",
+   "cik": "1297996",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-27",
+     "precision": "INF",
+     "shares": 378325814
+    }
+   ],
+   "filed": "2026-10-30",
+   "form": "10-Q",
+   "sha256": "e70b11e398e670dc483f60539d18f6f1d767138e2ed30e5cc2b1300dcf5bb816",
+   "tickers": [
+    "DLR",
+    "DLR-PK",
+    "DLR-PJ",
+    "DLR-PL"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1297996/000110465926120710/dlr-20260930x10q.htm"
+  },
+  "implied": 384990867.1157231,
+  "shares": 378325884,
+  "units": {
+   "DLR": 378325814.0
+  }
+ },
+ "DOC": {
+  "basis": "SEC common \u00b7 Yahoo class corroborated",
+  "doc": {
+   "accession": "0001628280-26-069522",
+   "cik": "765880",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-30",
+     "precision": "INF",
+     "shares": 689543752
+    }
+   ],
+   "filed": "2026-11-03",
+   "form": "10-Q",
+   "sha256": "18d69ad31f3ef428373ea00cc857c0a3895ff92702b7f67eac59ee244b2ae4f2",
+   "tickers": [
+    "DOC"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/765880/000162828026069522/peak-20260930.htm"
+  },
+  "implied": 726018727.2361809,
+  "shares": 689543752,
+  "units": {
+   "DOC": 689543752.0
+  }
+ },
+ "ECHO": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001104659-26-121675",
+   "cik": "1415404",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 159629687
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 131348468
+    }
+   ],
+   "filed": "2026-11-03",
+   "form": "10-Q",
+   "sha256": "3be9bcac82a7864092948dd630535490b706813d9a159438034783e6d31d8ba2",
+   "tickers": [
+    "ECHO"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1415404/000110465926121675/sats-20260930x10q.htm"
+  },
+  "implied": 290978147.7599324,
+  "shares": 159629687,
+  "units": {
+   "ECHO": 290978147.7599324
+  }
+ },
+ "EL": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001001250-26-000060",
+   "cik": "1001250",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 247823116
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 114507344
+    }
+   ],
+   "filed": "2026-11-02",
+   "form": "10-Q",
+   "sha256": "cfe20f5dc86840fa43d8de7d3e1ba0f50b6539e8db21a52f1431d20fa867b598",
+   "tickers": [
+    "EL"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1001250/000100125026000060/el-20260930.htm"
+  },
+  "implied": 362330441.723356,
+  "shares": 247823116,
+  "units": {
+   "EL": 362330441.723356
+  }
+ },
+ "ERIE": {
+  "basis": "SEC common \u00b7 implied units excluded",
+  "doc": {
+   "accession": "0001628280-26-068274",
+   "cik": "922621",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-23",
+     "precision": "INF",
+     "shares": 46189068
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-23",
+     "precision": "INF",
+     "shares": 2542
+    }
+   ],
+   "filed": "2026-10-29",
+   "form": "10-Q",
+   "sha256": "fbc18ad755a5ed3e707deddfdde4c34d44289f8ce08f86a898c64977346df43f",
+   "tickers": [
+    "ERIE"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/922621/000162828026068274/erie-20260930.htm"
+  },
+  "implied": 52289867.77843955,
+  "shares": 46189068,
+  "units": {
+   "ERIE": 46191610.0
+  }
+ },
+ "ESS": {
+  "basis": "SEC common \u00b7 Yahoo class corroborated",
+  "doc": {
+   "accession": "0000920522-26-000030",
+   "cik": "920522",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-21",
+     "precision": "0",
+     "shares": 64337514
+    }
+   ],
+   "filed": "2026-10-28",
+   "form": "10-Q",
+   "sha256": "115a87ce654d9ab678f0bab913e1348fa4278699cef17add224f66133b9d989f",
+   "tickers": [
+    "ESS"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/920522/000092052226000030/ess-20260930.htm"
+  },
+  "implied": 69001956.65234475,
+  "shares": 64337514,
+  "units": {
+   "ESS": 64337514.0
+  }
+ },
+ "EXPE": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001324424-26-000062",
+   "cik": "1324424",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonStockMember"
+      ]
+     ],
+     "end": "2026-10-23",
+     "precision": "INF",
+     "shares": 113050852
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-23",
+     "precision": "INF",
+     "shares": 5523452
+    }
+   ],
+   "filed": "2026-11-05",
+   "form": "10-Q",
+   "sha256": "073d1beeefc3dd2dc5df4ad1c256de9c75146b4f37432f5441fe3cc498a43b23",
+   "tickers": [
+    "EXPE"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1324424/000132442426000062/expe-20260930.htm"
+  },
+  "implied": 118574305.05986191,
+  "shares": 113050852,
+  "units": {
+   "EXPE": 118574305.05986191
+  }
+ },
+ "F": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0000037996-26-000191",
+   "cik": "37996",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonStockMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "0",
+     "shares": 3922365390
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "0",
+     "shares": 70852076
+    }
+   ],
+   "filed": "2026-10-29",
+   "form": "10-Q",
+   "sha256": "48426841f5480402caf636fcc8add8266fbf187ce6eb1fc9bd872bc45b32780e",
+   "tickers": [
+    "F",
+    "F-PB",
+    "F-PC",
+    "F-PD"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799626000191/f-20260930.htm"
+  },
+  "implied": 3993217418.4696574,
+  "shares": 3922365390,
+  "units": {
+   "F": 3993217418.4696574
+  }
+ },
+ "FOX": {
+  "basis": "SEC class-weighted issuer estimate",
+  "doc": {
+   "accession": "0001628280-26-068670",
+   "cik": "1754301",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-28",
+     "precision": "INF",
+     "shares": 201552650
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-28",
+     "precision": "INF",
+     "shares": 220248764
+    }
+   ],
+   "filed": "2026-11-02",
+   "form": "10-Q",
+   "sha256": "34acc050326f1481fc8e4a52c08bcf11dfd5c2c79da5f16117b794ebe673cac9",
+   "tickers": [
+    "FOXA",
+    "FOX"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1754301/000162828026068670/fox-20260930.htm"
+  },
+  "implied": 421801423.80106574,
+  "shares": 220248764,
+  "units": {
+   "FOX": 220248764,
+   "FOXA": 201552650
+  }
+ },
+ "FOXA": {
+  "basis": "SEC class-weighted issuer estimate",
+  "doc": {
+   "accession": "0001628280-26-068670",
+   "cik": "1754301",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-28",
+     "precision": "INF",
+     "shares": 201552650
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-28",
+     "precision": "INF",
+     "shares": 220248764
+    }
+   ],
+   "filed": "2026-11-02",
+   "form": "10-Q",
+   "sha256": "34acc050326f1481fc8e4a52c08bcf11dfd5c2c79da5f16117b794ebe673cac9",
+   "tickers": [
+    "FOXA",
+    "FOX"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1754301/000162828026068670/fox-20260930.htm"
+  },
+  "implied": 567905791.1136757,
+  "shares": 347657035,
+  "units": {
+   "FOX": 220248764,
+   "FOXA": 201552650
+  }
+ },
+ "GDDY": {
+  "basis": "Yahoo \u00b7 settled repurchase reconciled to SEC",
+  "doc": {
+   "accession": "0001609711-26-000120",
+   "actionURL": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000141/gddy-20261207.htm",
+   "cik": "1609711",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-23",
+     "precision": "INF",
+     "shares": 121274701
+    }
+   ],
+   "filed": "2026-10-30",
+   "form": "10-Q",
+   "sha256": "425f378424d2631620fedd5cbf5b5dd4f96292ece9104c93d26cbe2a8d7cceb6",
+   "tickers": [
+    "GDDY"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000120/gddy-20260930.htm"
+  },
+  "implied": 113809865.92267835,
+  "shares": 113809861,
+  "units": {
+   "GDDY": 113809865.92267835
+  }
+ },
+ "GOOG": {
+  "basis": "SEC class-weighted issuer estimate",
+  "doc": {
+   "accession": "0001652044-26-000084",
+   "cik": "1652044",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-21",
+     "precision": "-6",
+     "shares": 5888000000
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-21",
+     "precision": "-6",
+     "shares": 827000000
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "goog:CapitalClassCMember"
+      ]
+     ],
+     "end": "2026-10-21",
+     "precision": "-6",
+     "shares": 5579000000
+    }
+   ],
+   "filed": "2026-10-29",
+   "form": "10-Q",
+   "sha256": "2c171f5dfed85a62def84ff2898b4dc94d58a7d66b17d1a4d6f7f7c02e1350bd",
+   "tickers": [
+    "GOOGL",
+    "GOOG",
+    "GOOGM",
+    "GOOGN"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm"
+  },
+  "implied": 12293999788.90777,
+  "shares": 5579000000,
+  "units": {
+   "GOOG": 5579000000,
+   "GOOGL": 6715000000
+  }
+ },
+ "GOOGL": {
+  "basis": "SEC class-weighted issuer estimate",
+  "doc": {
+   "accession": "0001652044-26-000084",
+   "cik": "1652044",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-21",
+     "precision": "-6",
+     "shares": 5888000000
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-21",
+     "precision": "-6",
+     "shares": 827000000
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "goog:CapitalClassCMember"
+      ]
+     ],
+     "end": "2026-10-21",
+     "precision": "-6",
+     "shares": 5579000000
+    }
+   ],
+   "filed": "2026-10-29",
+   "form": "10-Q",
+   "sha256": "2c171f5dfed85a62def84ff2898b4dc94d58a7d66b17d1a4d6f7f7c02e1350bd",
+   "tickers": [
+    "GOOGL",
+    "GOOG",
+    "GOOGM",
+    "GOOGN"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm"
+  },
+  "implied": 12293999500.445597,
+  "shares": 5888000000,
+  "units": {
+   "GOOG": 5579000000,
+   "GOOGL": 6715000000
+  }
+ },
+ "GS": {
+  "basis": "Yahoo \u00b7 latest SEC cover within 1%",
+  "doc": {
+   "accession": "0000886982-26-000532",
+   "cik": "886982",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-16",
+     "precision": "INF",
+     "shares": 288434583
+    }
+   ],
+   "filed": "2026-11-02",
+   "form": "10-Q",
+   "sha256": "c363064b65a95728346005b9278675927e8412ab22f1073dc7fb0431fc095757",
+   "tickers": [
+    "GS",
+    "GSCE",
+    "GS-PA",
+    "GS-PC",
+    "GS-PD"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000532/gs-20260930.htm"
+  },
+  "implied": 288434585.9387924,
+  "shares": 288434583,
+  "units": {
+   "GS": 288434585.9387924
+  }
+ },
+ "HOOD": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001783879-26-000167",
+   "cik": "1783879",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-21",
+     "precision": "INF",
+     "shares": 793425151
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-21",
+     "precision": "INF",
+     "shares": 107066126
+    }
+   ],
+   "filed": "2026-10-28",
+   "form": "10-Q",
+   "sha256": "de812669d1d967f090bc834f0a353b722c2640d74405d06fee257e6ea5c32a74",
+   "tickers": [
+    "HOOD"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1783879/000178387926000167/hood-20260930.htm"
+  },
+  "implied": 900491280.3378695,
+  "shares": 793425151,
+  "units": {
+   "HOOD": 900491280.3378695
+  }
+ },
+ "HRL": {
+  "basis": "Yahoo \u00b7 SEC within 2%",
+  "doc": {
+   "accession": "0000048465-26-000071",
+   "cik": "48465",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonStockMember"
+      ]
+     ],
+     "end": "2026-11-29",
+     "precision": "0",
+     "shares": 550380112
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:NonvotingCommonStockMember"
+      ]
+     ],
+     "end": "2026-11-29",
+     "precision": "0",
+     "shares": 0
+    }
+   ],
+   "equivalent": 550380112,
+   "filed": "2026-12-03",
+   "form": "10-K",
+   "reason": "Common stock only \u00b7 nonvoting shares explicitly zero",
+   "reference": "https://www.sec.gov/Archives/edgar/data/48465/000004846526000071/hrl-20261025.htm",
+   "referenceHash": "c907ba6a9faad330771fef4a897c3dd90ce054c85f748c6620e396f3e601e466",
+   "sha256": "c907ba6a9faad330771fef4a897c3dd90ce054c85f748c6620e396f3e601e466",
+   "tickers": [
+    "HRL"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/48465/000004846526000071/hrl-20261025.htm"
+  },
+  "implied": 550380120.7466667,
+  "shares": 550380112,
+  "units": {
+   "HRL": 550380120.7466667
+  }
+ },
+ "HSY": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001628280-26-068136",
+   "cik": "47111",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonStockMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "0",
+     "shares": 146366875
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "0",
+     "shares": 54613514
+    }
+   ],
+   "filed": "2026-10-29",
+   "form": "10-Q",
+   "sha256": "1b2545550a8e8058eeb1df43245deaf87e6aec5f904392bafd08e59d7fef9e94",
+   "tickers": [
+    "HSY"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/47111/000162828026068136/hsy-20260927.htm"
+  },
+  "implied": 200980389.06700498,
+  "shares": 146366875,
+  "units": {
+   "HSY": 200980389.06700498
+  }
+ },
+ "IBKR": {
+  "basis": "SEC common only \u00b7 Yahoo aligns with LLC interests",
+  "doc": {
+   "accession": "0001381197-26-000163",
+   "cik": "1381197",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-11-03",
+     "precision": "INF",
+     "shares": 453103399
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-11-03",
+     "precision": "INF",
+     "shares": 400
+    }
+   ],
+   "equivalent": 453103799,
+   "filed": "2026-11-05",
+   "form": "10-Q",
+   "reason": "identical rights to earnings and dividends and in liquidation",
+   "reference": "https://www.sec.gov/Archives/edgar/data/1381197/000138119726000163/ibkr-20260930.htm",
+   "referenceHash": "6d1d5dae1f8ae91f1f350819eff1c55443ee3dd6940b41c219421fd36660ace5",
+   "sha256": "6d1d5dae1f8ae91f1f350819eff1c55443ee3dd6940b41c219421fd36660ace5",
+   "tickers": [
+    "IBKR"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1381197/000138119726000163/ibkr-20260930.htm"
+  },
+  "implied": 1703841149.8536067,
+  "shares": 453103399,
+  "units": {
+   "IBKR": 453103799.0
+  }
+ },
+ "JPM": {
+  "basis": "Yahoo \u00b7 latest SEC cover within 1%",
+  "doc": {
+   "accession": "0001628280-26-069523",
+   "cik": "19617",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-09-30",
+     "precision": "INF",
+     "shares": 2655609509
+    }
+   ],
+   "filed": "2026-11-03",
+   "form": "10-Q",
+   "sha256": "84e7b17e0a09ec574a721e0c6350a577a4cf17662ac4b76fdaca97c354f10dbb",
+   "tickers": [
+    "JPM",
+    "JPM-PC",
+    "AMJB",
+    "JPM-PD",
+    "JPM-PJ",
+    "JPM-PK",
+    "JPM-PL",
+    "JPM-PM",
+    "VYLD"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026069523/jpm-20260930.htm"
+  },
+  "implied": 2655609618.732137,
+  "shares": 2655609509,
+  "units": {
+   "JPM": 2655609618.732137
+  }
+ },
+ "KMB": {
+  "basis": "Yahoo \u00b7 acquisition issuance reconciled, pre-deal ratios withheld",
+  "doc": {
+   "accession": "0001628280-26-070754",
+   "cik": "55785",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-29",
+     "precision": "0",
+     "shares": 332614474
+    }
+   ],
+   "filed": "2026-11-05",
+   "form": "10-Q",
+   "sha256": "5a7ceed0e30db1c58fe70ac48aa82aeee39c3a8b02cf1ab366d32ff281c829b3",
+   "structuralBreak": true,
+   "tickers": [
+    "KMB"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/55785/000162828026070754/kmb-20260930.htm"
+  },
+  "implied": 613675356.5116729,
+  "shares": 613675314,
+  "units": {
+   "KMB": 613675356.5116729
+  }
+ },
+ "LEN": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001628280-26-064557",
+   "cik": "920760",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-08-31",
+     "precision": "INF",
+     "shares": 207876222
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-08-31",
+     "precision": "INF",
+     "shares": 30024017
+    }
+   ],
+   "filed": "2026-10-02",
+   "form": "10-Q",
+   "sha256": "70f1c531349bba63b816d903ef5ba79adc30122feaf6f49c6c2d555f84bb9414",
+   "tickers": [
+    "LEN",
+    "LEN-B"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/920760/000162828026064557/len-20260831.htm"
+  },
+  "implied": 237900233.97705013,
+  "shares": 207876222,
+  "units": {
+   "LEN": 237900233.97705013
+  }
+ },
+ "LLY": {
+  "basis": "Yahoo \u00b7 consistent with annual trust exclusion, count inferred",
+  "doc": {
+   "accession": "0000059478-26-000108",
+   "actionURL": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm",
+   "cik": "59478",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 940745031
+    }
+   ],
+   "filed": "2026-10-29",
+   "form": "10-Q",
+   "sha256": "1746b19217bfa1a559eca20b5cab50a435be052074073691ec89e047ac659bc2",
+   "tickers": [
+    "LLY"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/lly-20260930.htm"
+  },
+  "implied": 890744974.381809,
+  "shares": 890745031,
+  "units": {
+   "LLY": 890744974.381809
+  }
+ },
+ "MA": {
+  "basis": "Yahoo \u00b7 SEC within 2%",
+  "doc": {
+   "accession": "0001141391-26-000124",
+   "cik": "1141391",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 864657109
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 6519005
+    }
+   ],
+   "equivalent": 871176114,
+   "filed": "2026-10-29",
+   "form": "10-Q",
+   "reason": "convertible on a one-for-one basis into shares of Class A common stock",
+   "reference": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000013/ma-20251231.htm",
+   "referenceHash": "3b828f4c385ac048da6b8974a2bcd338eee62a38531576741d34921640951dc1",
+   "sha256": "bdd19b195c6475dd2f93baa41e946aa902741e4b87eef017e7dd96f44ed1a1cd",
+   "tickers": [
+    "MA"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000124/ma-20260930.htm"
+  },
+  "implied": 871176107.120085,
+  "shares": 864657109,
+  "units": {
+   "MA": 871176107.120085
+  }
+ },
+ "META": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001628280-26-066773",
+   "cik": "1326801",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-16",
+     "precision": "INF",
+     "shares": 2214472367
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-16",
+     "precision": "INF",
+     "shares": 341768886
+    }
+   ],
+   "filed": "2026-10-22",
+   "form": "10-Q",
+   "sha256": "11f3cf7a006be930bc03129cd1915206f558e5ef99fd913707aa867197ad8dd0",
+   "tickers": [
+    "META",
+    "METAM"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm"
+  },
+  "implied": 2556240986.486651,
+  "shares": 2214472367,
+  "units": {
+   "META": 2556240986.486651
+  }
+ },
+ "MKC": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0000063754-26-000329",
+   "cik": "63754",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonStockMember"
+      ]
+     ],
+     "end": "2026-08-31",
+     "precision": "0",
+     "shares": 14522864
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:NonvotingCommonStockMember"
+      ]
+     ],
+     "end": "2026-08-31",
+     "precision": "0",
+     "shares": 254541615
+    }
+   ],
+   "filed": "2026-10-01",
+   "form": "10-Q",
+   "sha256": "3627f9d6c7118ed338b62d4f62e4744c2353d94db7b8addccb65f3b02571457d",
+   "tickers": [
+    "MKC",
+    "MKC-V"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/63754/000006375426000329/mkc-20260831.htm"
+  },
+  "implied": 269064478.23370135,
+  "shares": 254541615,
+  "units": {
+   "MKC": 269064478.23370135
+  }
+ },
+ "MOS": {
+  "basis": "Yahoo \u00b7 SEC within 2%",
+  "doc": {
+   "accession": "0001285785-26-000147",
+   "cik": "1285785",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-30",
+     "precision": "0",
+     "shares": 317903655
+    },
+    {
+     "dimensions": [],
+     "end": "2026-10-30",
+     "precision": "0",
+     "shares": 317903655
+    }
+   ],
+   "filed": "2026-11-04",
+   "form": "10-Q",
+   "sha256": "3d31a124f1b129b732e7414f7145795012838a9702cdc12ff0f3f088ec9166fc",
+   "tickers": [
+    "MOS"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000147/mos-20260930.htm"
+  },
+  "implied": 317903649.90403074,
+  "shares": 317903655,
+  "units": {
+   "MOS": 317903649.90403074
+  }
+ },
+ "MSFT": {
+  "basis": "Yahoo \u00b7 latest SEC cover within 1%",
+  "doc": {
+   "accession": "0001193125-26-436133",
+   "cik": "789019",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-22",
+     "precision": "0",
+     "shares": 7426194552
+    }
+   ],
+   "filed": "2026-10-28",
+   "form": "10-Q",
+   "sha256": "f7957f429ed3794e06e1843700c446140a2a1f30860cba78feb10fc0cf8e91ad",
+   "tickers": [
+    "MSFT"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm"
+  },
+  "implied": 7426194116.661931,
+  "shares": 7426194552,
+  "units": {
+   "MSFT": 7426194116.661931
+  }
+ },
+ "NCLH": {
+  "basis": "Yahoo \u00b7 latest SEC cover within 1%",
+  "doc": {
+   "accession": "0001104659-26-120217",
+   "cik": "1513761",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-22",
+     "precision": "INF",
+     "shares": 459275445
+    }
+   ],
+   "filed": "2026-10-29",
+   "form": "10-Q",
+   "sha256": "c3df1aff57542313d9b697d414f83623ac70ffdd00eaacc9ea1368afeabf7fe7",
+   "tickers": [
+    "NCLH"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1513761/000110465926120217/nclh-20260930x10q.htm"
+  },
+  "implied": 459275451.4929578,
+  "shares": 459275445,
+  "units": {
+   "NCLH": 459275451.4929578
+  }
+ },
+ "NEE": {
+  "basis": "Yahoo \u00b7 SEC within 2%",
+  "doc": {
+   "accession": "0000753308-26-000081",
+   "cik": "753308",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-09-30",
+     "precision": "INF",
+     "shares": 2097306049
+    },
+    {
+     "dimensions": [
+      [
+       "dei:LegalEntityAxis",
+       "nee:FloridaPowerLightCompanyMember"
+      ]
+     ],
+     "end": "2026-09-30",
+     "precision": "INF",
+     "shares": 1000
+    }
+   ],
+   "equivalent": 2097306049,
+   "filed": "2026-10-21",
+   "form": "10-Q",
+   "reason": "Issuer common stock only \u00b7 excludes utility subsidiary",
+   "reference": "https://www.sec.gov/Archives/edgar/data/753308/000075330826000081/nee-20260930.htm",
+   "referenceHash": "b188c093c8a7b647b2615a58a14a7831635f977db7d1bf097ea3fd3616c98c55",
+   "sha256": "b188c093c8a7b647b2615a58a14a7831635f977db7d1bf097ea3fd3616c98c55",
+   "tickers": [
+    "NEE",
+    "NEE-PN",
+    "NEE-PS",
+    "NEE-PT",
+    "NEE-PU",
+    "NEE-PV",
+    "NEE-PW"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/753308/000075330826000081/nee-20260930.htm"
+  },
+  "implied": 2097306117.1717172,
+  "shares": 2097306049,
+  "units": {
+   "NEE": 2097306117.1717172
+  }
+ },
+ "NKE": {
+  "basis": "Yahoo \u00b7 SEC within 2%",
+  "doc": {
+   "accession": "0000320187-26-000193",
+   "cik": "320187",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-09-28",
+     "precision": "INF",
+     "shares": 281387752
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-09-28",
+     "precision": "INF",
+     "shares": 1203921077
+    }
+   ],
+   "equivalent": 1485308829,
+   "filed": "2026-10-02",
+   "form": "10-Q",
+   "reason": "Each share of Class A Common Stock is convertible into one share of Class B Common Stock",
+   "reference": "https://www.sec.gov/Archives/edgar/data/320187/000032018726000088/nke-20260531.htm",
+   "referenceHash": "f7b606491c214ed0faaf7cbc2e00f7fd23bd4b167b2faeb1d3c48a43ac24383e",
+   "sha256": "4dddf4fd8f8b03d7e02e17d681db182ebba41f1832e5cb0b7fd543bb5d5ee867",
+   "tickers": [
+    "NKE"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/320187/000032018726000193/nke-20260831.htm"
+  },
+  "implied": 1485308728.0473373,
+  "shares": 1203921077,
+  "units": {
+   "NKE": 1485308728.0473373
+  }
+ },
+ "NVDA": {
+  "basis": "Yahoo \u00b7 latest SEC cover within 1%",
+  "doc": {
+   "accession": "0001045810-26-000101",
+   "cik": "1045810",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-12-07",
+     "precision": "-8",
+     "shares": 24000000000
+    }
+   ],
+   "filed": "2026-12-09",
+   "form": "10-Q",
+   "sha256": "3ce619b981a0a62e6efbf2b865adfa6cc55ff7d98a9c809e3825cf49aac072fe",
+   "tickers": [
+    "NVDA"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+  },
+  "implied": 24000000017.178326,
+  "shares": 24000000000,
+  "units": {
+   "NVDA": 24000000017.178326
+  }
+ },
+ "NWS": {
+  "basis": "SEC class-weighted issuer estimate",
+  "doc": {
+   "accession": "0001564708-26-000250",
+   "cik": "1564708",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-30",
+     "precision": "INF",
+     "shares": 358254762
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-30",
+     "precision": "INF",
+     "shares": 178920372
+    }
+   ],
+   "filed": "2026-11-05",
+   "form": "10-Q",
+   "sha256": "86143bf39a98387a32c6dcefc434b9426fb1565b25fd7c233daa3f39d7a49ce3",
+   "tickers": [
+    "NWSA",
+    "NWS",
+    "NWSLL"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1564708/000156470826000250/nws-20260930.htm"
+  },
+  "implied": 535799945.47332186,
+  "shares": 178493312,
+  "units": {
+   "NWS": 178920372,
+   "NWSA": 358254762
+  }
+ },
+ "NWSA": {
+  "basis": "SEC class-weighted issuer estimate",
+  "doc": {
+   "accession": "0001564708-26-000250",
+   "cik": "1564708",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-30",
+     "precision": "INF",
+     "shares": 358254762
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-30",
+     "precision": "INF",
+     "shares": 178920372
+    }
+   ],
+   "filed": "2026-11-05",
+   "form": "10-Q",
+   "sha256": "86143bf39a98387a32c6dcefc434b9426fb1565b25fd7c233daa3f39d7a49ce3",
+   "tickers": [
+    "NWSA",
+    "NWS",
+    "NWSLL"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1564708/000156470826000250/nws-20260930.htm"
+  },
+  "implied": 535799983.13158923,
+  "shares": 357306658,
+  "units": {
+   "NWS": 178920372,
+   "NWSA": 358254762
+  }
+ },
+ "OKTA": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001660134-26-000087",
+   "cik": "1660134",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-11-27",
+     "precision": "INF",
+     "shares": 167333173
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-11-27",
+     "precision": "INF",
+     "shares": 7631561
+    }
+   ],
+   "filed": "2026-12-02",
+   "form": "10-Q",
+   "sha256": "445224cac94d286bb03fb08b87874be403ff232b70c8c0b1d10da18c5bb312a3",
+   "tickers": [
+    "OKTA"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000087/okta-20261031.htm"
+  },
+  "implied": 174964723.30783385,
+  "shares": 167333173,
+  "units": {
+   "OKTA": 174964723.30783385
+  }
+ },
+ "PCG": {
+  "basis": "Yahoo \u00b7 SEC net of subsidiary-held shares",
+  "doc": {
+   "accession": "0001004980-26-000055",
+   "cik": "1004980",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-14",
+     "precision": "0",
+     "shares": 2680173293
+    },
+    {
+     "dimensions": [
+      [
+       "dei:LegalEntityAxis",
+       "pcg:PacificGasElectricCoMember"
+      ]
+     ],
+     "end": "2026-10-14",
+     "precision": "0",
+     "shares": 264374809
+    }
+   ],
+   "filed": "2026-10-22",
+   "form": "10-Q",
+   "sha256": "62d3a6f2a180fa7a71c0770646d63af354e4ad0fb71bd94a648c928d086b0028",
+   "tickers": [
+    "PCG",
+    "PCG-PX"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1004980/000100498026000055/pcg-20260930.htm"
+  },
+  "implied": 2202429738.1178064,
+  "shares": 2202429703,
+  "units": {
+   "PCG": 2202429738.1178064
+  }
+ },
+ "PLTR": {
+  "basis": "Yahoo \u00b7 SEC within 2%",
+  "doc": {
+   "accession": "0001321655-26-000048",
+   "cik": "1321655",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 2306705341
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 101787133
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "pltr:CommonClassFMember"
+      ]
+     ],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 1005000
+    }
+   ],
+   "equivalent": 2409497474,
+   "filed": "2026-11-03",
+   "form": "10-Q",
+   "reason": "all have the same rights, except with respect to voting and conversion rights",
+   "reference": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000048/pltr-20260930.htm",
+   "referenceHash": "126190616d64c416cf6bfc5aeaf2fe0f109d9f48f83101e738f6233e1e6df855",
+   "sha256": "126190616d64c416cf6bfc5aeaf2fe0f109d9f48f83101e738f6233e1e6df855",
+   "tickers": [
+    "PLTR"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000048/pltr-20260930.htm"
+  },
+  "implied": 2409497732.344347,
+  "shares": 2306705341,
+  "units": {
+   "PLTR": 2409497732.344347
+  }
+ },
+ "RDDT": {
+  "basis": "Yahoo \u00b7 SEC within 2%",
+  "doc": {
+   "accession": "0001713445-26-000116",
+   "cik": "1713445",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-28",
+     "precision": "INF",
+     "shares": 146942127
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-28",
+     "precision": "INF",
+     "shares": 46151604
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassCMember"
+      ]
+     ],
+     "end": "2026-10-28",
+     "precision": "INF",
+     "shares": 0
+    }
+   ],
+   "equivalent": 193093731,
+   "filed": "2026-10-30",
+   "form": "10-Q",
+   "reason": "Class A and Class B common stock have identical rights except with respect to voting",
+   "reference": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm",
+   "referenceHash": "ca570bc28f29c0dab78137f4ce14c272d5d75f218220bcd202171cea31173d44",
+   "sha256": "ca570bc28f29c0dab78137f4ce14c272d5d75f218220bcd202171cea31173d44",
+   "tickers": [
+    "RDDT"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm"
+  },
+  "implied": 193093716.42723298,
+  "shares": 146942127,
+  "units": {
+   "RDDT": 193093716.42723298
+  }
+ },
+ "REGN": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0000872589-26-000034",
+   "cik": "872589",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-22",
+     "precision": "0",
+     "shares": 1817146
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonStockMember"
+      ]
+     ],
+     "end": "2026-10-22",
+     "precision": "0",
+     "shares": 101630713
+    }
+   ],
+   "filed": "2026-10-30",
+   "form": "10-Q",
+   "sha256": "e88f40da9cc9c9f4768b9cb5c7c59c1f524f80303ff45912abb32f791fddde24",
+   "tickers": [
+    "REGN"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/872589/000087258926000034/regn-20260930.htm"
+  },
+  "implied": 103447855.4321794,
+  "shares": 101630713,
+  "units": {
+   "REGN": 103447855.4321794
+  }
+ },
+ "RKT": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001628280-26-068434",
+   "cik": "1805284",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-23",
+     "precision": "INF",
+     "shares": 1913456820
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "rkt:CommonClassLMember"
+      ]
+     ],
+     "end": "2026-10-23",
+     "precision": "INF",
+     "shares": 924439745
+    }
+   ],
+   "filed": "2026-10-30",
+   "form": "10-Q",
+   "sha256": "242f32c593779dad1a2b5a9dc34c2f1f509155e41b53c98cd92afd99ade4d1f6",
+   "tickers": [
+    "RKT"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1805284/000162828026068434/rkt-20260930.htm"
+  },
+  "implied": 2837896411.1906314,
+  "shares": 1913456820,
+  "units": {
+   "RKT": 2837896411.1906314
+  }
+ },
+ "RL": {
+  "basis": "Yahoo \u00b7 SEC within 2%",
+  "doc": {
+   "accession": "0001628280-26-070697",
+   "cik": "1037038",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-30",
+     "precision": "0",
+     "shares": 37220433
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-30",
+     "precision": "0",
+     "shares": 21881276
+    }
+   ],
+   "equivalent": 59101709,
+   "filed": "2026-11-05",
+   "form": "10-Q",
+   "reason": "converted immediately into Class A common stock on a one-for-one basis",
+   "reference": "https://www.sec.gov/Archives/edgar/data/1037038/000162828026070697/rl-20260926.htm",
+   "referenceHash": "6ec4c31f09505505e4f77d4bb9cc0ea4a3cabb52995947b4a1bd5a93c073d7aa",
+   "sha256": "6ec4c31f09505505e4f77d4bb9cc0ea4a3cabb52995947b4a1bd5a93c073d7aa",
+   "tickers": [
+    "RL"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1037038/000162828026070697/rl-20260926.htm"
+  },
+  "implied": 59101705.994362004,
+  "shares": 37220433,
+  "units": {
+   "RL": 59101705.994362004
+  }
+ },
+ "SKYD": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0002041610-26-000067",
+   "cik": "2041610",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-11-04",
+     "precision": "INF",
+     "shares": 31500087
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-11-04",
+     "precision": "INF",
+     "shares": 5012722281
+    }
+   ],
+   "filed": "2026-11-09",
+   "form": "10-Q",
+   "sha256": "347c93252ce767d7b3b9290023f6be90e84e9c227c1202ea6fe27adffb4ff89e",
+   "tickers": [
+    "SKYD",
+    "SKYD-WT"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/2041610/000204161026000067/skyd-20260930.htm"
+  },
+  "implied": 5044222416.494845,
+  "shares": 5012722281,
+  "units": {
+   "SKYD": 5044222416.494845
+  }
+ },
+ "SNDK": {
+  "basis": "Yahoo \u00b7 SEC split and dated history agree",
+  "doc": {
+   "accession": "0001628280-26-068601",
+   "actionURL": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026075127/sndk-20261119.htm",
+   "cik": "2023554",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-26",
+     "precision": "INF",
+     "shares": 142289365
+    }
+   ],
+   "filed": "2026-10-30",
+   "form": "10-Q",
+   "sha256": "fd27997badf360bbeac8eb7a57aefd48c63d96024a0e8b02184c24489250c746",
+   "tickers": [
+    "SNDK"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026068601/sndk-20261002.htm"
+  },
+  "implied": 1138314902.9544072,
+  "shares": 1138314920,
+  "units": {
+   "SNDK": 1138314902.9544072
+  }
+ },
+ "SPG": {
+  "basis": "SEC common only \u00b7 Yahoo includes partnership units",
+  "doc": {
+   "accession": "0001104659-26-123591",
+   "cik": "1063761",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-09-30",
+     "precision": "INF",
+     "shares": 322462211
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-09-30",
+     "precision": "INF",
+     "shares": 8000
+    },
+    {
+     "dimensions": [
+      [
+       "dei:LegalEntityAxis",
+       "spg:SimonPropertyGroupLimitedPartnershipMember"
+      ]
+     ],
+     "end": "2026-09-30",
+     "precision": "INF",
+     "shares": 0
+    }
+   ],
+   "filed": "2026-11-06",
+   "form": "10-Q",
+   "sha256": "5bf3e41d1247d8e0a37c2e98f2bdb9635bc15f65a5589c4c13eebee5a2cb8565",
+   "tickers": [
+    "SPG",
+    "SPG-PJ"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1063761/000110465926123591/spg-20260930x10q.htm"
+  },
+  "implied": 378534177.194019,
+  "shares": 322462211,
+  "units": {
+   "SPG": 322470211.0
+  }
+ },
+ "STZ": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0000016918-26-000040",
+   "cik": "16918",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-09-30",
+     "precision": "INF",
+     "shares": 169198487
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:ConvertibleCommonStockMember"
+      ]
+     ],
+     "end": "2026-09-30",
+     "precision": "INF",
+     "shares": 25733
+    }
+   ],
+   "filed": "2026-10-07",
+   "form": "10-Q",
+   "sha256": "e011f941d0d6a635c982f08f3066af6fb0e7618930c5d4e6a358f20a24b88faa",
+   "tickers": [
+    "STZ"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/16918/000001691826000040/stz-20260831.htm"
+  },
+  "implied": 169224224.73889875,
+  "shares": 169198487,
+  "units": {
+   "STZ": 169224224.73889875
+  }
+ },
+ "TKO": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001193125-26-447266",
+   "cik": "1973266",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-30",
+     "precision": "0",
+     "shares": 72440231
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-30",
+     "precision": "0",
+     "shares": 116158615
+    }
+   ],
+   "filed": "2026-11-04",
+   "form": "10-Q",
+   "sha256": "27a49f83e343455e7d31f0875d1c4830a21bdd365e6b6b4c342518b8eb658f6b",
+   "tickers": [
+    "TKO"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1973266/000119312526447266/tko-20260930.htm"
+  },
+  "implied": 188598845.88501585,
+  "shares": 72440231,
+  "units": {
+   "TKO": 188598845.88501585
+  }
+ },
+ "TSN": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0000100493-26-000079",
+   "cik": "100493",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-31",
+     "precision": "0",
+     "shares": 274521161
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-31",
+     "precision": "0",
+     "shares": 70009005
+    }
+   ],
+   "filed": "2026-11-16",
+   "form": "10-K",
+   "sha256": "d1a42ba996d1ed582b36d2c081eaa7f428425d17ed93f9455a4794b698effb89",
+   "tickers": [
+    "TSN"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/100493/000010049326000079/tsn-20261003.htm"
+  },
+  "implied": 344530176.7265847,
+  "shares": 274521161,
+  "units": {
+   "TSN": 344530176.7265847
+  }
+ },
+ "UDR": {
+  "basis": "SEC common \u00b7 Yahoo class corroborated",
+  "doc": {
+   "accession": "0000074208-26-000087",
+   "cik": "74208",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-30",
+     "precision": "INF",
+     "shares": 316888770
+    }
+   ],
+   "filed": "2026-11-03",
+   "form": "10-Q",
+   "sha256": "48d1458693cc0c5567a88a01e5758574c609bf05bb649d4d3dadd6ad2492b69b",
+   "tickers": [
+    "UDR"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/74208/000007420826000087/udr-20260930x10q.htm"
+  },
+  "implied": 362988796.5311653,
+  "shares": 316888770,
+  "units": {
+   "UDR": 316888770.0
+  }
+ },
+ "UHS": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001193125-26-451866",
+   "cik": "352915",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-31",
+     "precision": "INF",
+     "shares": 6574600
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-31",
+     "precision": "INF",
+     "shares": 50403612
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassCMember"
+      ]
+     ],
+     "end": "2026-10-31",
+     "precision": "INF",
+     "shares": 661688
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "uhs:CommonClassDMember"
+      ]
+     ],
+     "end": "2026-10-31",
+     "precision": "INF",
+     "shares": 12217
+    }
+   ],
+   "filed": "2026-11-06",
+   "form": "10-Q",
+   "sha256": "a1b2d27c738153bf1f88399468a060c734dbd321f79f8c938250bbac580668b3",
+   "tickers": [
+    "UHS"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/352915/000119312526451866/uhs-20260930.htm"
+  },
+  "implied": 57652116.558925904,
+  "shares": 50403612,
+  "units": {
+   "UHS": 57652116.558925904
+  }
+ },
+ "UPS": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001628280-26-070246",
+   "cik": "1090727",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-15",
+     "precision": "INF",
+     "shares": 99812037
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-15",
+     "precision": "INF",
+     "shares": 751657335
+    }
+   ],
+   "filed": "2026-11-04",
+   "form": "10-Q",
+   "sha256": "4aa6aa216145ad14797f92ecd460a9a27f60a3944298998adf60be32a6919ee2",
+   "tickers": [
+    "UPS"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1090727/000162828026070246/ups-20260930.htm"
+  },
+  "implied": 851469386.4327704,
+  "shares": 751657335,
+  "units": {
+   "UPS": 851469386.4327704
+  }
+ },
+ "V": {
+  "basis": "Yahoo \u00b7 SEC as-converted common scale",
+  "doc": {
+   "accession": "0001403161-26-000134",
+   "cik": "1403161",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-29",
+     "precision": "INF",
+     "shares": 1724473215
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "v:CommonClassB1Member"
+      ]
+     ],
+     "end": "2026-10-29",
+     "precision": "INF",
+     "shares": 2180148
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "v:CommonClassB2Member"
+      ]
+     ],
+     "end": "2026-10-29",
+     "precision": "INF",
+     "shares": 486669
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "v:CommonClassB3Member"
+      ]
+     ],
+     "end": "2026-10-29",
+     "precision": "INF",
+     "shares": 60589871
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassCMember"
+      ]
+     ],
+     "end": "2026-10-29",
+     "precision": "INF",
+     "shares": 9080220
+    }
+   ],
+   "filed": "2026-11-05",
+   "form": "10-K",
+   "sha256": "510e850a3aa2d4895a959beea4f8a512b5eda21d4bc1e3f33792c0405ab643d6",
+   "tickers": [
+    "V"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000134/v-20260930.htm"
+  },
+  "implied": 1864299163.2474945,
+  "shares": 1722972355,
+  "units": {
+   "V": 1864299163.2474945
+  }
+ },
+ "VMRK": {
+  "basis": "Yahoo \u00b7 latest SEC cover within 1%",
+  "doc": {
+   "accession": "0001193125-26-453735",
+   "cik": "906107",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-10-30",
+     "precision": "INF",
+     "shares": 774798545
+    }
+   ],
+   "filed": "2026-11-09",
+   "form": "10-Q",
+   "sha256": "fe8f1d8a6f64c658ff54c8552b57c91749a73a876038687656b1bc1be7efeb91",
+   "tickers": [
+    "VMRK"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/906107/000119312526453735/vmrk-20260930.htm"
+  },
+  "implied": 774798519.9215804,
+  "shares": 774798545,
+  "units": {
+   "VMRK": 774798519.9215804
+  }
+ },
+ "WDAY": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001327811-26-000058",
+   "cik": "1327811",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-11-20",
+     "precision": "-6",
+     "shares": 194000000
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-11-20",
+     "precision": "-6",
+     "shares": 44000000
+    }
+   ],
+   "filed": "2026-11-24",
+   "form": "10-Q",
+   "sha256": "a23abec017c3b9d1b911a613e8ae74242f024cafade2e71d15b5e3b51a52e2fa",
+   "tickers": [
+    "WDAY"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781126000058/wday-20261031.htm"
+  },
+  "implied": 238000008.3364347,
+  "shares": 194000000,
+  "units": {
+   "WDAY": 238000008.3364347
+  }
+ },
+ "WMT": {
+  "basis": "Yahoo \u00b7 latest SEC cover within 1%",
+  "doc": {
+   "accession": "0000104169-26-000174",
+   "cik": "104169",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-11-25",
+     "precision": "INF",
+     "shares": 7918469898
+    }
+   ],
+   "filed": "2026-11-30",
+   "form": "10-Q",
+   "sha256": "6616f8c2ddd5bb1f58ec6e0e973f2926d8dbd5f029ad7bf9111fe5d7889d5a8b",
+   "tickers": [
+    "WMT"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031.htm"
+  },
+  "implied": 7918469963.974743,
+  "shares": 7918469898,
+  "units": {
+   "WMT": 7918469963.974743
+  }
+ },
+ "XOM": {
+  "basis": "Yahoo \u00b7 latest SEC cover within 1%",
+  "doc": {
+   "accession": "0002115436-26-000020",
+   "cik": "2115436",
+   "cover": [
+    {
+     "dimensions": [],
+     "end": "2026-09-30",
+     "precision": "INF",
+     "shares": 4079222444
+    }
+   ],
+   "filed": "2026-11-02",
+   "form": "10-Q",
+   "sha256": "e323ae6ab87f653679efd3f14ac4e04d9cfd26738a2ad792c4e75ed5dc502dc9",
+   "tickers": [
+    "XOM"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/xom-20260930.htm"
+  },
+  "implied": 4079222462.1973677,
+  "shares": 4079222444,
+  "units": {
+   "XOM": 4079222462.1973677
+  }
+ },
+ "XYZ": {
+  "basis": "Yahoo issuer estimate \u00b7 SEC share scale within 2%",
+  "doc": {
+   "accession": "0001628280-26-069524",
+   "cik": "1512673",
+   "cover": [
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassAMember"
+      ]
+     ],
+     "end": "2026-10-30",
+     "precision": "-3",
+     "shares": 544546000
+    },
+    {
+     "dimensions": [
+      [
+       "us-gaap:StatementClassOfStockAxis",
+       "us-gaap:CommonClassBMember"
+      ]
+     ],
+     "end": "2026-10-30",
+     "precision": "-3",
+     "shares": 59976000
+    }
+   ],
+   "filed": "2026-11-03",
+   "form": "10-Q",
+   "sha256": "82931e70ee069dd1bf20c65e3cd89887361c4c3afaf0636e7c9a1aa8431e4433",
+   "tickers": [
+    "XYZ",
+    "BSQKZ"
+   ],
+   "url": "https://www.sec.gov/Archives/edgar/data/1512673/000162828026069524/xyz-20260930.htm"
+  },
+  "implied": 604521989.2490994,
+  "shares": 544546000,
+  "units": {
+   "XYZ": 604521989.2490994
+  }
+ }
+}
