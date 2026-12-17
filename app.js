@@ -5929,7 +5929,7 @@ function guideLessons() {
       .querySelector(".lIndex")
       .insertAdjacentHTML(
         "beforeend",
-        '<a href="#learn/sectors">8 &nbsp; How sectors are ranked</a><a href="#learn/compare">9 &nbsp; How to compare stocks</a>',
+        '<a href="#learn/sectors">8 &nbsp; How sectors are ranked</a><a href="#learn/compare">9 &nbsp; How to compare stocks</a><a href="#lab/academy">10 &nbsp; Quant Lab Academy →</a>',
       );
     const first = sectorsData.find((g) => sectorRank(g) === 1),
       leader = sectorsData.find((g) => fundRow(g).rk === 1),
@@ -7660,6 +7660,7 @@ window.localReplay = (() => {
     factors: "Factor Research",
     tracker: "Prospective Tracker",
     methods: "Methodology & Data Coverage",
+    academy: "Quant Lab Academy",
   };
   const link = (k, l = tabs[k]) =>
       '<a href="#lab' + (k ? "/" + k : "") + '">' + e(l) + "</a>",
@@ -8855,6 +8856,633 @@ window.localReplay = (() => {
     );
     on("reg", () => download("registry", call("quality")));
   }
+const course = [
+  [
+    "start",
+    "Your first screen",
+    "Choose a question and find companies to investigate.",
+  ],
+  [
+    "score",
+    "Read a score",
+    "Move the sliders to see where each point comes from.",
+  ],
+  [
+    "catalog",
+    "Explore 24 factors",
+    "Find the measure that fits your question.",
+  ],
+  [
+    "build",
+    "Build a strategy",
+    "Choose peers, filters and weights. Save your work.",
+  ],
+  [
+    "cash",
+    "Allocate a portfolio",
+    "See how limits affect a hypothetical $100,000.",
+  ],
+  [
+    "factor",
+    "Spot overlap",
+    "Read the heatmap and check for repeated signals.",
+  ],
+  [
+    "past",
+    "Read a backtest",
+    "Compare results, trading costs and difficult years.",
+  ],
+  [
+    "future",
+    "Track a prediction",
+    "Understand the timing of a fair forward test.",
+  ],
+  [
+    "routine",
+    "Your daily routine",
+    "Turn a long list into two companies to research.",
+  ],
+];
+const helpLab = {
+  "": [
+    "start",
+    "Start with Quality Value Momentum. Open its builder and check the date and number of eligible stocks before looking at the leaders.",
+  ],
+  library: [
+    "build",
+    "Compare a saved version with a duplicate. Change one setting at a time. Export JSON before switching devices.",
+  ],
+  builder: [
+    "score",
+    "Weights say what matters. Filters decide who can enter. Generate rankings, then check the exclusions and cash balance before reading the first score.",
+  ],
+  history: [
+    "past",
+    "Compare the same size and frequency across both samples. Inspect the worst loss and the gross equal-weight control. These samples omit many former members.",
+  ],
+  factors: [
+    "factor",
+    "Choose two factors and check the number of pairs. A dark teal cell can mean you’re rewarding the same pattern twice.",
+  ],
+  tracker: [
+    "future",
+    "Recording is off. Empty statistics mean there are no verified completed observations.",
+  ],
+  methods: [
+    "catalog",
+    "Expand a factor to check its definition, preferred direction and sample count. Missing records can change who is ranked.",
+  ],
+};
+function labHint(k) {
+  let [slug, text] = helpLab[k],
+    mode = false;
+  try {
+    mode = localStorage.getItem("lab.help") === "yes";
+  } catch {}
+  $("vmain").insertAdjacentHTML(
+    "beforebegin",
+    '<div class="acHint"><details ' +
+      (mode ? "open" : "") +
+      "><summary>What should I look for?</summary><p>" +
+      text +
+      ' <a href="#lab/academy/' +
+      slug +
+      '">Read this lesson →</a></p></details><label><input type="checkbox" ' +
+      (mode ? "checked" : "") +
+      "> Beginner mode</label></div>",
+  );
+  let box = document.querySelector(".acHint");
+  box.querySelector("input").onchange = (ev) => {
+    let b = ev.target.checked;
+    box.querySelector("details").open = b;
+    try {
+      localStorage.setItem("lab.help", b ? "yes" : "no");
+    } catch {}
+  };
+}
+function academy() {
+  const ix = Math.max(
+      0,
+      course.findIndex((x) => x[0] === location.hash.split("/")[2]),
+    ),
+    [slug, title, sub] = course[ix];
+  const go = (i, label) =>
+    '<a href="#lab/academy/' +
+    course[i][0] +
+    '">' +
+    e(label || course[i][1]) +
+    "</a>";
+  const lesson = (name, body) => "<h3>" + name + "</h3><p>" + body + "</p>";
+  const cards = (a) =>
+    a
+      .map(
+        ([x, y]) =>
+          "<details><summary>" + x + "</summary><p>" + y + "</p></details>",
+      )
+      .join("");
+  const task = (t, l) =>
+    '<div class="acTask"><b>Try it yourself</b><p>' + t + "</p>" + l + "</div>";
+  const list = (a) =>
+    "<ol>" + a.map((x) => "<li>" + x + "</li>").join("") + "</ol>";
+  const text = {
+    start:
+      lesson(
+        "What makes a company worth a closer look?",
+        "Imagine asking an analyst to find 25 profitable companies with reasonable prices and strong recent performance. A strategy turns that request into a repeatable set of instructions. A factor is one thing you can measure, like profit per dollar of sales.",
+      ) +
+      list([
+        "<b>Open the first template.</b> Choose Quality Value Momentum under " +
+          link("", "Research Overview") +
+          ". The four weights are already set.",
+        "<b>Keep Universe selected.</b> Leave the filters blank, Top N at 25 and allocation at Equal. Click Generate rankings. No trades are placed.",
+        "<b>Check eligibility.</b> Expand Eligibility exceptions. Was a stock left out because it failed a rule or because a number was missing?",
+        "<b>Read the first row.</b> Find the factor contributing the most points. Open the ticker and check whether the business supports that story.",
+        "<b>Compare two companies.</b> Follow the comparison link. Look for a risk the score misses, such as falling revenue or rising debt.",
+      ]) +
+      lesson(
+        "Which template fits your question?",
+        "These are experiments. The eight original strategies stay separate.",
+      ) +
+      examples
+        .map(
+          (c, i) =>
+            "<details><summary>" +
+            e(c.name) +
+            "</summary><p>" +
+            [
+              "Are strong stocks also profitable and reasonably priced? Look for the biggest contributor.",
+              "Are sales and profit increasing together? A weak prior year can exaggerate growth.",
+              "Is trading getting quieter while momentum improves? A breakout can go either way.",
+              "Does cash flow support the valuation? Lower volatility can still mean substantial losses.",
+            ][i] +
+            "</p>" +
+            c.factors
+              .map((f) => bar(R[f.id].name, f.weight, 50, f.weight + "%"))
+              .join("") +
+            btn("try" + i, "Use template in Builder →") +
+            "</details>",
+        )
+        .join("") +
+      "<p>Opening a template replaces your unsaved draft. Saved revisions stay in the library.</p>",
+    score:
+      lesson(
+        "A percentile tells you where a company stands",
+        "An operating margin of 22% means $22 in operating profit per $100 in sales. A profitability percentile of 90 means the margin ranks above roughly 90% of the comparison group. These two numbers answer different questions.",
+      ) +
+      '<div class="acDemo"><small>FICTIONAL • ABC INDUSTRIES</small><output id="acScore" aria-live="polite"></output>' +
+      examples[0].factors
+        .map(
+          (f, i) =>
+            "<label>" +
+            R[f.id].name +
+            " · " +
+            f.weight +
+            '% <b id="acP' +
+            i +
+            '"></b><input type="range" min="0" max="100" value="' +
+            [95, 80, 90, 75][i] +
+            '"></label>',
+        )
+        .join("") +
+      btn("resetScore", "Reset example") +
+      "</div>" +
+      lesson(
+        "Read 95 → 33.25 · n = 450",
+        "The oriented percentile is 95. A 35% weight gives 95 × 0.35 = 33.25 points. There were 450 usable observations for that factor. Add all four contributions to get the score.",
+      ) +
+      lesson(
+        "How strong is a score of 87?",
+        "It fits this model well. As informal reading aids, 90–100 is very strong, 80–89 strong, 70–79 favorable, 60–69 moderately favorable, 40–59 mixed and below 40 weak. These bands have no validated predictive meaning. A score of 87 says nothing about an 87% chance of profit. N/A can mean missing inputs or an unmet rule.",
+      ),
+    catalog:
+      '<label>Search by name, topic or question<input id="acFind" type="search" placeholder="Try debt, volume or risk"></label><p id="acCount" role="status"></p><div id="acTerms"></div>',
+    build:
+      lesson(
+        "Start with one sentence",
+        "Write down what you want to find. For example, “I want profitable companies that look inexpensive and are gaining strength.” Choose factors for those characteristics and give your most important idea the largest weight.",
+      ) +
+      cards([
+        [
+          "Rank within · Who is the competition?",
+          "Universe compares all usable names. Sector compares similar businesses. Size uses USD market cap bands divided at $2B, $10B, $50B and $200B. Sector × size requires both matches. Group ranks need 10 observations per factor, universe ranks need two. Sector momentum often ties within one sector.",
+        ],
+        [
+          "High or low · Which end should win?",
+          "High rewards larger values. Low converts a percentile of 80 into 20. Choose Low for less volatility. Financial strength already reverses debt, so High favors less leverage.",
+        ],
+        [
+          "Weights · How important is each factor?",
+          "Use positive percentages totaling 100. Normalize changes weights of 50, 50 and 25 into 40, 40 and 20. It keeps the same proportions.",
+        ],
+        [
+          "Sector, industry and size · Which businesses?",
+          "Select a sector or a narrower industry. Minimum cap uses billions of dollars, so 10 means $10 billion. Leave a filter blank to remove that restriction. Filters apply after ranking.",
+        ],
+        [
+          "Price trend · Which direction?",
+          "Above 200-day price requires the close above its long average. The 50-day option responds faster. Minimum momentum is a percentage. A stock can pass one test and fail the other.",
+        ],
+        [
+          "Earnings and cash · Can the business support its price?",
+          "Positive earnings and free cash flow require usable positive yields. Minimum operating margin uses percent. A max positive P/E of 35 excludes losses and companies priced above 35 times earnings. Max leverage of 1 requires debt no greater than equity with a usable nonnegative ratio.",
+        ],
+        [
+          "Liquidity, volatility and quality · Can I use the data?",
+          "Minimum daily liquidity uses 50-day average trading dollars in millions. Max volatility of 40 means 40% annualized. The quality switch checks for a dated daily record, size group and revenue date. It cannot verify every observation.",
+        ],
+        [
+          "Save, restore and compare",
+          "Name your screen, generate rankings and Save revision. In Strategy Library duplicate it and change one setting. Save again. Compare the funded positions and weights. Open an earlier version to restore it. Export each strategy as a JSON file for backup and import it on another device. Browser storage does not sync.",
+        ],
+      ]) +
+      lesson(
+        "Four experiments to enter by hand",
+        "Use High unless marked Low. Keep a record of your hypothesis before looking at outcomes.",
+      ) +
+      cards([
+        [
+          "Profitable growth",
+          "Revenue growth 25%, earnings growth 25%, profitability 25%, financial strength 15%, earnings yield 10%. Try 25 equal positions with a 30% sector ceiling.",
+        ],
+        [
+          "Strong stocks on sale",
+          "12–1 momentum 30%, reversal 25%, residual momentum 20%, profitability 15%, financial strength 10%. Require positive earnings and price above the 200-day average. Check the reason for the decline.",
+        ],
+        [
+          "Conservative value",
+          "Earnings yield 25%, cash flow yield 25%, strength 20%, profitability 15%, volatility 15% Low. Compare within sectors and inspect exclusions.",
+        ],
+        [
+          "Sector leaders",
+          "Sector momentum 30%, sector-relative strength 25%, residual momentum 20%, acceleration 15%, directional volume 10%. Rank across the universe to retain between-sector differences.",
+        ],
+      ]) +
+      task(
+        "Change Universe to Sector and compare which companies move.",
+        link("builder"),
+      ),
+    cash:
+      lesson(
+        "How much goes into each stock?",
+        "Top N selects the highest N eligible companies. Equal divides capital evenly. Score divides it in proportion to scores. For scores of 90, 75 and 60, the first receives 90 / 225 = 40% before caps. Higher scores do not prove larger positions are justified.",
+      ) +
+      '<div class="acDemo"><small>HYPOTHETICAL • EQUAL WEIGHTS</small><output id="acMoney" aria-live="polite"></output><div class="acMeter"><i></i></div><label>Number of stocks <b id="acN"></b><input type="range" min="1" max="50" value="10"></label><label>Maximum stock weight <b id="acCap"></b><input type="range" min="1" max="20" value="5"></label></div>' +
+      lesson(
+        "Why is there cash left over?",
+        "With 10 positions capped at 5% each you can invest only half the money. Move the first slider to 25. This example assumes enough eligible stocks and no sector limit. In the builder, a 25% sector limit can leave more cash if the top names are concentrated. The model redistributes within Top N and never borrows.",
+      ) +
+      lesson(
+        "Check how often you trade",
+        "Monthly checks up to 12 times per year. Quarterly checks four times. A basis point is 0.01%. At 10 bp, each $10,000 traded costs $10. Buying and later selling the same dollar amount costs $20. Frequency and costs affect evaluations, not current scores.",
+      ) +
+      task(
+        "Compare funded positions, cash and sector weights before and after applying a cap.",
+        link("builder"),
+      ),
+    factor:
+      lesson(
+        "Are two factors telling the same story?",
+        "Select Residual momentum and Earnings yield. Check the number of companies with both measurements. Click a heatmap cell to change the pair. Spearman correlation compares their ranking order.",
+      ) +
+      '<div class="acScale"><span>−1 · Opposite</span><span>0 · Weak</span><span>+1 · Similar</span></div>' +
+      lesson(
+        "Read the color and the sign",
+        "Deep teal means similar rankings. Amber means opposing rankings. Near zero means little monotonic relationship. Low correlation alone does not establish predictive value. The comparison uses the preferred directions, so Low volatility and High stability can agree.",
+      ) +
+      cards([
+        [
+          "Distribution",
+          "Each bar counts raw observations in a range. The label is the lower edge. Long tails can make most stocks appear in just a few bins.",
+        ],
+        [
+          "Sector medians",
+          "The middle value is less affected by outliers. For margins of 5%, 10%, 15%, 20% and 80%, the median is 15% while the average is 26%.",
+        ],
+        [
+          "Shared top 25",
+          "Fourteen shared companies means fourteen names are in both lists. Shared factors can produce repeated signals across different models.",
+        ],
+        [
+          "Highest and lowest",
+          "Compare the raw values, peer counts and percentiles. Open a company to investigate unusual values. Missing observations do not receive a zero score.",
+        ],
+      ]) +
+      task(
+        "Compare Momentum with Residual momentum, then compare Earnings yield with Free cash flow yield. Which pair has more shared names?",
+        link("factors"),
+      ),
+    past:
+      lesson(
+        "Start with the comparison",
+        "Choose 434 names, Residual Momentum, quarterly rebalancing and 10 stocks. The archived charts compare the strategy after 10 bp per traded dollar against a gross eligible equal-weight portfolio. Scroll down for the original fee and benchmark controls.",
+      ) +
+      lesson(
+        "Which benchmark answers your question?",
+        "SPY represents the cap-weighted market. RSP gives stocks more equal influence. Eligible EW holds every qualifying stock for the same model. If a strategy earned 15%, SPY 11% and eligible EW 16%, stock selection lagged its own pool by one percentage point despite beating SPY. This example is hypothetical.",
+      ) +
+      lesson(
+        "Seven ways to read the charts",
+        "The year filter crops the display. It keeps earlier peaks and accumulated wealth.",
+      ) +
+      cards([
+        [
+          "Growth of $100",
+          "A line ending at $300 means wealth tripled. Look for long periods when the strategy fell behind.",
+        ],
+        [
+          "Cumulative gap",
+          "A rising line means the difference in cumulative returns is improving. Below zero means the strategy still trails.",
+        ],
+        [
+          "Drawdown",
+          "A fall from a $150,000 peak to $105,000 is a 30% drawdown. Month ends can miss larger daily losses.",
+        ],
+        [
+          "Rolling 12-month excess",
+          "Each point compares the preceding year. Look for persistent negative stretches. Adjacent windows share most observations.",
+        ],
+        [
+          "Calendar returns",
+          "Check whether one year explains most of the lead. The 2020 observation covers January through March only.",
+        ],
+        [
+          "Monthly turnover",
+          "Adds buys and sells relative to portfolio value. More trading increases the impact of costs.",
+        ],
+        [
+          "Sector weights",
+          "Look for dependence on one sector. The historical classification uses later sector labels.",
+        ],
+      ]) +
+      lesson("Performance glossary", "Compare risk as well as return.") +
+      cards([
+        [
+          "CAGR and volatility",
+          "CAGR is the constant annual rate that compounds to the ending wealth. Volatility measures how widely returns fluctuate. It is not an expected loss.",
+        ],
+        [
+          "Sharpe and Sortino",
+          "Sharpe divides annualized arithmetic excess return by volatility. Sortino uses downside variation. This study assumes zero cash return. Compare identical windows.",
+        ],
+        [
+          "Maximum drawdown and Calmar",
+          "Maximum drawdown is the worst peak-to-trough decline. Calmar divides CAGR by the magnitude of that loss. A 15% CAGR and 30% loss give 0.5.",
+        ],
+        [
+          "Beta and alpha",
+          "Beta estimates market sensitivity. A beta of 1.5 suggests larger moves than the market on average. The annual regression intercept estimates return unexplained by market exposure. It can reflect omitted risks or chance.",
+        ],
+        [
+          "Statistical significance",
+          "A p-value gauges how unusual results this extreme would be under a stated null model. A 95% interval from −3 to +7 points includes zero. HAC standard errors account for dependence. Testing many variants raises false-positive risk. Avoid tuning on the same sample.",
+        ],
+      ]) +
+      task(
+        "Switch to 441 securities. Both samples use later survivors and uncertain corporate actions from 2010 to March 2020. Missing delistings limit conclusions. Custom technical replays need an authorized local panel. No verified evidence of alpha.",
+        link("history"),
+      ),
+    future:
+      lesson(
+        "What happens after a signal?",
+        "Recording is disabled. The daily dashboard refresh updates the screen. It does not create a verified forecast.",
+      ) +
+      list([
+        "Freeze the full ranking, source hashes, model version and timestamp before trading.",
+        "Enter the top 10, 25 or 50 with equal weights at the next trading session’s close.",
+        "Compare with SPY, RSP and eligible EW after 21, 63, 126 and 252 additional trading sessions. These are roughly one, three, six and twelve months.",
+        "Reconcile dividends, splits, missing observations and delistings. Compare gross and net results at the same cost assumptions.",
+      ]) +
+      lesson(
+        "Read the counters",
+        "Latest signal is the last recorded selection. Pending means waiting to enter. Active means waiting for the horizon. Mature means completed. Unresolved means evidence is missing. An empty metric means unavailable.",
+      ) +
+      lesson(
+        "Read the results",
+        "Hit rate is the percentage of completed cohorts beating the benchmark. Mean excess is the average gap. Median is the middle gap. Many overlapping cohorts can reflect the same market move. Never compound them as independent portfolio returns.",
+      ) +
+      link("tracker"),
+    routine:
+      lesson(
+        "Fifteen minutes each morning",
+        "Use this checklist to narrow your research. Tick items as you go. It resets when you leave the lesson.",
+      ) +
+      [
+        [
+          "01–03",
+          "overview",
+          "Check the date and market breadth. How many companies are participating?",
+        ],
+        [
+          "04–06",
+          "intelligence",
+          "Which sectors are gaining strength? Check concentration.",
+        ],
+        [
+          "07–09",
+          "opportunities",
+          "Find recurring names. Check whether their models share factors.",
+        ],
+        [
+          "10–12",
+          "lab/library",
+          "Open a saved strategy. Inspect cash, exclusions and the strongest contributors.",
+        ],
+        [
+          "13–15",
+          "compare/NVDA/AMD",
+          "Compare two businesses. Write down one reason to investigate and one risk.",
+        ],
+      ]
+        .map(
+          ([time, url, t]) =>
+            '<div class="acCheck"><input type="checkbox" aria-label="Complete minutes ' +
+            time +
+            '"><a href="#' +
+            url +
+            '"><b>' +
+            time +
+            "</b> " +
+            t +
+            " →</a></div>",
+        )
+        .join("") +
+      lesson(
+        "Once a week",
+        'Read the <a href="#weekly">Weekly Market Report</a> and <a href="#watchlist">Watchlist & Insiders</a>. Check economic news, changes in leadership and deteriorating holdings. Review correlations before adding another factor.',
+      ) +
+      task(
+        "Keep a dated note of your original idea. Ask what evidence would change your mind. Avoid chasing the best historical result.",
+        link("", "Return to Quant Lab"),
+      ),
+  };
+  put(
+    "main",
+    '<div class="ac"><div class="acHero"><div><small>QUANT LAB ACADEMY &nbsp; / &nbsp; 0' +
+      (ix + 1) +
+      " OF 09</small><h2>" +
+      title +
+      "</h2><p>" +
+      sub +
+      '</p></div><svg viewBox="0 0 300 120" aria-hidden="true">' +
+      Array.from(
+        { length: 29 },
+        (_, i) =>
+          '<path d="M0 ' +
+          (95 + i) +
+          " Q82 " +
+          (120 - i * 4) +
+          " 145 " +
+          (71 + i / 2) +
+          " T300 " +
+          (7 + i * 2) +
+          '" fill="none" stroke="#5cffe1" stroke-opacity="' +
+          (0.88 - i * 0.023) +
+          '"/>',
+      ).join("") +
+      '</svg></div><div class="acGrid"><div class="acMenu">' +
+      course
+        .map(
+          (c, i) =>
+            '<div class="' +
+            (ix === i ? "here" : "") +
+            '">' +
+            go(i, "0" + (i + 1) + "　" + c[1]) +
+            "</div>",
+        )
+        .join("") +
+      '</div><section id="acLesson">' +
+      text[slug] +
+      '<div class="acFoot">' +
+      (ix ? go(ix - 1, "← Previous") : "<span></span>") +
+      (ix < 8
+        ? go(ix + 1, "Next · " + course[ix + 1][1] + " →")
+        : go(0, "Start again ↑")) +
+      "</div></section></div></div>",
+  );
+  if (!ix) examples.forEach((c, i) => on("try" + i, () => edit(c)));
+  const demo = document.querySelector(".acDemo");
+  if (demo) {
+    let sliders = [...demo.querySelectorAll("input")];
+    function update() {
+      if (slug === "score") {
+        let total = 0;
+        sliders.forEach((s, i) => {
+          let v = (s.value * examples[0].factors[i].weight) / 100;
+          total += v;
+          $("acP" + i).textContent = s.value + " → " + fmt(v) + " pts";
+        });
+        $("acScore").textContent = fmt(total) + " / 100";
+      } else {
+        let [n, c] = sliders.map((s) => +s.value),
+          funded = Math.min(n * c, 100);
+        $("acN").textContent = n;
+        $("acCap").textContent = c + "%";
+        $("acMoney").textContent =
+          "$" +
+          (funded * 1000).toLocaleString("en-US") +
+          " invested · " +
+          (100 - funded) +
+          "% cash";
+        demo.querySelector("i").style.width = funded + "%";
+      }
+    }
+    demo.oninput = update;
+    update();
+    if (slug === "score")
+      on("resetScore", () => {
+        sliders.forEach((s) => (s.value = s.defaultValue));
+        update();
+      });
+  }
+  if (slug === "catalog") {
+    const simple = {
+      momentum:
+        "How much did the stock rise over a year, skipping the latest month? A winner can reverse.",
+      residual:
+        "How much strength remains after estimated market exposure? A 20% gain versus 12% expected leaves 8 percentage points in a simple example. The model standardizes errors. Sector news can still matter.",
+      adjusted:
+        "How smooth was the climb? With 30% momentum, 15% volatility gives 2 versus 0.75 at 40% volatility.",
+      consistency:
+        "How often did the price rise? 42 positive periods out of 62 beat 31. One big loss can still outweigh small gains.",
+      acceleration:
+        "Is momentum picking up? A recent climb of 12% after 3% suggests improvement. Short bursts can fade.",
+      reversal:
+        "Has the stock fallen more than market exposure suggests? High means recent weakness. Check whether the reason is temporary.",
+      earnings:
+        "How much annual profit do you get per dollar of market value? $1B profit on $10B is 10%. Earnings may shrink.",
+      cashflow:
+        "How much cash remains after capital spending? $1.5B operating cash less $500M spending leaves $1B. Financial companies are excluded.",
+      profitability:
+        "How much operating profit remains from sales? $25 on $100 means 25%. Compare similar industries. Financials are excluded.",
+      growth:
+        "Is sales growth itself speeding up? Growth of 20% after 10% is a 10-point improvement.",
+      strength:
+        "How large is debt relative to equity? Lower leverage scores higher. This misses interest rates and debt maturity dates.",
+      severity:
+        "How far below the yearly high? $75 after a $100 high is 25% down. Choose High for deeper declines or Low for stocks nearer highs.",
+      stability:
+        "How calm are sampled price moves? High favors smoother stocks. Large losses can occur between samples.",
+      compression:
+        "Is the trading range getting quieter? Lower recent variation than before can precede a move in either direction.",
+      volume:
+        "Did an unusually busy day finish up or down? A high reading rewards a price increase with heavy trading.",
+      rotation:
+        "Which sector ETF has been strongest over three months? Stocks in the same sector share this input.",
+      relative:
+        "Did the stock beat its sector? A 30% gain against 18% produces about 10.17% relative growth. The sector itself might still be falling.",
+      revenue:
+        "Are sales growing? $100M to $120M means 20% growth. Sales can grow while profits fall.",
+      income:
+        "Is annual net profit growing? $10M to $15M means 50%. A small starting figure can exaggerate growth.",
+      vol63:
+        "How widely do daily returns fluctuate? Choose Low to favor steadier prices. A 25% reading does not forecast a 25% loss.",
+      rv: "Is trading busier than usual? 2× means twice the usual volume. Check the direction of price moves separately.",
+      sma200Gap:
+        "Where is the price relative to its longer trend? $120 versus a $100 average is 20% above. High can also mean stretched.",
+      sma50Gap:
+        "Where is price relative to its medium trend? $110 versus a $100 average is 10% above. This reacts faster than the 200-day measure.",
+      rsi: "How strong are recent gains compared with losses? Above 70 is often called overbought and below 30 oversold. Neither guarantees a reversal.",
+    };
+    $("acFind").oninput = () => {
+      let ids = keys(R).filter((k) =>
+        (R[k].name + " " + R[k].group + " " + simple[k] + " " + k)
+          .toLowerCase()
+          .includes($("acFind").value.trim().toLowerCase()),
+      );
+      $("acCount").textContent =
+        ids.length + " of " + keys(R).length + " factors · select a name";
+      $("acTerms").innerHTML = ids
+        .map(
+          (k) =>
+            "<details><summary>" +
+            R[k].name +
+            " <small>" +
+            R[k].group +
+            "</small></summary><p>" +
+            simple[k] +
+            "</p><p><b>Default preference · " +
+            R[k].direction +
+            "</b><br>" +
+            e(R[k].formula) +
+            "<br>" +
+            e(R[k].limit) +
+            "</p>" +
+            btn("inspect" + k, "Inspect in Factor Research →") +
+            "</details>",
+        )
+        .join("");
+      ids.forEach((k) =>
+        on("inspect" + k, () => {
+          factor = k;
+          second = k === "earnings" ? "residual" : "earnings";
+          location.hash = "lab/factors";
+        }),
+      );
+    };
+    $("acFind").oninput();
+  }
+}
+
   window.labWorkspace = () => {
     let k = location.hash.split("/")[1] || "";
     if (!Object.hasOwn(tabs, k)) k = "";
@@ -8885,8 +9513,9 @@ window.localReplay = (() => {
       history: archive,
       factors,
       tracker,
-      methods,
+      methods,academy,
     })[k]();
+    if(k!=="academy") labHint(k);
   };
   if (/^#lab($|\/)/.test(location.hash)) {
     render();

@@ -1526,3 +1526,42 @@ dialog:has(.scroll) {
     white-space: normal;
   }
 }
+#v3 .vnav a[href="#lab/academy"]{color:#006654;background:#daf5ed;border-radius:7px;padding-inline:13px}
+#v3 .acHint{display:flex;align-items:baseline;justify-content:space-between;gap:10px;background:#e8f4f3;padding:6px 15px;border-radius:9px;flex-wrap:wrap}
+#v3 .acHint details{border:0;margin:0;flex:1 1 220px}
+#v3 .acHint label,#v3 .acCheck{display:flex;align-items:center;gap:10px}
+#v3 .acHint input,#v3 .acCheck input{width:18px;height:18px;accent-color:var(--teal)}
+#v3 .acHint label{margin:0}
+#v3 .acHero{background:radial-gradient(ellipse at 90% 110%,#06695e,transparent 65%),#10253e;color:white;display:flex;align-items:center;justify-content:space-between;border-radius:15px;padding:clamp(20px,3vw,38px);overflow:hidden;position:relative}
+#v3 .acHero h2{font-size:clamp(27px,3vw,42px);letter-spacing:-.04em;color:white;margin:11px 0 5px}
+#v3 .acHero p{color:#d2e6ee;margin:0;font-size:16px}
+#v3 .acHero small,#v3 .acDemo small{color:#86efda;letter-spacing:.15em;font-size:11px;margin:0}
+#v3 .acHero svg{width:34%;flex:none}
+#v3 .acGrid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
+#v3 .acMenu{display:grid;gap:3px;position:sticky;top:16px}
+#v3 .acMenu a{display:block;font-weight:600;color:#455970;padding:12px;border-radius:8px}
+#v3 .acMenu .here a,#v3 .acMenu a:hover{background:#d8f2ea;color:#006251}
+#v3 #acLesson{margin:0;padding:clamp(17px,3vw,40px);font-size:16px;line-height:1.65}
+#v3 #acLesson h3{font-size:21px;letter-spacing:-.025em}
+#v3 #acLesson p,#v3 #acLesson li{color:#40556b;max-width:76ch;margin:10px 0 19px}
+#v3 .ac ol{padding-left:25px}
+#v3 .ac li::marker{color:#007361;font-weight:bold}
+#v3 .acDemo{background:#112a43;color:white;padding:22px;border-radius:14px;margin:22px 0}
+#v3 .acDemo output{display:block;font-size:clamp(21px,2vw,30px);font-weight:bold;margin:9px 0 16px}
+#v3 .acDemo label{color:white;font-size:14px}
+#v3 .acDemo b{color:#87eed7;float:right}
+#v3 .acDemo input{accent-color:#4de2c4;padding:0;height:28px;cursor:pointer}
+#v3 .acMeter{background:#47637d;border-radius:8px;overflow:hidden;margin:20px 0}
+#v3 .acMeter i{display:block;height:13px;background:#55e3cc}
+#v3 .acTask,#v3 .acCheck{padding:16px;background:#edf7f5;border-radius:10px;margin:10px 0}
+#v3 .acFoot,#v3 .acScale{display:flex;justify-content:space-between;font-weight:bold;font-size:14px;gap:12px;margin-top:22px}
+#v3 .acScale{background:linear-gradient(90deg,#ffd393,#f7fafb,#7cdbc6);padding:15px;border-radius:10px;margin-bottom:22px}
+@media(max-width:800px){
+#v3 .acGrid{grid-template-columns:minmax(0,1fr);gap:12px}
+#v3 .acMenu{position:static;grid-template-columns:1fr 1fr;gap:2px}
+#v3 .acMenu a{font-size:12px;padding:7px 3px}
+#v3 .acHero svg{position:absolute;right:-20px;bottom:-6px;opacity:.35}
+#v3 .acHint{gap:0}
+#v3 .acDemo b{float:none;display:block}
+#v3 .acScale{font-size:11px;padding:9px}
+}
