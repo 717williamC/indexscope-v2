@@ -9599,17 +9599,41 @@ if(ev.target.dataset.draft){window.openLabDraft(JSON.parse(ev.target.dataset.dra
   const worker = "https://indexscope-ai.717william.workers.dev";
   if (window.parent === window) {
     const bar = document.querySelector("#askIdeas");
-    if (bar && !D.monitor.archived && new URLSearchParams(location.search).get("claude")==="1")
-      bar.insertAdjacentHTML(
-        "beforebegin",
-        '<a id="privateChat" style="padding:10px 18px;font-weight:700" href="' +
-          worker +
-          '/" target="_blank" rel="noopener noreferrer">Open private Claude workspace ↗</a>',
-      );
+    if (bar && !D.monitor.archived) {
+      const link = document.createElement("a");
+      link.id = "privateChat";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "✦  Claude · Open owner dashboard ↗";
+      link.style.cssText = "padding:10px 16px;font-weight:700;display:block";
+      const sync = () => link.href = worker + "/?dashboard=1" + location.hash;
+      sync();
+      addEventListener("hashchange", sync);
+      bar.before(link);
+    }
     return;
   }
-  if (location.hash !== "#research-tools") return;
   const z = window.IndexScopeV3;
+  if (new URLSearchParams(location.search).get("assistant")==="panel" && !D.monitor.archived) {
+    const button=document.getElementById("askLab");
+    const sync=()=>parent.postMessage({
+      type:"view", route:location.hash, theme:document.documentElement.dataset.theme,
+      model:document.querySelector("#eqStrategy,#labModel,#group")?.value
+    },worker);
+    addEventListener("hashchange",sync);
+    document.addEventListener("change",sync);
+    new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+    sync();
+    addEventListener("message",e=>{
+      if(e.source!==parent||e.origin!==worker)return;
+      if(e.data?.type==="connected"){
+        button.textContent="✦  Ask Claude";
+        button.onclick=()=>{sync();parent.postMessage({type:"open"},worker)};
+      }
+      if(e.data?.type==="company" && /^[A-Z.-]{1,10}$/.test(e.data.ticker))
+        location.hash="company/"+e.data.ticker;
+    });
+  } else if (location.hash !== "#research-tools") return;
   const slim = (r) => ({
     ticker: r.t,
     name: r.n,

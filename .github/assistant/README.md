@@ -19,3 +19,7 @@ Only monthly counters are written by the Worker. The browser keeps up to 60 mess
 ## Verification
 
 From this directory run node test.mjs then node check.cjs with Node 24, Playwright and Chromium. Tests use generated signing keys, in-memory SQLite and intercepted responses. No provider spend. The local render.json test artifact must not be committed.
+
+## Owner dashboard
+
+Ask IndexScope → Claude opens /?dashboard=1 on the authenticated Worker. Bookmark that address for direct access. The Worker root remains standalone. Deploy this revision of worker.mjs manually after Pages updates. No new bindings. The current route and selected view accompany questions. The dashboard stays in a separate-origin frame, with source and origin checks. Private chat stays in the owner window. Browser storage for dashboard preferences and custom strategies may be partitioned. Use JSON export/import if needed. Archived pages and external links may leave the integrated view.
