@@ -2792,7 +2792,7 @@ function company(names) {
  ${second ? `<div class="signals companies">${names.map((t) => `<div><a href="${symbolRoute(t)}">${esc(t)} · ${esc(title(t))}</a><strong>${money(technical.get(t)?.c)} &nbsp; ${change(technical.get(t)?.chg)}</strong></div>`).join("")}</div>` : ""}
  <p>Current ticker lookup only. Historical identity and filing availability unverified. Source dates have no intraday timestamps.</p>
  ${second ? comparison(names) : ""}
- <p>Historical company trends unavailable · No verified dated share-class series.</p>
+ <p>Current ticker history · Historical share-class identity unverified.</p>
  ${names.map(t=>filingCard(t)).join('')}${names.map(annualDetails).join('')}${modelProfile(names)}
  ${formula}
  <div class="models">${Object.keys(values[0])
@@ -6658,10 +6658,158 @@ for (let [k, title, target] of [
 }
 const jump = (url, text) =>
   '<a class="eqJump" href="' + url + '">' + text + " →</a>";
+function companyChart(t, heading) {
+  if (!contextData() || $('priceCard')) return
+  const prior = !tape.bars[t]
+  const record = tape.bars[t] || tape.prior?.[t]
+  const card = document.createElement('section')
+  card.id='priceCard'
+  card.className='panel'
+  heading.after(card)
+  const dates = tape.dates.slice(0,prior?-1:undefined).slice(-record?.[1].length)
+  if(!record || dates[0]!==record[0] || !record[1].length){
+    card.textContent='Daily price history unavailable.'
+    return
+  }
+  const series=dailySeries(record[1],dates)
+  const end=series.at(-1), year=end.date.slice(0,4)
+  const ytd=tape.dates.filter(d=>d.startsWith(year)&&d<=end.date).length
+  const windows={'1M':21,'3M':63,'6M':126,YTD:ytd,'1Y':252,'2Y':504,'3Y':756}
+  let range=series.length>=63?'3M':'1M'
+  const pane=document.createElement('div'), modal=document.createElement('dialog')
+  pane.className='pricePane'
+  modal.id='priceZoom'
+  modal.setAttribute('aria-label',t+' price chart')
+  card.append(pane,modal)
+  pane.innerHTML='<div class="priceBar"><div id="priceWindows">'+Object.keys(windows).map(k=>'<button>'+k+'</button>').join('')+'</div>'+
+    '<div><button id="studies" aria-expanded="false">Indicators</button><button id="overlay" aria-expanded="false">Compare</button><button id="zoom">⛶ Expand</button></div></div>'+
+    '<div hidden id="studyMenu"><label><input type="checkbox" value="sma50"> SMA 50</label><label><input type="checkbox" value="sma200"> SMA 200</label><select aria-label="Chart study" id="studyChoice"><option value="">No study</option><option value="v">Volume</option><option value="rsi">RSI</option><option value="macd">MACD</option></select></div>'+
+    '<div hidden id="compareMenu"><select id="chartPeer" aria-label="Compare price change"><option value="">No comparison</option><option value="SPY">S&P 500 · SPY (sampled)</option>'+Object.keys(by).sort().filter(k=>k!==t).map(k=>'<option>'+esc(k)+'</option>').join('')+'</select></div>'+
+    '<div id="priceQuote"></div><div id="priceCanvas"></div><small id="priceSource"></small>'
+  for(const [id,menu] of [['studies','studyMenu'],['overlay','compareMenu']]){
+    $(id).onclick=()=>{
+      $(menu).hidden=!$(menu).hidden
+      $(id).setAttribute('aria-expanded',String(!$(menu).hidden))
+    }
+  }
+  $('zoom').onclick=()=>{
+    if(modal.open)return modal.close()
+    modal.append(pane)
+    modal.showModal()
+    $('zoom').textContent='Close ×'
+    $('zoom').focus()
+    draw()
+  }
+  modal.onclose=()=>{
+    if(!card.isConnected)return
+    card.prepend(pane)
+    $('zoom').textContent='⛶ Expand'
+    $('zoom').focus()
+    draw()
+  }
+  for(const btn of $('priceWindows').children)btn.onclick=()=>{range=btn.textContent;draw()}
+  pane.onchange=draw
+  function draw(){
+    const box=$('priceCanvas'),quote=$('priceQuote'),source=$('priceSource')
+    const n=windows[range],rows=series.slice(-n),peer=$('chartPeer').value
+    for(const btn of $('priceWindows').children)btn.setAttribute('aria-pressed',String(btn.textContent===range))
+    quote.textContent=''
+    source.textContent=''
+    if(n<2||rows.length!==n){
+      box.textContent='Insufficient history for '+range+'. Available from '+dates[0]+' to '+end.date+'.'
+      return
+    }
+    const notes=['Price only · excludes dividends']
+    let other=[],indices=rows.map((_,i)=>i)
+    if(peer==='SPY'){
+      const spy=etf('SPY')
+      if(!prior&&D.etf===end.date&&n>=3&&n<=126&&spy.px?.length===63){
+        // Producer samples offsets −125, −123, …, −1. Include the separately reported close.
+        indices=indices.filter(i=>(n-1-i)%2===1||i===n-1)
+        other=indices.map(i=>i===n-1?spy.c:spy.px[63-(n-i)/2])
+        notes.push('SPY sampled every other session plus latest close · dates inferred, fills possible')
+      }else notes.push('SPY unavailable here · use 1M, 3M or 6M with current data')
+    }else if(peer){
+      const b=tape.bars[peer]
+      if(!prior&&b&&b[1].length>=n&&b[0]===tape.dates.at(-b[1].length))other=b[1].slice(-n).map(r=>r[3])
+      else notes.push(peer+' unavailable for this window')
+    }
+    if(other.some(v=>!Number.isFinite(v)||v<=0)){other=[];notes.push('Missing comparison prices')}
+    if(!other.length)indices=rows.map((_,i)=>i)
+    const data=indices.map(i=>rows[i]),base=data[0].c
+    const pct=(v,b)=>100*(v/b-1),scale=v=>other.length?pct(v,base):v
+    notes.unshift((prior?'Prior session only · ':'')+data[0].date+' – '+end.date)
+    const lines=[[t,data.map(r=>scale(r.c)),'var(--trace)']]
+    if(other.length)lines.push([peer,other.map(v=>pct(v,other[0])),'#9980e5'])
+    for(const input of $('studyMenu').querySelectorAll('input:checked')){
+      const values=data.map(r=>valid(r[input.value])?scale(r[input.value]):null)
+      if(values.some(valid))lines.push([input.value.toUpperCase(),values,input.value==='sma50'?'#d68a20':'#528ade'])
+      else notes.push(input.value.toUpperCase()+' unavailable')
+    }
+    const w=Math.max(260,box.clientWidth),h=modal.open?Math.max(200,innerHeight-265):w<550?182:240
+    const x=i=>6+(w-80)*i/(data.length-1)
+    let markup=''
+    function plot(layers,top,height,unit){
+      const vals=layers.flatMap(l=>l[1]).filter(valid)
+      if(!vals.length){notes.push('Study unavailable');return}
+      const lo=Math.min(...vals),hi=Math.max(...vals)
+      const y=v=>top+height*(hi===lo?0.5:(hi-v)/(hi-lo))
+      for(const v of new Set([lo,(hi+lo)/2,hi])){
+        const label=Math.abs(v)>9999?(v/1e6).toFixed(1)+'M':v.toFixed(2)+unit
+        markup+='<path stroke="currentColor" opacity=".13" d="M6 '+y(v)+'H'+(w-68)+'"/><text x="'+(w-2)+'" y="'+(y(v)+4)+'" text-anchor="end">'+label+'</text>'
+      }
+      layers.forEach(([name,a,color],i)=>{
+        const path=a.map((v,j)=>valid(v)?(valid(a[j-1])?'L':'M')+x(j)+' '+y(v):'').join(' ')
+        if(top===10&&!i)markup+='<defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".18"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs><path fill="url(#wash)" d="'+path+' V'+(top+height)+' H6 Z"/>'
+        markup+='<path fill="none" stroke="'+color+'" stroke-width="'+(i?1.6:2.1)+'" d="'+path+'"/>'
+      })
+    }
+    plot(lines,10,h-20,other.length?'%':'')
+    const study=$('studyChoice').value
+    const studies=study?[[study,data.map(r=>r[study]),'var(--trace)']]:[]
+    if(study==='macd')studies.push(['signal',data.map(r=>r.signal),'#d68a20'])
+    if(study)plot(studies,h+12,68,'')
+    const height=h+(study?94:0)
+    box.innerHTML='<svg role="slider" aria-label="Inspect closing prices" tabindex="0" aria-valuemin="0" aria-valuemax="'+(data.length-1)+'" viewBox="0 0 '+w+' '+height+'">'+markup+'<path id="probe" stroke="currentColor" stroke-dasharray="3 4" opacity=".55"/></svg>'
+    source.textContent=notes.join(' · ')
+    const svg=box.firstChild
+    let index
+    function inspect(i){
+      index=Math.max(0,Math.min(data.length-1,i))
+      const r=data[index],delta=pct(r.c,base)
+      $('probe').setAttribute('d','M'+x(index)+' 0V'+height)
+      quote.innerHTML='<strong>'+esc(t)+' '+money(r.c)+'</strong> '+(delta>=0?'+':'')+delta.toFixed(2)+'% since start · '+esc(r.date)
+      for(const [name,a,color] of [...lines.slice(1),...studies]){
+        const v=a[index]
+        quote.innerHTML+=' <b style="color:'+color+'">'+esc(name==='v'?'Volume':name)+' '+(valid(v)?v.toLocaleString('en-US',{maximumFractionDigits:2})+(other.length&&!studies.some(layer=>layer[1]===a)?'%':''):'—')+'</b>'
+      }
+      svg.setAttribute('aria-valuenow',index)
+      svg.setAttribute('aria-valuetext',quote.textContent)
+    }
+    svg.onpointermove=svg.onpointerdown=e=>{
+      const rect=svg.getBoundingClientRect()
+      inspect(Math.round(((e.clientX-rect.left)*w/rect.width-6)*(data.length-1)/(w-80)))
+    }
+    svg.onpointerleave=e=>{if(e.pointerType==='mouse')inspect(data.length-1)}
+    svg.onkeydown=e=>{
+      const keys={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:data.length-1}
+      if(Object.hasOwn(keys,e.key)){e.preventDefault();inspect(keys[e.key])}
+    }
+    inspect(data.length-1)
+  }
+  draw()
+  let width=pane.clientWidth
+  const observer=new ResizeObserver(()=>{
+    if(!card.isConnected)return observer.disconnect()
+    if(pane.clientWidth!==width){width=pane.clientWidth;draw()}
+  })
+  observer.observe(pane)
+}
 function context() {
   let [k, ...ts] = location.hash.slice(1).split("/"),
     h = $("content").querySelector("h1");
   if (!h) return;
+  if(k==='company' && ts.length===1 && Object.hasOwn(by,ts[0]))companyChart(ts[0],h)
   let links = "";
   if (k === "learn") {
     guideLessons();

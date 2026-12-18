@@ -1619,3 +1619,21 @@ main{padding-bottom:84px}
 #researchChat #privateChat{font-size:12px}
 #researchChat #messages{height:45dvh;min-height:75px}
 @media(max-height:500px){#researchChat .askIntro,#researchChat #askIdeas{display:none}}
+
+#priceCard{margin:12px 0;padding:clamp(10px,2vw,22px)}
+.pricePane{--trace:#087d72;color:var(--ink);font-variant-numeric:tabular-nums}
+[data-theme=dark] .pricePane{--trace:#5bdcc0}
+.priceBar,.priceBar>div,.pricePane [id$=Menu]:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.priceBar{justify-content:space-between}
+.pricePane button{background:transparent;color:var(--muted);border:0;font-size:13px;font-weight:650;padding:8px;border-radius:8px;min-height:36px}
+.pricePane button:is(:hover,[aria-expanded=true]){color:var(--trace);background:var(--soft)}
+.pricePane button[aria-pressed=true]{background:#07695d;color:#fff}
+.pricePane [id$=Menu]:not([hidden]){gap:14px;padding-top:8px}
+#priceQuote{font-size:13px;padding:10px 0}
+#priceQuote strong{font-size:19px;margin-right:6px}
+#priceQuote b{display:inline-block;margin-left:6px}
+#priceCanvas svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
+#priceCanvas text{fill:currentColor;font-size:11px}
+#priceSource{color:var(--muted);display:block;margin-top:6px}
+#priceZoom{background:var(--paper,white);width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:16px;border:none}
+@media(max-width:540px){#priceWindows{width:100%;gap:0;justify-content:space-between}.pricePane button{padding:5px;font-size:12px}.priceBar>div+div{width:100%;justify-content:space-between}}
