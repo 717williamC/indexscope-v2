@@ -526,6 +526,7 @@ def main():
             cache = json.load(fh)
         if os.getenv("TARGET_CLOSE"):
             supplement(table, cache, os.environ["TARGET_CLOSE"], os.getenv("SEC_CONTACT", ""))
+            cache["membership"] = {r.ticker: str(int(r.cik)) for r in table.itertuples()}
             with open(CACHE, "w") as fh:
                 json.dump(cache, fh)
             with open("missing-sec.json", "w") as fh:
