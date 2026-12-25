@@ -34,12 +34,20 @@ def capture(day, folder):
     if contact and (os.getenv('ENRICH')=='yes' or (date.fromisoformat(day)-date.fromisoformat(old['fetched'])).days>=7):
         success=run('fundamentals.py','--fetch',keys=('SEC_CONTACT',),optional=True)
         updated=json.loads(cache.read_bytes()) if success else None
-        if not updated or len(updated['companies'])<len(old['companies']):
+        if not updated or len(updated['companies']) != updated['expected'] or updated['fetched'] > day:
             shutil.copyfile(ENGINE/cache.name,cache)
             warnings.append('SEC refresh incomplete · retained financial statements')
     if not contact:
         warnings.append('SEC contact unavailable · cached financial statements, no insider update')
-    run('fundamentals.py','--build')
+    run('fundamentals.py','--build',keys=('SEC_CONTACT',))
+    missing=json.loads((folder/'missing-sec.json').read_bytes())
+    added=set(json.loads(cache.read_bytes())['companies'])-set(old['companies'])
+    print('SEC new issuers',sorted(added),'unavailable tickers',missing,flush=True)
+    require(len(missing)<=5, 'Excessive SEC coverage loss')
+    if missing:
+        warnings.append('SEC fundamentals unavailable · '+', '.join(missing))
+    if added:
+        warnings.append('SEC cache supplemented for new issuers · base date shown')
     filings=Path('.form4/insider_cache.json')
     if contact and filings.is_file() and not filings.is_symlink():
         shutil.copyfile(filings,folder/filings.name)

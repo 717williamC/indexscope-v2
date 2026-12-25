@@ -222,6 +222,36 @@ def extract(facts, asof=None):
     return out
 
 
+def missing_issuers(table, cache):
+    return table[~table.cik.map(lambda c: str(int(c)) in cache["companies"])]
+
+
+def supplement(table, cache, day, contact, session=None):
+    """Fill only new CIKs. Preserve the full-cache date and actual retrieval dates."""
+    missing = missing_issuers(table, cache).drop_duplicates("cik")
+    if missing.empty or "@" not in contact:
+        return
+    import requests
+    if session is None:
+        session = requests.Session()
+        session.headers.update({"User-Agent": f"SP500 dashboard {contact}"})
+    for r in missing.itertuples():
+        try:
+            facts = fetch_facts(r.cik, session)
+            if not facts:
+                continue
+            if int(facts["cik"]) != int(r.cik):
+                raise ValueError("SEC issuer mismatch")
+            data = extract(facts, asof=day)
+            if data["ttm"] or data["bs"] or data["annual"]:
+                data["retrieved"] = date.today().isoformat()
+                cache["companies"][str(int(r.cik))] = data
+        except requests.RequestException:
+            continue
+        finally:
+            time.sleep(0.12)
+
+
 def fetch_all(table, contact, cache_path=CACHE):
     import requests
     s = requests.Session()
@@ -232,7 +262,9 @@ def fetch_all(table, contact, cache_path=CACHE):
         try:
             facts = fetch_facts(r.cik, s)
             if facts:
-                data[str(int(r.cik))] = extract(facts)
+                if int(facts["cik"]) != int(r.cik):
+                    raise ValueError("SEC issuer mismatch")
+                data[str(int(r.cik))] = extract(facts, asof=os.getenv("TARGET_CLOSE"))
             else:
                 failed.append(r.ticker)
         except Exception:  # noqa: BLE001
@@ -240,7 +272,8 @@ def fetch_all(table, contact, cache_path=CACHE):
         if i % 50 == 0:
             print(f"  {i} / {len(ciks)} companies")
         time.sleep(0.12)                 # SEC limit is 10 requests per second
-    payload = {"fetched": date.today().isoformat(), "companies": data}
+    payload = {"fetched": date.today().isoformat(), "companies": data,
+               "expected": len(ciks)}
     with open(cache_path, "w") as fh:
         json.dump(payload, fh)
     print(f"Fetched {len(data)} companies from the SEC; {len(failed)} failed{': ' + ', '.join(failed[:20]) if failed else ''}")
@@ -301,7 +334,7 @@ def compute(table, cache, prices, weights=None):
     for r in table.itertuples():
         c = comp.get(str(int(r.cik)))
         if not c:
-            continue
+            c = {"ttm": {}, "bs": {}, "annual": {}}
         t, bs, an = c["ttm"], c["bs"], c["annual"]
         fin = r.sector == "Financials"
         price = prices.get(r.ticker, np.nan)
@@ -407,6 +440,8 @@ def compute(table, cache, prices, weights=None):
             f.append("Shares up 10%+ in 3y")
         return f
     df["flags"] = [flags(m) for _, m in df.iterrows()]
+    for ticker in missing_issuers(table, cache).ticker:
+        df.at[ticker, "flags"] = ["SEC fundamentals unavailable"]
     return df
 
 
@@ -489,6 +524,12 @@ def main():
             return
         with open(CACHE) as fh:
             cache = json.load(fh)
+        if os.getenv("TARGET_CLOSE"):
+            supplement(table, cache, os.environ["TARGET_CLOSE"], os.getenv("SEC_CONTACT", ""))
+            with open(CACHE, "w") as fh:
+                json.dump(cache, fh)
+            with open("missing-sec.json", "w") as fh:
+                json.dump(sorted(missing_issuers(table, cache).ticker), fh)
         print("Downloading latest prices...")
         prices, asof = latest_prices(table["ticker"])
         bt, weights = None, None
