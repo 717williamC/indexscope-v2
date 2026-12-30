@@ -133,6 +133,42 @@ js = js.replace(
     "Compare with IJR, IWM, SPY and eligible EW",
 )
 js = js.replace("https://indexscope-ai.717william.workers.dev", "about:blank")
+# Keep the full purchase list and offer the original producer's nested screens.
+js = js.replace('routes.indexOf(location.hash.startsWith("#lab/")', 'routes.indexOf(location.hash==="#watchlist/insider" ? "watchlist" : location.hash.startsWith("#lab/")')
+assert js.count("const rows = L.lists;") == 1
+js = js.replace("const rows = L.lists;", """
+  const rows = {...L.lists, sugg:L.lists.sugg.map(r=>({...r,...r.ins}))};
+  // December's original export stored the producer's checks as reasons.
+  const quality = r => r.passQuality ?? list(r.good).some(x=>x.startsWith("Quality "));
+  const trend = r => r.passTrend ?? list(r.good).some(x=>x.startsWith("Healthy trend:"));
+  const tiers = [
+    ["High conviction · Quality + trend",r=>quality(r)&&trend(r)],
+    ["Quality only",quality],
+    ["All insider buying",()=>true]
+  ];
+""").replace('  function draw() {\n    const key = $("listName").value,', """
+  const filters = document.createElement("section");
+  filters.innerHTML = '<div class="tools">'+tiers.map(([label,test],i)=>
+    '<button type="button" data-tier="'+i+'">'+label+' · '+rows.sugg.filter(test).length+'</button>').join("")+'</div>'+
+    '<p>At least one officer or director reported $50,000 or more in purchases in filings over the last 60 calendar days. Quality requires a score of 60+, at most one financial flag and no loss flag. High conviction also requires Stage 2 or both price and the 50-day average above the 200-day average.</p>'+
+    '<small>Experimental Small Cap screen · No independent Small Cap backtest. Counts precede search and sector filters. Buyer details show up to five reported owner/title groups.</small>';
+  $("matches").before(filters);
+  let tier=0;
+  const picker=$("listName");
+  if(location.hash==="#watchlist/insider")picker.value="sugg";
+  const buttons=filters.querySelectorAll("button");
+  buttons.forEach((b,i)=>b.onclick=()=>{tier=i;draw()});
+  function draw() {
+    filters.hidden=picker.value!=="sugg";
+    buttons.forEach((b,i)=>{
+      b.setAttribute("aria-pressed",String(i===tier));
+      b.style.cssText=i===tier?"background:#6943af;color:white;border-color:#6943af":"";
+    });
+    const key = $("listName").value,""").replace(
+    'const found = rows[key].filter(', 'const found = (key==="sugg"?rows.sugg.filter(tiers[tier][1]):rows[key]).filter('
+).replace('Explore Insider Intelligence →</a>', 'Explore Insider Intelligence →</a> <a class="eqJump" href="#watchlist/insider">Insider buying screens →</a>')
+assert 'const filters = document.createElement("section");' in js and 'tiers[tier][1]' in js
+
 (out / "small.js").write_text(js)
 page = out / "small.html"
 page.write_text(

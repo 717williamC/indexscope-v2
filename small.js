@@ -1000,7 +1000,7 @@ function render() {
     window.scrollTo(0, 0);
     return;
   }
-  let i = routes.indexOf(location.hash.startsWith("#lab/") ? "lab" : location.hash.slice(1));
+  let i = routes.indexOf(location.hash==="#watchlist/insider" ? "watchlist" : location.hash.startsWith("#lab/") ? "lab" : location.hash.slice(1));
   if (i < 0) i = 0;
   document
     .querySelectorAll("nav a")
@@ -2404,11 +2404,21 @@ function rotationSummary() {
   );
 }
 function watchTools() {
-  const rows = L.lists;
+  
+  const rows = {...L.lists, sugg:L.lists.sugg.map(r=>({...r,...r.ins}))};
+  // December's original export stored the producer's checks as reasons.
+  const quality = r => r.passQuality ?? list(r.good).some(x=>x.startsWith("Quality "));
+  const trend = r => r.passTrend ?? list(r.good).some(x=>x.startsWith("Healthy trend:"));
+  const tiers = [
+    ["High conviction · Quality + trend",r=>quality(r)&&trend(r)],
+    ["Quality only",quality],
+    ["All insider buying",()=>true]
+  ];
+
   const market = L.regime;
   const meta = L.insider;
   $("body").innerHTML =
-    '<a class="eqJump" href="#insiders">Explore Insider Intelligence →</a><article class="panel"><h2>Published research lists</h2><p>SPY · ' +
+    '<a class="eqJump" href="#insiders">Explore Insider Intelligence →</a> <a class="eqJump" href="#watchlist/insider">Insider buying screens →</a><article class="panel"><h2>Published research lists</h2><p>SPY · ' +
     esc(market.asof) +
     " · " +
     trendWord(market.a200) +
@@ -2456,11 +2466,28 @@ function watchTools() {
       .map((s) => "<option>" + esc(s) + "</option>")
       .join("") +
     '</select></label><input type="search" id="findList" aria-label="Find company" placeholder="Company or ticker"></div><p id="matches" role="status"></p></article><div class="models" id="listCards"></div>';
+
+  const filters = document.createElement("section");
+  filters.innerHTML = '<div class="tools">'+tiers.map(([label,test],i)=>
+    '<button type="button" data-tier="'+i+'">'+label+' · '+rows.sugg.filter(test).length+'</button>').join("")+'</div>'+
+    '<p>At least one officer or director reported $50,000 or more in purchases in filings over the last 60 calendar days. Quality requires a score of 60+, at most one financial flag and no loss flag. High conviction also requires Stage 2 or both price and the 50-day average above the 200-day average.</p>'+
+    '<small>Experimental Small Cap screen · No independent Small Cap backtest. Counts precede search and sector filters. Buyer details show up to five reported owner/title groups.</small>';
+  $("matches").before(filters);
+  let tier=0;
+  const picker=$("listName");
+  if(location.hash==="#watchlist/insider")picker.value="sugg";
+  const buttons=filters.querySelectorAll("button");
+  buttons.forEach((b,i)=>b.onclick=()=>{tier=i;draw()});
   function draw() {
+    filters.hidden=picker.value!=="sugg";
+    buttons.forEach((b,i)=>{
+      b.setAttribute("aria-pressed",String(i===tier));
+      b.style.cssText=i===tier?"background:#6943af;color:white;border-color:#6943af":"";
+    });
     const key = $("listName").value,
       sector = $("listSector").value,
       q = $("findList").value.toLowerCase();
-    const found = rows[key].filter(
+    const found = (key==="sugg"?rows.sugg.filter(tiers[tier][1]):rows[key]).filter(
       (r) =>
         (!sector || sector === r.sector) &&
         (r.t + " " + r.name).toLowerCase().includes(q),

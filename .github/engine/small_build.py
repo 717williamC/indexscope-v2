@@ -162,6 +162,11 @@ ins = read(src / "insiders.json")
 assert ins["asof"] == day and ins["issuers"] >= 590
 watchlist.build(ins_path=src / "insiders.json")
 W = read("lists")
+for rule, key in [("ins_quality", "passQuality"), ("ins_quality_trend", "passTrend")]:
+    selected, _ = watchlist.suggested(read("technical_latest.json"), read("fundamentals_latest.json"), ins, {"decision": {"rule": rule}})
+    eligible = {r["t"] for r in selected}
+    for row in W["sugg"]:
+        row[key] = row["t"] in eligible
 os.chdir(base)
 
 
