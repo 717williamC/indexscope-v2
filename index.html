@@ -14,7 +14,13 @@
 <nav aria-label="Research sections"></nav>
 <footer>S&amp;P 500 Research<br>V3.1 Research Platform</footer>
 </aside>
-<main>
+<main><!--universes--><style>
+.universes{display:flex;align-items:center;gap:6px;padding:9px 3%;background:var(--nav);color:#fff}
+.universes a{border-radius:9px;padding:8px 15px;color:#ddd9f7;font-size:13px}
+.universes a[aria-current]{background:#087966;color:white}
+.universes a:last-child[aria-current]{background:#7135dc}
+.universes a:hover{color:white}
+</style><div class="universes"><a href="index.html" aria-current="page">Large Cap · 500</a><a href="small.html">Small Cap · 600</a></div><!--/universes-->
 <header><button id="menu" aria-expanded="false" aria-controls="rail" aria-label="Navigation">☰</button><b>S&amp;P 500</b><span class="muted"> / &nbsp;Research workspace</span><button id="sources"></button></header>
 <div id="health" role="status" hidden></div>
 <div role="note" style="margin:12px 3%;font-size:13px;overflow-wrap:anywhere" aria-label="Data credits">This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.<details><summary>Sources and licenses</summary><p>U.S. economic releases via FRED, Federal Reserve Bank of St. Louis. Changes and summaries calculated by the original producer. U.S. Bureau of Labor Statistics <a href="https://fred.stlouisfed.org/series/CPIAUCSL">CPIAUCSL</a>, <a href="https://fred.stlouisfed.org/series/CPILFESL">CPILFESL</a>, <a href="https://fred.stlouisfed.org/series/PAYEMS">PAYEMS</a>, <a href="https://fred.stlouisfed.org/series/UNRATE">UNRATE</a> · U.S. Bureau of Economic Analysis <a href="https://fred.stlouisfed.org/series/PCEPILFE">PCEPILFE</a>, <a href="https://fred.stlouisfed.org/series/A191RL1Q225SBEA">A191RL1Q225SBEA</a> · U.S. Census Bureau <a href="https://fred.stlouisfed.org/series/RSAFS">RSAFS</a> · U.S. Employment and Training Administration <a href="https://fred.stlouisfed.org/series/ICSA">ICSA</a></p><p>Constituent names, sectors and symbols adapted from Wikipedia contributors, <a href="https://en.wikipedia.org/wiki/List_of_S%26P_500_companies">List of S&amp;P 500 companies</a>. Symbols normalized for lookup. Adapted text under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Market observations from Yahoo Finance through yfinance. Company filings via SEC EDGAR.</p></details></div><details id="versions" class="guide"><summary>Snapshot history &amp; methodology</summary><div id="archive"></div></details><section id="content" tabindex="-1"></section>
