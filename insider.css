@@ -1,0 +1,32 @@
+.ii{display:grid;gap:16px;min-width:0}
+.iiHero{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:24px;color:#fff;border-radius:16px;background:radial-gradient(ellipse at 95% 0,#115854,transparent 70%),#10243d}
+.iiHero small{letter-spacing:.13em;color:#8bf2dc;font-weight:bold}
+.iiHero h2{font-size:clamp(22px,2.5vw,32px);margin:5px 0;color:white;letter-spacing:-.025em}
+.iiHero p,.ii p{margin:0}
+.iiHero p{color:#e5edf8}
+.iiWindows,.iiChoices,.iiBadges{display:flex;flex-wrap:wrap;gap:6px}
+.iiWindows{border:1px solid #ffffff45;padding:4px;border-radius:12px;gap:2px}
+.ii button{font-weight:bold;font-size:13px;border-radius:8px;padding:10px 14px}
+.iiWindows button[aria-pressed=true]{background:white;color:#202635}
+.iiChoices button{border:1px solid var(--edge)}
+.iiChoices button[aria-pressed=true]{background:var(--nav);color:white;border-color:var(--teal)}
+.iiFilters{display:flex;align-items:end;flex-wrap:wrap;gap:10px}
+.iiFilters label{display:grid;gap:5px;font-size:12px;color:var(--muted);flex:1;min-width:140px}
+.iiFilters label:first-child{flex:2;min-width:min(230px,100%)}
+.iiFilters :is(input,select){padding:10px 9px;border:1px solid var(--edge);border-radius:8px;min-width:0;width:100%;font-size:14px;color:var(--ink)}
+.iiFilters button,.iiCard summary{color:var(--teal)}
+.iiCard{margin:0 0 10px;padding:17px 20px}
+.iiRow,.iiTrade{display:grid;grid-template-columns:2.4fr 1.1fr .7fr 1fr 1fr 1fr;align-items:start;gap:12px;overflow-wrap:anywhere}
+.iiTrade{grid-template-columns:2fr 1.2fr 1fr 1.2fr;border-top:1px solid var(--edge);padding:13px 0}
+.iiRow b{display:block;font-size:16px}
+.iiRow strong{font-size:17px}
+.iiRow small,.iiTrade small{font-size:12px;color:var(--muted)}
+.iiBadges span{color:var(--teal);background:color-mix(in srgb,var(--teal) 9%,transparent);font-weight:600;padding:3px 8px;border-radius:6px;font-size:12px}
+.iiBadges:not(:empty){margin-top:12px}
+.ii summary{cursor:pointer;font-weight:600}
+.iiCard details{margin-top:10px}
+.ii details[open] summary,.ii details p{margin-bottom:10px}
+.ii.small .iiHero{background:radial-gradient(ellipse at 100% 0,#6535ad,transparent 75%),#211537}
+.ii.small .iiHero small{color:#ddcaff}
+@media(max-width:1050px){.iiRow{grid-template-columns:repeat(3,minmax(0,1fr))}.iiRow>div:first-child{grid-column:1/-1}.iiTrade{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.iiHero,.iiCard{padding:15px}.ii button{padding:10px 9px}.iiRow b{font-size:14px}.iiRow,.iiTrade{gap:8px}.iiTrade{font-size:13px}.iiFilters :is(input,select){font-size:16px}.ii .between{flex-wrap:wrap}}

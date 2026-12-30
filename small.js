@@ -2408,7 +2408,7 @@ function watchTools() {
   const market = L.regime;
   const meta = L.insider;
   $("body").innerHTML =
-    '<article class="panel"><h2>Published research lists</h2><p>SPY · ' +
+    '<a class="eqJump" href="#insiders">Explore Insider Intelligence →</a><article class="panel"><h2>Published research lists</h2><p>SPY · ' +
     esc(market.asof) +
     " · " +
     trendWord(market.a200) +
@@ -6645,6 +6645,7 @@ document.addEventListener("click", (e) => {
 });
 const nav = document.querySelector("nav");
 for (let [k, title, target] of [
+  ["insiders", "Insider Intelligence", "watchlist"],
   ["compare", "Company Comparison", "opportunities"],
   ["intelligence", "Sector Intelligence", "sectors"],
   ["exposure", "Strategy Exposure", "models"],
@@ -6841,6 +6842,13 @@ function context() {
   if (links) h.insertAdjacentHTML("afterend", links);
 }
 function route() {
+  if(location.hash === "#insiders"){
+    nav.querySelectorAll("a").forEach(a=>a.setAttribute("aria-current",a.hash==="#insiders"?"page":"false"));
+    menu(false);
+    window.drawInsider(D, !!D.holdings);
+    window.scrollTo(0,0);
+    return true;
+  }
   let [k, ...ts] = location.hash.slice(1).split("/"),
     title = {
       compare: "Company Comparison",
