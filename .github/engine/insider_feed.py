@@ -79,11 +79,17 @@ def get(url):
     for attempt in range(3):
         with clock:
             time.sleep(0.145)
-        r = requests.get(
-            url,
-            headers={"User-Agent": "IndexScope " + os.environ["SEC_CONTACT"]},
-            timeout=25,
-        )
+        try:
+            r = requests.get(
+                url,
+                headers={"User-Agent": "IndexScope " + os.environ["SEC_CONTACT"]},
+                timeout=25,
+            )
+        except requests.RequestException:
+            if attempt == 2:
+                raise
+            time.sleep(4)
+            continue
         if r.status_code not in [429, 500, 502, 503, 504]:
             break
         time.sleep(4 * (attempt + 1))
@@ -113,6 +119,16 @@ def company(c):
     ]
 
 
+def issuer_record(xml, listed):
+    root = ET.fromstring(xml)
+    issuer = int(root.findtext("issuer/issuerCik"))
+    if issuer != listed and listed not in {
+        int(o.text) for o in root.findall("reportingOwner/reportingOwnerId/rptOwnerCik")
+    }:
+        raise ValueError("EDGAR issuer and owner mismatch")
+    return issuer, parse(xml, issuer)
+
+
 def document(item):
     c, a, d, p = item
     if not re.fullmatch(r"\d{10}-\d\d-\d{6}", a):
@@ -121,7 +137,7 @@ def document(item):
     base = f'https://www.sec.gov/Archives/edgar/data/{c}/{a.replace("-","")}/'
     if re.fullmatch(r"[\w.-]+\.xml", name, re.I):
         try:
-            return parse(get(base + name).content, c)
+            return issuer_record(get(base + name).content, c)
         except (requests.RequestException, ET.ParseError, ValueError):
             pass
     xml = re.search(
@@ -131,12 +147,15 @@ def document(item):
     )
     if not xml:
         raise ValueError("Missing XML")
-    return parse(xml[0], c)
+    return issuer_record(xml[0], c)
 
 
 def collect(name, day, ids, entries, cache):
     since = str(date.fromisoformat(day) - timedelta(days=90))
     items = [r for c in ids for r in entries[c] if since < r[2] <= day]
+    sources = {}
+    for cik, acc, _, _ in items:
+        sources.setdefault(acc, set()).add(cik)
     seen = set()
     rows = []
     gaps = []
@@ -147,14 +166,20 @@ def collect(name, day, ids, entries, cache):
             continue
         seen.add(a)
         prev = cache.get(a)
-        if prev and (prev["cik"], prev["filed"]) == (c, d) and "detail" in prev:
+        if (
+            prev
+            and prev["filed"] == d
+            and "detail" in prev
+            and (prev.get("verified") or (prev["cik"] == c and len(sources[a]) == 1))
+        ):
             continue
         todo.append(item)
 
     def download(item):
         c, a, d, _ = item
         try:
-            return a, dict(cik=c, filed=d, detail=document(item))
+            issuer, detail = document(item)
+            return a, dict(cik=issuer, filed=d, detail=detail, verified=True)
         except Exception as e:
             print("Incomplete", a, type(e).__name__, flush=True)
             return a, None
@@ -166,15 +191,25 @@ def collect(name, day, ids, entries, cache):
                 gaps.append(a)
             else:
                 cache[a] = result
+    included = 0
     for a in sorted(seen - set(gaps)):
         v = cache[a]
+        if v["cik"] not in sources[a]:
+            continue
+        included += 1
         for b in v["detail"]:
             rows.append(
                 dict(b, cik=v["cik"], tickers=ids[v["cik"]], filed=v["filed"], acc=a)
             )
     print(name, day, len(seen), "forms", len(gaps), "gaps", len(rows), "transactions")
     return dict(
-        day=day, issuers=len(ids), forms=len(seen), missing=len(gaps), rows=rows
+        universe=name,
+        day=day,
+        days=90,
+        issuers=len(ids),
+        forms=included,
+        missing=len(gaps),
+        rows=rows,
     )
 
 
@@ -206,15 +241,24 @@ def main():
         ids = {}
         for t in data["library"]["stocks"]:
             ids.setdefault(mapping[t], []).append(t)
+        if len(ids) < 0.95 * len(data["library"]["stocks"]):
+            raise ValueError("Unexpected issuer coverage")
         pages[name] = (data["technical"], ids)
     with ThreadPoolExecutor(6) as pool:
         keys = sorted(set().union(*(p[1] for p in pages.values())))
         entries = dict(zip(keys, pool.map(company, keys)))
+    failed = False
     for name, (day, ids) in pages.items():
         feed = collect(name, day, ids, entries, cache)
-        state.write_text(json.dumps(cache))
+        since = str(
+            date.fromisoformat(min(d for d, _ in pages.values())) - timedelta(days=100)
+        )
+        state.write_text(
+            json.dumps({a: v for a, v in cache.items() if v["filed"] > since})
+        )
         if feed["missing"]:
-            raise ValueError("Incomplete documents")
+            failed = True
+            continue
         Path("insiders-" + name + ".js").write_text(
             "window.insiderFeed="
             + json.dumps(feed, allow_nan=False, separators=(",", ":")).replace(
@@ -222,6 +266,9 @@ def main():
             )
             + ";\n"
         )
+
+    if failed:
+        raise ValueError("Incomplete documents")
 
 
 if __name__ == "__main__":
