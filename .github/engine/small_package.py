@@ -1,7 +1,7 @@
 """Combine two separately loaded dashboards in a private output folder."""
 
 from pathlib import Path
-import sys, re, shutil
+import sys, re, shutil, json, hashlib
 
 out = Path(sys.argv[1])
 for f in [
@@ -52,8 +52,15 @@ for small in (False, True):
         )
         + "</div>"
     )
-    s = s.replace("<main>", "<main>" + css + tabs, 1)
+    s = re.sub("<!--universes-->.*?<!--/universes-->", "", s, flags=re.S)
+    s = s.replace(
+        "<main>", "<main><!--universes-->" + css + tabs + "<!--/universes-->", 1
+    )
     if small:
+        d = json.loads(s.split('id="snapshot">')[1].split("</script>")[0])
+        meta = d["insider"]
+        checked = meta["filings_read"]
+        expected = meta["expected"]
         s = (
             s.replace("<main>", "<main>" + violet, 1)
             .replace("S&amp;P 500", "Small Cap · SPSM", 2)
@@ -61,7 +68,7 @@ for small in (False, True):
         )
         s = s.replace(
             '<div id="health"',
-            '''<div class="scnote"><b>Small Cap Research · December 28, 2026</b> · Private preview<br>603 stock holdings in State Street’s SPSM ETF, a proxy for the S&amp;P SmallCap 600. Rankings use this group only. SPY and sector ETFs remain model references.<details><summary>Sources &amp; limitations</summary>Yahoo Finance adjusted prices · SEC Companyfacts · sectors from Wikipedia with 26 Stock Analysis classifications, which may differ from GICS. Verify debt, shares and valuation ratios against filings. Weekly reports cover the broader market. No small-cap insider archive, forward tracking or historical tests. This snapshot does not refresh automatically.</details></div><div id="health"''',
+            f'''<div class="scnote"><b>Small Cap Research · {d["technical"]}</b> · Holdings {d["holdings"]}<br>603 stock holdings in State Street’s SPSM ETF, a proxy for the S&amp;P SmallCap 600. Rankings use this group only. SPY and sector ETFs remain model references.<details><summary>Sources &amp; limitations</summary>Yahoo Finance adjusted prices · SEC facts cutoff {d["fetched"]} · yfinance quotes and selected annual statements · IJR sectors · industries from Wikipedia and Stock Analysis. Fund exposures agree by symbol including swaps. Membership is a proxy. Verify debt, shares and valuation ratios against filings. Weekly reports cover the broader market. Reviewed {checked} of {expected} recent Form 4 filings from {meta["issuers"]} issuers. Amendments excluded. No small-cap forward recording or historical tests.</details></div><div id="health"''',
             1,
         )
     (out / name).write_text(s)
@@ -109,4 +116,29 @@ js = (
         "Small-cap historical runs are unavailable.",
     )
 )
+js = js.replace(
+    "Insider update unavailable", "Incomplete filings · partial list"
+).replace(
+    'key === "sugg" && !D.insider.complete', 'key === "sugg" && !D.insider.complete'
+)
+js = js.replace(
+    '["Item", ...names],\n        [\n          ["Trailing anchor"',
+    '["Item", ...names],\n        [\n          ["Capitalization basis", ...rs.map(r=>esc(r.f.review))],["Yahoo reported cap", ...rs.map(r=>bn(r.f.yahooQuote?.marketCap))],["Trailing anchor"',
+)
+js = js.replace(
+    'select("ref", "Control", ["SPY", "RSP", "EW"])',
+    'select("ref", "Control", ["IJR", "IWM", "SPY", "EW"])',
+).replace(
+    "Compare with SPY, RSP and eligible EW",
+    "Compare with IJR, IWM, SPY and eligible EW",
+)
+js = js.replace("https://indexscope-ai.717william.workers.dev", "about:blank")
 (out / "small.js").write_text(js)
+page = out / "small.html"
+page.write_text(
+    re.sub(
+        r'src="./small.js\?v=[a-f0-9]+"',
+        'src="./small.js?v=' + hashlib.sha256(js.encode()).hexdigest()[:12] + '"',
+        page.read_text(),
+    )
+)

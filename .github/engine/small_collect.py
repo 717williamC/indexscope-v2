@@ -6,6 +6,8 @@ from fundamentals import extract
 from research.discovery import SECTORS
 
 hold, issuers, day, root, contact = sys.argv[1:]
+if contact == "env":
+    contact = __import__("os").environ["SEC_CONTACT"]
 root = Path(root) / day
 root.mkdir(parents=True, exist_ok=True)
 symbols = pd.read_excel(hold, header=4).Ticker.iloc[:604]

@@ -1,4 +1,4 @@
-"""Build an isolated, fixed-date small-cap preview from private source caches."""
+"""Build an isolated, small-cap close from private source caches."""
 
 import os, json, sys, tempfile, hashlib, subprocess, re
 from datetime import date, datetime, timezone
@@ -9,53 +9,19 @@ import fundamentals as f, sp500_screener as tech, watchlist
 from research.discovery import snapshot
 
 base = Path.cwd()
-src, out = map(Path, sys.argv[1:])
+src, out = map(Path, sys.argv[1:3])
 out.mkdir(exist_ok=True)
-day = "2026-12-28"
-cache = src / "facts" / day
-five = src / "sc5" / "2026-12-29"
-hold = pd.read_excel(src / "spsm.xlsx", header=4).iloc[:604]
-hold = hold[hold.Ticker != "-"].set_index("Ticker")
-assert len(hold) == 603 and hold.index.is_unique
-wiki = (
-    pd.concat([pd.read_html(src / n)[0] for n in ["scwiki", "wiki400", "wiki500"]])
-    .drop_duplicates("Symbol")
-    .set_index("Symbol")
-)
-ids = {
-    r["ticker"]: str(r["cik_str"])
-    for r in json.loads((src / "ciks").read_text()).values()
-}
-table = (
-    pd.DataFrame(
-        dict(
-            name=hold.Name,
-            sector=wiki["GICS Sector"].reindex(hold.index).fillna("Unclassified"),
-            industry=wiki["GICS Sub-Industry"]
-            .reindex(hold.index)
-            .fillna("Unavailable"),
-            cik=hold.index.map(ids),
-        )
-    )
-    .rename_axis("ticker")
-    .reset_index()
-)
-print(
-    "Supplemental classifications",
-    table[table.sector == "Unclassified"].ticker.tolist(),
-)
-import html
+from operational.schedule import deadline
+from small_sources import roster, extend, cap_basis
+import yfinance as yf
 
-for i, r in table[table.sector == "Unclassified"].iterrows():
-    profile = (src / "scsector" / r.ticker).read_text()
-    for key in ["industry", "sector"]:
-        label = html.unescape(
-            re.findall('href="/stocks/' + key + '/[^"]+">([^<]+)', profile)[0]
-        )
-        table.loc[i, key] = {
-            "Technology": "Information Technology",
-            "Healthcare": "Health Care",
-        }.get(label, label)
+yf.set_tz_cache_location(str(src / "yfcache"))
+day = sys.argv[3]
+fact_day = sys.argv[4] if len(sys.argv) > 4 else day
+assert 0 <= (pd.Timestamp(day) - pd.Timestamp(fact_day)).days <= 2
+cache = src / "facts" / fact_day
+five = src / "sc5" / day
+table, ids, hold_day = roster(src, day)
 
 
 def digest(p):
@@ -75,11 +41,13 @@ for k, v in companies.items():
     if (
         (v.get("shares") or 0) < 1000000
         or not v.get("shares_end")
+        or v["shares_end"] > day
         or (date.fromisoformat(day) - date.fromisoformat(v["shares_end"])).days > 180
         or list(table.cik).count(k) > 1
     ):
         v["shares"] = None
 frames = {}
+quotes = {}
 for p in sorted(five.glob("p*.json")):
     a = read(p)
     data = pd.DataFrame(
@@ -93,7 +61,11 @@ for p in sorted(five.glob("p*.json")):
     data[["open", "high", "low", "close"]] = data[["open", "high", "low", "close"]].mul(
         ratio, axis=0
     )
-    data = data.loc[:day]
+    t = p.stem[1:]
+    assert a["meta"]["symbol"] == t and a["meta"]["currency"] == "USD"
+    q = read(src / "quotes" / day / (t + ".json"))
+    quotes[t] = q["info"]
+    data = extend(t, data.loc[:day], q, day)
     if data.index[-1].date().isoformat() == day and data.close.iloc[-1] > 0:
         frames[p.stem[1:]] = data
 dates = frames["SPY"].index
@@ -125,7 +97,44 @@ results = (
     .rename(columns=dict(name="Name", sector="Sector"))
     .join(results)
 )
-df = f.compute(table, dict(companies=companies), close.iloc[-1])
+basis = {}
+supplement = []
+from copy import deepcopy
+
+for t in valid:
+    k = ids[t]
+    c = companies.setdefault(k, dict(ttm={}, bs={}, annual={}))
+    shares, basis[t] = cap_basis(
+        c, quotes[t], close[t].iloc[-1], list(table.cik).count(k) > 1
+    )
+    c["shares"] = shares
+    if basis[t].startswith("Yahoo"):
+        c["shares_end"] = day
+    path = src / "statements" / day / (t + ".json")
+    if path.exists() and not c["annual"].get("revenue"):
+        c["annual"] = read(path)
+        supplement.append(t)
+calc = deepcopy(companies)
+for c in calc.values():
+
+    def recent(k):
+        return c.get(k) and 0 <= (pd.Timestamp(day) - pd.Timestamp(c[k])).days <= 365
+
+    if not recent("bs_end"):
+        c["bs"] = {}
+    if not recent("ttm_end"):
+        c["ttm"] = {}
+    b = c["bs"]
+    if not any(b.get(key) is not None for key in ["ltdebt", "stdebt", "shortborrow"]):
+        b["ltdebt"] = float("nan")
+    if b.get("cash") is None:
+        b["cash"] = float("nan")
+    for key in ("capex", "da"):
+        if c["ttm"].get(key) is None:
+            c["ttm"][key] = float("nan")
+df = f.compute(table, dict(companies=calc), close.iloc[-1])
+print("Basis", pd.Series(basis).value_counts().to_dict(), "supplement", len(supplement))
+
 temp = tempfile.TemporaryDirectory()
 os.chdir(temp.name)
 
@@ -149,7 +158,9 @@ T, F = payload("t"), payload("f")
 tech.export_technical(results, close, day, etf=etf)
 f.export_fundamentals(df, day)
 os.environ["INDEXSCOPE_FULL_WATCHLIST"] = "lists"
-watchlist.build()
+ins = read(src / "insiders.json")
+assert ins["asof"] == day and ins["issuers"] >= 590
+watchlist.build(ins_path=src / "insiders.json")
 W = read("lists")
 os.chdir(base)
 
@@ -163,7 +174,9 @@ for t, r in funds.items():
     c = companies.get(ids[t], {})
     b = c.get("bs", {})
     r.update(
-        statement=c.get("ttm", {}),
+        statement={k: v for k, v in calc[ids[t]]["ttm"].items() if pd.notna(v)},
+        review=basis[t] + (" · Yahoo annual statements" if t in supplement else ""),
+        yahooQuote=quotes[t],
         balance=b,
         balanceDate=c.get("bs_end"),
         shareObs=c.get("shares"),
@@ -173,10 +186,16 @@ for t, r in funds.items():
     )
 pins = {
     k: hashlib.sha256(dumps(v).encode()).hexdigest()
-    for k, v in [("technical", stocks), ("fundamental", funds), ("etf", etf)]
+    for k, v in [
+        ("technical", stocks),
+        ("fundamental", funds),
+        ("etf", etf),
+        ("insiders", ins),
+        ("holdings", table.to_dict("records")),
+    ]
 }
 E = snapshot(stocks, funds, keyed(etf["rows"]), date.fromisoformat(day), pins)
-E.update(version="smallcap-sampled-v1", scope="SPSM holdings proxy · exploratory")
+E.update(version="smallcap-sampled-v2", scope="SPSM holdings proxy · exploratory")
 print(E["eligible"])
 bars = {}
 for t, data in frames.items():
@@ -232,8 +251,8 @@ L = dict(
     lists=lists,
     controls={k: len(v) for k, v in lists.items()},
     regime=dict(asof=day, **{k: spy[k] for k in ["ten", "a200", "r12"]}),
-    insider=dict(asof=None, complete=False),
-    rule=None,
+    insider={k: v for k, v in ins.items() if k != "companies"},
+    rule="Officer/director purchases · Form 4 · no amendments",
 )
 created = datetime.now(timezone.utc).isoformat()
 sources = [
@@ -241,10 +260,14 @@ sources = [
         name=k,
         file=k,
         sha=v,
-        schema="Small cap trial 1",
-        date=day,
+        schema="Small Cap v2",
+        date=hold_day if k == "holdings" else day,
         generated_at=created,
-        count=len(etf["rows"] if k == "etf" else valid),
+        count=(
+            ins["filings_read"]
+            if k == "insiders"
+            else len(etf["rows"] if k == "etf" else valid)
+        ),
         unit="rows",
     )
     for k, v in pins.items()
@@ -254,7 +277,7 @@ current = dict(
     created=created,
     method=dict(
         version=E["version"],
-        policy="Original eight formulas. Within-proxy ranks, SPY and US sector ETF references. SEC shares limited to 180 days. Multiple classes excluded from valuation.",
+        policy="Original eight formulas. Within-proxy ranks, SPY and US sector ETF references. Yahoo quote cap when shares agree within 2%, SEC conflicts above 5% withheld. Eligible SEC share inputs limited to 180 days. Yahoo annual history only for missing SEC annual revenue. Multiple classes excluded from valuation.",
         weights=E["weights"],
     ),
     changed=[],
@@ -262,12 +285,12 @@ current = dict(
     sources=sources,
     coverage=E["coverage"],
     eligible=E["eligible"],
-    deadline="2026-12-30T03:00:00Z",
+    deadline=deadline(day),
 )
 D = dict(
     technical=day,
     fundamental=day,
-    fetched=created[:10],
+    fetched=fact_day,
     etf=day,
     weekly=weekly["reports"][0],
     watchDate=day,
@@ -276,12 +299,13 @@ D = dict(
     watch=W["watch"],
     confirmed=True,
     insider=L["insider"],
-    suggested=[],
+    suggested=W["sugg"],
     reconstructed=[],
     rules=W["rules"],
     months=[],
     cohorts=[],
-    version="smallcap.preview.1",
+    version="smallcap.close.1",
+    holdings=hold_day,
     hashes=pins,
     provenance=sources,
     monitor=dict(
@@ -289,8 +313,7 @@ D = dict(
         history=[],
         archived=False,
         alerts=[
-            "Static preview · insider filings and tracking unavailable",
-            "SEC shares and debt may be incomplete. Verify valuations.",
+            f"Market caps {df.mcap.count()}/603 · verify share classes and incomplete debt in filings.",
         ],
     ),
     movement=None,

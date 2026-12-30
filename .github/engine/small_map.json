@@ -1,0 +1,2414 @@
+{
+ "AAMI": [
+  1748824,
+  "Asset Management & Custody Banks"
+ ],
+ "AAP": [
+  1158449,
+  "Automotive Retail"
+ ],
+ "AAT": [
+  1500217,
+  "Diversified REITs"
+ ],
+ "ABCB": [
+  351569,
+  "Regional Banks"
+ ],
+ "ABG": [
+  1144980,
+  "Automotive Retail"
+ ],
+ "ABM": [
+  771497,
+  "Environmental & Facilities Services"
+ ],
+ "ACAD": [
+  1070494,
+  "Pharmaceuticals"
+ ],
+ "ACHC": [
+  1520697,
+  "Health Care Facilities"
+ ],
+ "ACIW": [
+  935036,
+  "Application Software"
+ ],
+ "ACLS": [
+  1113232,
+  "Semiconductor Materials & Equipment"
+ ],
+ "ACMR": [
+  1680062,
+  "Semiconductor Materials & Equipment"
+ ],
+ "ACT": [
+  1823529,
+  "Commercial & Residential Mortgage Finance"
+ ],
+ "ADEA": [
+  1803696,
+  "IT Consulting & Other Services"
+ ],
+ "ADIG": [
+  2105139,
+  "Electronic Equipment & Instruments"
+ ],
+ "ADMA": [
+  1368514,
+  "Biotechnology"
+ ],
+ "ADNT": [
+  1670541,
+  "Automotive Parts & Equipment"
+ ],
+ "ADT": [
+  1703056,
+  "Specialized Consumer Services"
+ ],
+ "ADUS": [
+  1468328,
+  "Health Care Services"
+ ],
+ "AEO": [
+  919012,
+  "Apparel Retail"
+ ],
+ "AESI": [
+  1984060,
+  "Oil & Gas Equipment & Services"
+ ],
+ "AGO": [
+  1273813,
+  "Property & Casualty Insurance"
+ ],
+ "AGX": [
+  100591,
+  "Construction & Engineering"
+ ],
+ "AGYS": [
+  78749,
+  "Application Software"
+ ],
+ "AHCO": [
+  1725255,
+  "Health Care Equipment"
+ ],
+ "AIN": [
+  819793,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "AIR": [
+  1750,
+  "Aerospace & Defense"
+ ],
+ "AKR": [
+  899629,
+  "Retail REITs"
+ ],
+ "ALG": [
+  897077,
+  "Construction Machinery & Heavy Transportation Equipment"
+ ],
+ "ALGT": [
+  1362468,
+  "Passenger Airlines"
+ ],
+ "ALHC": [
+  1832466,
+  "Health Care Services"
+ ],
+ "ALKS": [
+  1520262,
+  "Pharmaceuticals"
+ ],
+ "ALRM": [
+  1459200,
+  "Application Software"
+ ],
+ "AMN": [
+  1142750,
+  "Health Care Services"
+ ],
+ "AMPH": [
+  1297184,
+  "Pharmaceuticals"
+ ],
+ "AMR": [
+  1704715,
+  "Steel"
+ ],
+ "AMRX": [
+  1723128,
+  "Pharmaceuticals"
+ ],
+ "AMTM": [
+  2011286,
+  "Diversified Support Services"
+ ],
+ "ANDE": [
+  821026,
+  "Food Distributors"
+ ],
+ "ANIP": [
+  1023024,
+  "Pharmaceuticals"
+ ],
+ "AORT": [
+  784199,
+  "Health Care Equipment"
+ ],
+ "AOSL": [
+  1387467,
+  "Semiconductors"
+ ],
+ "APAM": [
+  1517302,
+  "Asset Management & Custody Banks"
+ ],
+ "APLE": [
+  1418121,
+  "Hotel & Resort REITs"
+ ],
+ "APOG": [
+  6845,
+  "Building Products"
+ ],
+ "ARCB": [
+  894405,
+  "Cargo Ground Transportation"
+ ],
+ "ARE": [
+  1035443,
+  "REIT - Healthcare Facilities"
+ ],
+ "ARLO": [
+  1736946,
+  "Communications Equipment"
+ ],
+ "AROC": [
+  1389050,
+  "Oil & Gas Equipment & Services"
+ ],
+ "ARQT": [
+  1787306,
+  "Biotechnology"
+ ],
+ "ARR": [
+  1428205,
+  "Mortgage REITs"
+ ],
+ "ASO": [
+  1817358,
+  "Other Specialty Retail"
+ ],
+ "ASTE": [
+  792987,
+  "Construction Machinery & Heavy Transportation Equipment"
+ ],
+ "ASTH": [
+  1083446,
+  "Health Care Facilities"
+ ],
+ "ATEN": [
+  1580808,
+  "Systems Software"
+ ],
+ "ATMU": [
+  1921963,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "ATRC": [
+  1323885,
+  "Medical Instruments & Supplies"
+ ],
+ "AUB": [
+  883948,
+  "Regional Banks"
+ ],
+ "AVA": [
+  104918,
+  "Multi-Utilities"
+ ],
+ "AVPT": [
+  1777921,
+  "Systems Software"
+ ],
+ "AWI": [
+  7431,
+  "Building Products"
+ ],
+ "AWR": [
+  1056903,
+  "Water Utilities"
+ ],
+ "AX": [
+  1299709,
+  "Regional Banks"
+ ],
+ "AXTI": [
+  1051627,
+  "Semiconductor Equipment & Materials"
+ ],
+ "AZTA": [
+  933974,
+  "Life Sciences Tools & Services"
+ ],
+ "AZZ": [
+  8947,
+  "Heavy Electrical Equipment"
+ ],
+ "BANC": [
+  1169770,
+  "Regional Banks"
+ ],
+ "BANF": [
+  760498,
+  "Regional Banks"
+ ],
+ "BANR": [
+  946673,
+  "Regional Banks"
+ ],
+ "BBT": [
+  1108134,
+  "Regional Banks"
+ ],
+ "BCC": [
+  1328581,
+  "Building Products"
+ ],
+ "BCPC": [
+  9326,
+  "Specialty Chemicals"
+ ],
+ "BFAM": [
+  1437578,
+  "Specialized Consumer Services"
+ ],
+ "BFH": [
+  1101215,
+  "Consumer Finance"
+ ],
+ "BFS": [
+  907254,
+  "Retail REITs"
+ ],
+ "BGC": [
+  1094831,
+  "Investment Banking & Brokerage"
+ ],
+ "BHE": [
+  863436,
+  "Electronic Manufacturing Services"
+ ],
+ "BJRI": [
+  1013488,
+  "Restaurants"
+ ],
+ "BKE": [
+  885245,
+  "Apparel Retail"
+ ],
+ "BKU": [
+  1504008,
+  "Regional Banks"
+ ],
+ "BL": [
+  1666134,
+  "Application Software"
+ ],
+ "BLDR": [
+  1316835,
+  "Building Products & Equipment"
+ ],
+ "BLKB": [
+  1280058,
+  "Application Software"
+ ],
+ "BMI": [
+  9092,
+  "Electronic Equipment & Instruments"
+ ],
+ "BNL": [
+  1424182,
+  "Industrial REITs"
+ ],
+ "BOH": [
+  46195,
+  "Regional Banks"
+ ],
+ "BOOT": [
+  1610250,
+  "Apparel Retail"
+ ],
+ "BOX": [
+  1372612,
+  "Application Software"
+ ],
+ "BRC": [
+  746598,
+  "Commercial Printing"
+ ],
+ "BTU": [
+  1064728,
+  "Coal & Consumable Fuels"
+ ],
+ "BXMT": [
+  1061630,
+  "Mortgage REITs"
+ ],
+ "CACC": [
+  885550,
+  "Specialized Finance"
+ ],
+ "CAG": [
+  23217,
+  "Packaged Foods & Meats"
+ ],
+ "CAKE": [
+  887596,
+  "Restaurants"
+ ],
+ "CALM": [
+  16160,
+  "Packaged Foods & Meats"
+ ],
+ "CALX": [
+  1406666,
+  "Application Software"
+ ],
+ "CALY": [
+  837465,
+  "Leisure Products"
+ ],
+ "CARG": [
+  1494259,
+  "Interactive Media & Services"
+ ],
+ "CASH": [
+  907471,
+  "Regional Banks"
+ ],
+ "CATY": [
+  861842,
+  "Regional Banks"
+ ],
+ "CBRL": [
+  1067294,
+  "Restaurants"
+ ],
+ "CBU": [
+  723188,
+  "Regional Banks"
+ ],
+ "CC": [
+  1627223,
+  "Diversified Chemicals"
+ ],
+ "CCS": [
+  1576940,
+  "Homebuilding"
+ ],
+ "CDNA": [
+  1217234,
+  "Diagnostics & Research"
+ ],
+ "CE": [
+  1306830,
+  "Specialty Chemicals"
+ ],
+ "CENT": [
+  887733,
+  "Household Products"
+ ],
+ "CENTA": [
+  887733,
+  "Household Products"
+ ],
+ "CENX": [
+  949157,
+  "Aluminum"
+ ],
+ "CERT": [
+  1827090,
+  "Health Care Technology"
+ ],
+ "CFFN": [
+  1490906,
+  "Regional Banks"
+ ],
+ "CHCO": [
+  726854,
+  "Regional Banks"
+ ],
+ "CHEF": [
+  1517175,
+  "Food Distributors"
+ ],
+ "CLSK": [
+  827876,
+  "Internet Services & Infrastructure"
+ ],
+ "CNK": [
+  1385280,
+  "Movies & Entertainment"
+ ],
+ "CNMD": [
+  816956,
+  "Health Care Equipment"
+ ],
+ "CNR": [
+  1710366,
+  "Coal & Consumable Fuels"
+ ],
+ "CNS": [
+  1284812,
+  "Asset Management & Custody Banks"
+ ],
+ "CNXC": [
+  1803599,
+  "Data Processing & Outsourced Services"
+ ],
+ "CNXN": [
+  1050377,
+  "Technology Distributors"
+ ],
+ "COCO": [
+  1482981,
+  "Soft Drinks & Non-alcoholic Beverages"
+ ],
+ "COHU": [
+  21535,
+  "Semiconductor Materials & Equipment"
+ ],
+ "COLD": [
+  1455863,
+  "REIT - Industrial"
+ ],
+ "COLL": [
+  1267565,
+  "Pharmaceuticals"
+ ],
+ "CON": [
+  2014596,
+  "Health Care Services"
+ ],
+ "COTY": [
+  1024305,
+  "Personal Care Products"
+ ],
+ "CPB": [
+  16732,
+  "Packaged Foods & Meats"
+ ],
+ "CPF": [
+  701347,
+  "Regional Banks"
+ ],
+ "CPK": [
+  19745,
+  "Gas Utilities"
+ ],
+ "CPRI": [
+  1530721,
+  "Luxury Goods"
+ ],
+ "CRC": [
+  1609253,
+  "Oil & Gas Exploration & Production"
+ ],
+ "CRGY": [
+  1866175,
+  "Oil & Gas Exploration & Production"
+ ],
+ "CRI": [
+  1060822,
+  "Apparel, Accessories & Luxury Goods"
+ ],
+ "CRK": [
+  23194,
+  "Oil & Gas Exploration & Production"
+ ],
+ "CRSR": [
+  1743759,
+  "Technology Hardware, Storage & Peripherals"
+ ],
+ "CRVL": [
+  874866,
+  "Health Care Services"
+ ],
+ "CSR": [
+  798359,
+  "Multi-Family Residential REITs"
+ ],
+ "CSW": [
+  1624794,
+  "Industrial Conglomerates"
+ ],
+ "CTRI": [
+  1981599,
+  "Utilities - Regulated Gas"
+ ],
+ "CTS": [
+  26058,
+  "Electronic Manufacturing Services"
+ ],
+ "CUBI": [
+  1488813,
+  "Regional Banks"
+ ],
+ "CURB": [
+  2027317,
+  "Retail REITs"
+ ],
+ "CVBF": [
+  354647,
+  "Regional Banks"
+ ],
+ "CVCO": [
+  278166,
+  "Homebuilding"
+ ],
+ "CVI": [
+  1376139,
+  "Oil & Gas Refining & Marketing"
+ ],
+ "CVSA": [
+  730464,
+  "Education Services"
+ ],
+ "CWEN": [
+  1567683,
+  "Renewable Electricity"
+ ],
+ "CWK": [
+  1628369,
+  "Real Estate Services"
+ ],
+ "CWST": [
+  911177,
+  "Environmental & Facilities Services"
+ ],
+ "CWT": [
+  1035201,
+  "Water Utilities"
+ ],
+ "CXM": [
+  1569345,
+  "Application Software"
+ ],
+ "CXW": [
+  1070985,
+  "Diversified Support Services"
+ ],
+ "CZR": [
+  1590895,
+  "Casinos & Gaming"
+ ],
+ "DAN": [
+  26780,
+  "Automotive Parts & Equipment"
+ ],
+ "DAVE": [
+  1841408,
+  "Consumer Finance"
+ ],
+ "DBD": [
+  28823,
+  "Electronic Equipment & Instruments"
+ ],
+ "DCH": [
+  1062231,
+  "Automotive Parts & Equipment"
+ ],
+ "DCOM": [
+  846617,
+  "Regional Banks"
+ ],
+ "DEA": [
+  1622194,
+  "Office REITs"
+ ],
+ "DEI": [
+  1364250,
+  "Office REITs"
+ ],
+ "DFH": [
+  1825088,
+  "Homebuilding"
+ ],
+ "DFIN": [
+  1669811,
+  "Financial Exchanges & Data"
+ ],
+ "DGII": [
+  854775,
+  "Communications Equipment"
+ ],
+ "DIOD": [
+  29002,
+  "Semiconductors"
+ ],
+ "DK": [
+  1694426,
+  "Oil & Gas Refining & Marketing"
+ ],
+ "DLX": [
+  27996,
+  "Commercial Printing"
+ ],
+ "DMC": [
+  1047340,
+  "Packaged Foods & Meats"
+ ],
+ "DNOW": [
+  1599617,
+  "Trading Companies & Distributors"
+ ],
+ "DORM": [
+  868780,
+  "Automotive Parts & Equipment"
+ ],
+ "DRH": [
+  1298946,
+  "Hotel & Resort REITs"
+ ],
+ "DXC": [
+  1688568,
+  "IT Consulting & Other Services"
+ ],
+ "DXPE": [
+  1020710,
+  "Trading Companies & Distributors"
+ ],
+ "EBC": [
+  1810546,
+  "Regional Banks"
+ ],
+ "ECG": [
+  2015845,
+  "Construction & Engineering"
+ ],
+ "ECPG": [
+  1084961,
+  "Consumer Finance"
+ ],
+ "EFC": [
+  1411342,
+  "Specialized Finance"
+ ],
+ "EFOR": [
+  890564,
+  "IT Consulting & Other Services"
+ ],
+ "EGBN": [
+  1050441,
+  "Regional Banks"
+ ],
+ "EIG": [
+  1379041,
+  "Property & Casualty Insurance"
+ ],
+ "EMN": [
+  915389,
+  "Specialty Chemicals"
+ ],
+ "ENOV": [
+  1420800,
+  "Health Care Equipment"
+ ],
+ "ENPH": [
+  1463101,
+  "Semiconductor Materials & Equipment"
+ ],
+ "ENR": [
+  1632790,
+  "Household Products"
+ ],
+ "ENVA": [
+  1529864,
+  "Consumer Finance"
+ ],
+ "EPAC": [
+  6955,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "EPAM": [
+  1352010,
+  "IT Consulting & Other Services"
+ ],
+ "EPC": [
+  1096752,
+  "Household Products"
+ ],
+ "EPRT": [
+  1728951,
+  "Diversified REITs"
+ ],
+ "ESE": [
+  866706,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "ESI": [
+  1590714,
+  "Specialty Chemicals"
+ ],
+ "ETSY": [
+  1370637,
+  "Broadline Retail"
+ ],
+ "EVTC": [
+  1559865,
+  "Transaction & Payment Processing Services"
+ ],
+ "EXTR": [
+  1078271,
+  "Communications Equipment"
+ ],
+ "EYE": [
+  1710155,
+  "Other Specialty Retail"
+ ],
+ "EZPW": [
+  876523,
+  "Consumer Finance"
+ ],
+ "FA": [
+  1210677,
+  "Human Resource & Employment Services"
+ ],
+ "FBK": [
+  1649749,
+  "Regional Banks"
+ ],
+ "FBNC": [
+  811589,
+  "Regional Banks"
+ ],
+ "FBP": [
+  1057706,
+  "Regional Banks"
+ ],
+ "FCF": [
+  712537,
+  "Regional Banks"
+ ],
+ "FCPT": [
+  1650132,
+  "Other Specialized REITs"
+ ],
+ "FELE": [
+  38725,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "FFBC": [
+  708955,
+  "Regional Banks"
+ ],
+ "FG": [
+  1934850,
+  "Life & Health Insurance"
+ ],
+ "FHB": [
+  36377,
+  "Regional Banks"
+ ],
+ "FIBK": [
+  860413,
+  "Regional Banks"
+ ],
+ "FIGR": [
+  2064124,
+  "Capital Markets"
+ ],
+ "FIVN": [
+  1288847,
+  "Application Software"
+ ],
+ "FIZZ": [
+  69891,
+  "Soft Drinks & Non-alcoholic Beverages"
+ ],
+ "FLO": [
+  1128928,
+  "Packaged Foods & Meats"
+ ],
+ "FOXF": [
+  1424929,
+  "Automotive Parts & Equipment"
+ ],
+ "FRPT": [
+  1611647,
+  "Packaged Foods & Meats"
+ ],
+ "FRSH": [
+  1544522,
+  "Application Software"
+ ],
+ "FSS": [
+  277509,
+  "Construction Machinery & Heavy Transportation Equipment"
+ ],
+ "FTDR": [
+  1727263,
+  "Specialized Consumer Services"
+ ],
+ "FTRE": [
+  1965040,
+  "Biotechnology"
+ ],
+ "FUL": [
+  39368,
+  "Specialty Chemicals"
+ ],
+ "FULT": [
+  700564,
+  "Regional Banks"
+ ],
+ "FUN": [
+  1999001,
+  "Leisure Facilities"
+ ],
+ "GBX": [
+  923120,
+  "Construction Machinery & Heavy Transportation Equipment"
+ ],
+ "GEO": [
+  923796,
+  "Environmental & Facilities Services"
+ ],
+ "GFF": [
+  50725,
+  "Building Products"
+ ],
+ "GIII": [
+  821002,
+  "Apparel, Accessories & Luxury Goods"
+ ],
+ "GNL": [
+  1526113,
+  "Diversified REITs"
+ ],
+ "GNW": [
+  1276520,
+  "Multi-line Insurance"
+ ],
+ "GO": [
+  1771515,
+  "Food Retail"
+ ],
+ "GOLF": [
+  1672013,
+  "Leisure Products"
+ ],
+ "GPI": [
+  1031203,
+  "Automotive Retail"
+ ],
+ "GPOR": [
+  874499,
+  "Oil & Gas Exploration & Production"
+ ],
+ "GRBK": [
+  1373670,
+  "Homebuilding"
+ ],
+ "GRDN": [
+  1802255,
+  "Medical Care Facilities"
+ ],
+ "GSHD": [
+  1726978,
+  "Insurance Brokers"
+ ],
+ "GT": [
+  42582,
+  "Tires & Rubber"
+ ],
+ "GTES": [
+  1718512,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "GTM": [
+  1794515,
+  "Interactive Media & Services"
+ ],
+ "GTX": [
+  1735707,
+  "Auto Parts"
+ ],
+ "GTY": [
+  1052752,
+  "Retail REITs"
+ ],
+ "GVA": [
+  861459,
+  "Construction & Engineering"
+ ],
+ "HAFC": [
+  1109242,
+  "Regional Banks"
+ ],
+ "HASI": [
+  1561894,
+  "Specialized Finance"
+ ],
+ "HAYW": [
+  1834622,
+  "Electrical Components & Equipment"
+ ],
+ "HCC": [
+  1691303,
+  "Steel"
+ ],
+ "HCI": [
+  1400810,
+  "Property & Casualty Insurance"
+ ],
+ "HCSG": [
+  731012,
+  "Environmental & Facilities Services"
+ ],
+ "HE": [
+  354707,
+  "Electric Utilities"
+ ],
+ "HFWA": [
+  1046025,
+  "Regional Banks"
+ ],
+ "HHH": [
+  1981792,
+  "Real Estate Development"
+ ],
+ "HIW": [
+  921082,
+  "Office REITs"
+ ],
+ "HLIT": [
+  851310,
+  "Communications Equipment"
+ ],
+ "HMN": [
+  850141,
+  "Multi-line Insurance"
+ ],
+ "HNI": [
+  48287,
+  "Office Services & Supplies"
+ ],
+ "HOPE": [
+  1128361,
+  "Regional Banks"
+ ],
+ "HOS": [
+  866829,
+  "Marine Shipping"
+ ],
+ "HP": [
+  46765,
+  "Oil & Gas Drilling"
+ ],
+ "HRI": [
+  1364479,
+  "Rental & Leasing Services"
+ ],
+ "HRMY": [
+  1802665,
+  "Biotechnology"
+ ],
+ "HSTM": [
+  1095565,
+  "Health Care Technology"
+ ],
+ "HTH": [
+  1265131,
+  "Regional Banks"
+ ],
+ "HTLD": [
+  799233,
+  "Cargo Ground Transportation"
+ ],
+ "HTO": [
+  766829,
+  "Water Utilities"
+ ],
+ "HUBG": [
+  940942,
+  "Air Freight & Logistics"
+ ],
+ "HURN": [
+  1289848,
+  "Research & Consulting Services"
+ ],
+ "HWKN": [
+  46250,
+  "Commodity Chemicals"
+ ],
+ "IART": [
+  917520,
+  "Health Care Equipment"
+ ],
+ "IBP": [
+  1580905,
+  "Homebuilding"
+ ],
+ "ICHR": [
+  1652535,
+  "Semiconductor Materials & Equipment"
+ ],
+ "ICUI": [
+  883984,
+  "Health Care Supplies"
+ ],
+ "IIPR": [
+  1677576,
+  "Industrial REITs"
+ ],
+ "INDB": [
+  776901,
+  "Regional Banks"
+ ],
+ "INGM": [
+  1897762,
+  "Technology Distributors"
+ ],
+ "INSP": [
+  1609550,
+  "Health Care Equipment"
+ ],
+ "INSW": [
+  1679049,
+  "Oil & Gas Storage & Transportation"
+ ],
+ "INVA": [
+  1080014,
+  "Pharmaceuticals"
+ ],
+ "INVX": [
+  1042893,
+  "Oil & Gas Equipment & Services"
+ ],
+ "IOSP": [
+  1054905,
+  "Specialty Chemicals"
+ ],
+ "IPAR": [
+  822663,
+  "Household Products"
+ ],
+ "ITRI": [
+  780571,
+  "Electronic Equipment & Instruments"
+ ],
+ "IVT": [
+  1307748,
+  "Retail REITs"
+ ],
+ "JBGS": [
+  1689796,
+  "Office REITs"
+ ],
+ "JBLU": [
+  1158463,
+  "Passenger Airlines"
+ ],
+ "JBSS": [
+  880117,
+  "Packaged Foods & Meats"
+ ],
+ "JBTM": [
+  1433660,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "JJSF": [
+  785956,
+  "Packaged Foods & Meats"
+ ],
+ "JOE": [
+  745308,
+  "Real Estate Development"
+ ],
+ "JXN": [
+  1822993,
+  "Life & Health Insurance"
+ ],
+ "KAI": [
+  886346,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "KALU": [
+  811596,
+  "Aluminum"
+ ],
+ "KBR": [
+  1357615,
+  "Engineering & Construction"
+ ],
+ "KFY": [
+  56679,
+  "Human Resource & Employment Services"
+ ],
+ "KGS": [
+  1767042,
+  "Oil & Gas Equipment & Services"
+ ],
+ "KLIC": [
+  56978,
+  "Semiconductor Materials & Equipment"
+ ],
+ "KMPR": [
+  860748,
+  "Multi-line Insurance"
+ ],
+ "KMT": [
+  55242,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "KMX": [
+  1170010,
+  "Automotive Retail"
+ ],
+ "KN": [
+  1587523,
+  "Electronic Components"
+ ],
+ "KNTK": [
+  1692787,
+  "Oil & Gas Storage & Transportation"
+ ],
+ "KRMN": [
+  2040127,
+  "Aerospace & Defense"
+ ],
+ "KSS": [
+  885639,
+  "Broadline Retail"
+ ],
+ "KTB": [
+  1760965,
+  "Apparel, Accessories & Luxury Goods"
+ ],
+ "KWR": [
+  81362,
+  "Specialty Chemicals"
+ ],
+ "LAUR": [
+  912766,
+  "Education Services"
+ ],
+ "LAZ": [
+  1311370,
+  "Diversified Capital Markets"
+ ],
+ "LBRT": [
+  1694028,
+  "Oil & Gas Equipment & Services"
+ ],
+ "LCII": [
+  763744,
+  "Automotive Parts & Equipment"
+ ],
+ "LEU": [
+  1065059,
+  "Coal & Consumable Fuels"
+ ],
+ "LFST": [
+  1845257,
+  "Health Care Services"
+ ],
+ "LGIH": [
+  1580670,
+  "Homebuilding"
+ ],
+ "LGND": [
+  886163,
+  "Biotechnology"
+ ],
+ "LIF": [
+  1581760,
+  "Application Software"
+ ],
+ "LKFN": [
+  721994,
+  "Regional Banks"
+ ],
+ "LKQ": [
+  1065696,
+  "Distributors"
+ ],
+ "LMAT": [
+  1158895,
+  "Health Care Equipment"
+ ],
+ "LNC": [
+  59558,
+  "Multi-line Insurance"
+ ],
+ "LNN": [
+  836157,
+  "Agricultural & Farm Machinery"
+ ],
+ "LOAR": [
+  2000178,
+  "Aerospace & Defense"
+ ],
+ "LPG": [
+  1596993,
+  "Oil & Gas Storage & Transportation"
+ ],
+ "LQDA": [
+  1819576,
+  "Pharmaceuticals"
+ ],
+ "LQDT": [
+  1235468,
+  "Diversified Support Services"
+ ],
+ "LRN": [
+  1157408,
+  "Education Services"
+ ],
+ "LTC": [
+  887905,
+  "Health Care REITs"
+ ],
+ "LUMN": [
+  18926,
+  "Alternative Carriers"
+ ],
+ "LW": [
+  1679273,
+  "Packaged Foods & Meats"
+ ],
+ "LYFT": [
+  1759509,
+  "Passenger Ground Transportation"
+ ],
+ "LZ": [
+  1286139,
+  "Research & Consulting Services"
+ ],
+ "LZB": [
+  57131,
+  "Home Furnishings"
+ ],
+ "MAC": [
+  912242,
+  "Retail REITs"
+ ],
+ "MAN": [
+  871763,
+  "Human Resource & Employment Services"
+ ],
+ "MARA": [
+  1507605,
+  "Internet Services & Infrastructure"
+ ],
+ "MATX": [
+  3453,
+  "Marine Transportation"
+ ],
+ "MBC": [
+  1941365,
+  "Building Products"
+ ],
+ "MBGL": [
+  2090312,
+  "Data Processing & Outsourced Services"
+ ],
+ "MBIN": [
+  1629019,
+  "Regional Banks"
+ ],
+ "MC": [
+  1596967,
+  "Investment Banking & Brokerage"
+ ],
+ "MCRI": [
+  907242,
+  "Casinos & Gaming"
+ ],
+ "MCY": [
+  64996,
+  "Property & Casualty Insurance"
+ ],
+ "MD": [
+  893949,
+  "Health Care Services"
+ ],
+ "MDU": [
+  67716,
+  "Multi-Utilities"
+ ],
+ "MFP": [
+  2088281,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "MGEE": [
+  1161728,
+  "Electric Utilities"
+ ],
+ "MGNI": [
+  1595974,
+  "Advertising Agencies"
+ ],
+ "MGRC": [
+  752714,
+  "Environmental & Facilities Services"
+ ],
+ "MGY": [
+  1698990,
+  "Oil & Gas Exploration & Production"
+ ],
+ "MHK": [
+  851968,
+  "Home Furnishings"
+ ],
+ "MHO": [
+  799292,
+  "Homebuilding"
+ ],
+ "MIAX": [
+  1438472,
+  "Capital Markets"
+ ],
+ "MIR": [
+  1809987,
+  "Electronic Equipment & Instruments"
+ ],
+ "MLKN": [
+  66382,
+  "Office Services & Supplies"
+ ],
+ "MMI": [
+  1578732,
+  "Real Estate Services"
+ ],
+ "MMSI": [
+  856982,
+  "Health Care Supplies"
+ ],
+ "MOS": [
+  1285785,
+  "Agricultural Inputs"
+ ],
+ "MPT": [
+  1287865,
+  "Health Care REITs"
+ ],
+ "MRCY": [
+  1049521,
+  "Electrical Components & Equipment"
+ ],
+ "MRP": [
+  2017206,
+  "Single-Family Residential REITs"
+ ],
+ "MRTN": [
+  799167,
+  "Cargo Ground Transportation"
+ ],
+ "MSEX": [
+  66004,
+  "Water Utilities"
+ ],
+ "MSGK": [
+  1636519,
+  "Movies & Entertainment"
+ ],
+ "MSGR": [
+  2132873,
+  "Movies & Entertainment"
+ ],
+ "MTCH": [
+  891103,
+  "Interactive Media & Services"
+ ],
+ "MTH": [
+  833079,
+  "Homebuilding"
+ ],
+ "MTRN": [
+  1104657,
+  "Diversified Metals & Mining"
+ ],
+ "MTUS": [
+  1598428,
+  "Steel"
+ ],
+ "MTX": [
+  891014,
+  "Specialty Chemicals"
+ ],
+ "MWA": [
+  1350593,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "MXL": [
+  1288469,
+  "Semiconductors"
+ ],
+ "MYRG": [
+  700923,
+  "Construction & Engineering"
+ ],
+ "NATL": [
+  1974138,
+  "Transaction & Payment Processing Services"
+ ],
+ "NBHC": [
+  1475841,
+  "Regional Banks"
+ ],
+ "NBTB": [
+  790359,
+  "Regional Banks"
+ ],
+ "NE": [
+  1895262,
+  "Oil & Gas Drilling"
+ ],
+ "NEO": [
+  1077183,
+  "Health Care Services"
+ ],
+ "NEOG": [
+  711377,
+  "Health Care Supplies"
+ ],
+ "NGVT": [
+  1653477,
+  "Specialty Chemicals"
+ ],
+ "NHC": [
+  1047335,
+  "Health Care Facilities"
+ ],
+ "NHI": [
+  877860,
+  "Health Care REITs"
+ ],
+ "NIC": [
+  1174850,
+  "Regional Banks"
+ ],
+ "NMIH": [
+  1547903,
+  "Commercial & Residential Mortgage Finance"
+ ],
+ "NOG": [
+  1104485,
+  "Oil & Gas Exploration & Production"
+ ],
+ "NPK": [
+  80172,
+  "Aerospace & Defense"
+ ],
+ "NPO": [
+  1164863,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "NSIT": [
+  932696,
+  "Technology Distributors"
+ ],
+ "NSP": [
+  1000753,
+  "Human Resource & Employment Services"
+ ],
+ "NSSC": [
+  69633,
+  "Electronic Equipment & Instruments"
+ ],
+ "NTCT": [
+  1078075,
+  "Communications Equipment"
+ ],
+ "NTST": [
+  1798100,
+  "Retail REITs"
+ ],
+ "NWBI": [
+  1471265,
+  "Regional Banks"
+ ],
+ "NWL": [
+  814453,
+  "Housewares & Specialties"
+ ],
+ "NWN": [
+  1733998,
+  "Gas Utilities"
+ ],
+ "NX": [
+  1423221,
+  "Building Products"
+ ],
+ "OFG": [
+  1030469,
+  "Regional Banks"
+ ],
+ "OI": [
+  812074,
+  "Metal, Glass & Plastic Containers"
+ ],
+ "OII": [
+  73756,
+  "Oil & Gas Equipment & Services"
+ ],
+ "OLN": [
+  74303,
+  "Diversified Chemicals"
+ ],
+ "OMCL": [
+  926326,
+  "Health Care Technology"
+ ],
+ "OPLN": [
+  1395942,
+  "Diversified Support Services"
+ ],
+ "OSIS": [
+  1039065,
+  "Electronic Equipment & Instruments"
+ ],
+ "OSW": [
+  1758488,
+  "Leisure Facilities"
+ ],
+ "OTTR": [
+  1466593,
+  "Electric Utilities"
+ ],
+ "OUT": [
+  1579877,
+  "Other Specialized REITs"
+ ],
+ "PAHC": [
+  1069899,
+  "Pharmaceuticals"
+ ],
+ "PARR": [
+  821483,
+  "Oil & Gas Refining & Marketing"
+ ],
+ "PATK": [
+  76605,
+  "Automotive Parts & Equipment"
+ ],
+ "PAYO": [
+  1845815,
+  "Transaction & Payment Processing Services"
+ ],
+ "PBH": [
+  1295947,
+  "Pharmaceuticals"
+ ],
+ "PBI": [
+  78814,
+  "Office Services & Supplies"
+ ],
+ "PDFS": [
+  1120914,
+  "Semiconductor Materials & Equipment"
+ ],
+ "PEB": [
+  1474098,
+  "Hotel & Resort REITs"
+ ],
+ "PECO": [
+  1476204,
+  "Retail REITs"
+ ],
+ "PENG": [
+  1616533,
+  "Semiconductors"
+ ],
+ "PENN": [
+  921738,
+  "Casinos & Gaming"
+ ],
+ "PFBC": [
+  1492165,
+  "Regional Banks"
+ ],
+ "PFS": [
+  1178970,
+  "Regional Banks"
+ ],
+ "PGNY": [
+  1551306,
+  "Health Care Services"
+ ],
+ "PHIN": [
+  1968915,
+  "Automotive Retail"
+ ],
+ "PI": [
+  1114995,
+  "Electronic Equipment & Instruments"
+ ],
+ "PIPR": [
+  1230245,
+  "Investment Banking & Brokerage"
+ ],
+ "PJT": [
+  1626115,
+  "Investment Banking & Brokerage"
+ ],
+ "PLAB": [
+  810136,
+  "Semiconductor Materials & Equipment"
+ ],
+ "PLMR": [
+  1761312,
+  "Property & Casualty Insurance"
+ ],
+ "PLUS": [
+  1022408,
+  "Technology Distributors"
+ ],
+ "PLXS": [
+  785786,
+  "Electronic Manufacturing Services"
+ ],
+ "PMT": [
+  1464423,
+  "Mortgage REITs"
+ ],
+ "POOL": [
+  945841,
+  "Distributors"
+ ],
+ "POWI": [
+  833640,
+  "Semiconductors"
+ ],
+ "POWL": [
+  80420,
+  "Electrical Components & Equipment"
+ ],
+ "PPLI": [
+  1800227,
+  "Interactive Media & Services"
+ ],
+ "PRDO": [
+  1046568,
+  "Education Services"
+ ],
+ "PRG": [
+  1808834,
+  "Consumer Finance"
+ ],
+ "PRGO": [
+  1585364,
+  "Pharmaceuticals"
+ ],
+ "PRGS": [
+  876167,
+  "Systems Software"
+ ],
+ "PRIM": [
+  1361538,
+  "Construction & Engineering"
+ ],
+ "PRK": [
+  805676,
+  "Regional Banks"
+ ],
+ "PRKS": [
+  1564902,
+  "Leisure Facilities"
+ ],
+ "PRLB": [
+  1443669,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "PRM": [
+  1880319,
+  "Specialty Chemicals"
+ ],
+ "PRSU": [
+  884219,
+  "Hotels, Resorts & Cruise Lines"
+ ],
+ "PRVA": [
+  1759655,
+  "Health Care Services"
+ ],
+ "PSMT": [
+  1041803,
+  "Consumer Staples Merchandise Retail"
+ ],
+ "PTCT": [
+  1070081,
+  "Pharmaceuticals"
+ ],
+ "PTEN": [
+  889900,
+  "Oil & Gas Drilling"
+ ],
+ "PTGX": [
+  1377121,
+  "Biotechnology"
+ ],
+ "PTON": [
+  1639825,
+  "Leisure Products"
+ ],
+ "PZZA": [
+  901491,
+  "Restaurants"
+ ],
+ "QNST": [
+  1117297,
+  "Interactive Media & Services"
+ ],
+ "QTWO": [
+  1410384,
+  "Application Software"
+ ],
+ "RAL": [
+  2041385,
+  "Electronic Equipment & Instruments"
+ ],
+ "RCUS": [
+  1724521,
+  "Biotechnology"
+ ],
+ "RDN": [
+  890926,
+  "Property & Casualty Insurance"
+ ],
+ "RDNT": [
+  790526,
+  "Health Care Services"
+ ],
+ "RELY": [
+  1782170,
+  "Transaction & Payment Processing Services"
+ ],
+ "RES": [
+  742278,
+  "Oil & Gas Equipment & Services"
+ ],
+ "REX": [
+  744187,
+  "Oil & Gas Refining & Marketing"
+ ],
+ "REYN": [
+  1786431,
+  "Household Products"
+ ],
+ "REZI": [
+  1740332,
+  "Trading Companies & Distributors"
+ ],
+ "RHI": [
+  315213,
+  "Human Resource & Employment Services"
+ ],
+ "RHP": [
+  1040829,
+  "Hotel & Resort REITs"
+ ],
+ "RITM": [
+  1556593,
+  "Mortgage REITs"
+ ],
+ "RNG": [
+  1384905,
+  "Application Software"
+ ],
+ "RNST": [
+  715072,
+  "Regional Banks"
+ ],
+ "ROAD": [
+  1718227,
+  "Construction & Engineering"
+ ],
+ "ROCK": [
+  912562,
+  "Building Products"
+ ],
+ "ROG": [
+  84748,
+  "Electronic Components"
+ ],
+ "RRR": [
+  1653653,
+  "Casinos & Gaming"
+ ],
+ "RSI": [
+  1793659,
+  "Casinos & Gaming"
+ ],
+ "RUN": [
+  1469367,
+  "Building Products"
+ ],
+ "RUSHA": [
+  1012019,
+  "Construction Machinery & Heavy Transportation Equipment"
+ ],
+ "RUSHB": [
+  1012019,
+  "Construction Machinery & Heavy Transportation Equipment"
+ ],
+ "RXO": [
+  1929561,
+  "Cargo Ground Transportation"
+ ],
+ "SABR": [
+  1597033,
+  "Hotels, Resorts & Cruise Lines"
+ ],
+ "SAFE": [
+  1095651,
+  "Other Specialized REITs"
+ ],
+ "SAFT": [
+  1172052,
+  "Property & Casualty Insurance"
+ ],
+ "SAH": [
+  1043509,
+  "Automotive Retail"
+ ],
+ "SAM": [
+  949870,
+  "Beverages - Brewers"
+ ],
+ "SBCF": [
+  730708,
+  "Regional Banks"
+ ],
+ "SBH": [
+  1368458,
+  "Other Specialty Retail"
+ ],
+ "SBSI": [
+  705432,
+  "Regional Banks"
+ ],
+ "SCHL": [
+  866729,
+  "Publishing"
+ ],
+ "SCL": [
+  94049,
+  "Specialty Chemicals"
+ ],
+ "SCSC": [
+  918965,
+  "Technology Distributors"
+ ],
+ "SDGR": [
+  1490978,
+  "Health Care Services"
+ ],
+ "SEDG": [
+  1419612,
+  "Semiconductor Materials & Equipment"
+ ],
+ "SEI": [
+  1697500,
+  "Oil & Gas Equipment & Services"
+ ],
+ "SEZL": [
+  1662991,
+  "Transaction & Payment Processing Services"
+ ],
+ "SFBS": [
+  1430723,
+  "Regional Banks"
+ ],
+ "SFNC": [
+  90498,
+  "Regional Banks"
+ ],
+ "SHAK": [
+  1620533,
+  "Restaurants"
+ ],
+ "SHO": [
+  1295810,
+  "Hotel & Resort REITs"
+ ],
+ "SHOO": [
+  913241,
+  "Footwear"
+ ],
+ "SIG": [
+  832988,
+  "Other Specialty Retail"
+ ],
+ "SITE": [
+  1650729,
+  "Industrial Distribution"
+ ],
+ "SKT": [
+  899715,
+  "Retail REITs"
+ ],
+ "SKY": [
+  90896,
+  "Homebuilding"
+ ],
+ "SKYW": [
+  793733,
+  "Passenger Airlines"
+ ],
+ "SLG": [
+  1040971,
+  "Office REITs"
+ ],
+ "SLVM": [
+  1856485,
+  "Paper Products"
+ ],
+ "SM": [
+  893538,
+  "Oil & Gas Exploration & Production"
+ ],
+ "SMP": [
+  93389,
+  "Automotive Parts & Equipment"
+ ],
+ "SMPL": [
+  1702744,
+  "Packaged Foods & Meats"
+ ],
+ "SNDR": [
+  1692063,
+  "Cargo Ground Transportation"
+ ],
+ "SNEX": [
+  913760,
+  "Investment Banking & Brokerage"
+ ],
+ "SONO": [
+  1314727,
+  "Consumer Electronics"
+ ],
+ "SPHR": [
+  1795250,
+  "Movies & Entertainment"
+ ],
+ "SPNT": [
+  1576018,
+  "Reinsurance"
+ ],
+ "SPSC": [
+  1092699,
+  "Application Software"
+ ],
+ "SRPT": [
+  873303,
+  "Biotechnology"
+ ],
+ "STAA": [
+  718937,
+  "Health Care Equipment"
+ ],
+ "STBA": [
+  719220,
+  "Regional Banks"
+ ],
+ "STC": [
+  94344,
+  "Property & Casualty Insurance"
+ ],
+ "STEP": [
+  1796022,
+  "Asset Management & Custody Banks"
+ ],
+ "STRA": [
+  1013934,
+  "Education Services"
+ ],
+ "SUPN": [
+  1625297,
+  "Pharmaceuticals"
+ ],
+ "SXI": [
+  310354,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "SXT": [
+  310142,
+  "Specialty Chemicals"
+ ],
+ "TALO": [
+  1724965,
+  "Oil & Gas Exploration & Production"
+ ],
+ "TAP": [
+  24545,
+  "Beverages - Brewers"
+ ],
+ "TBBK": [
+  1295401,
+  "Regional Banks"
+ ],
+ "TDC": [
+  816761,
+  "IT Consulting & Other Services"
+ ],
+ "TDS": [
+  1051512,
+  "Integrated Telecommunication Services"
+ ],
+ "TDW": [
+  98222,
+  "Oil & Gas Equipment & Services"
+ ],
+ "TENB": [
+  1660280,
+  "Application Software"
+ ],
+ "TFIN": [
+  1539638,
+  "Regional Banks"
+ ],
+ "TFX": [
+  96943,
+  "Health Care Equipment"
+ ],
+ "TGLS": [
+  1534675,
+  "Building Materials"
+ ],
+ "THRM": [
+  903129,
+  "Automotive Parts & Equipment"
+ ],
+ "TILE": [
+  715787,
+  "Office Services & Supplies"
+ ],
+ "TMDX": [
+  1756262,
+  "Health Care Equipment"
+ ],
+ "TMP": [
+  1005817,
+  "Regional Banks"
+ ],
+ "TNC": [
+  97134,
+  "Industrial Machinery & Supplies & Components"
+ ],
+ "TNDM": [
+  1438133,
+  "Health Care Equipment"
+ ],
+ "TPC": [
+  77543,
+  "Construction & Engineering"
+ ],
+ "TR": [
+  98677,
+  "Packaged Foods & Meats"
+ ],
+ "TRIP": [
+  1526520,
+  "Interactive Media & Services"
+ ],
+ "TRMK": [
+  36146,
+  "Regional Banks"
+ ],
+ "TRN": [
+  99780,
+  "Construction Machinery & Heavy Transportation Equipment"
+ ],
+ "TRNO": [
+  1476150,
+  "Industrial REITs"
+ ],
+ "TRST": [
+  357301,
+  "Regional Banks"
+ ],
+ "TRUP": [
+  1371285,
+  "Life & Health Insurance"
+ ],
+ "TTD": [
+  1671933,
+  "Advertising Agencies"
+ ],
+ "UA": [
+  1336917,
+  "Apparel, Accessories & Luxury Goods"
+ ],
+ "UAA": [
+  1336917,
+  "Apparel, Accessories & Luxury Goods"
+ ],
+ "UCB": [
+  857855,
+  "Regional Banks"
+ ],
+ "UCTT": [
+  1275014,
+  "Semiconductor Materials & Equipment"
+ ],
+ "UE": [
+  1611547,
+  "Retail REITs"
+ ],
+ "UFCS": [
+  101199,
+  "Property & Casualty Insurance"
+ ],
+ "UFPT": [
+  914156,
+  "Health Care Equipment"
+ ],
+ "UNF": [
+  717954,
+  "Diversified Support Services"
+ ],
+ "UNFI": [
+  1020859,
+  "Food Retail"
+ ],
+ "UNIT": [
+  2020795,
+  "Alternative Carriers"
+ ],
+ "UPBD": [
+  933036,
+  "Computer & Electronics Retail"
+ ],
+ "UPWK": [
+  1627475,
+  "Human Resource & Employment Services"
+ ],
+ "URBN": [
+  912615,
+  "Apparel Retail"
+ ],
+ "USLM": [
+  82020,
+  "Construction Materials"
+ ],
+ "USPH": [
+  885978,
+  "Health Care Facilities"
+ ],
+ "UTI": [
+  1261654,
+  "Education Services"
+ ],
+ "UTL": [
+  755001,
+  "Electric Utilities"
+ ],
+ "UVV": [
+  102037,
+  "Tobacco"
+ ],
+ "VAC": [
+  1524358,
+  "Hotels, Resorts & Cruise Lines"
+ ],
+ "VCEL": [
+  887359,
+  "Biotechnology"
+ ],
+ "VCTR": [
+  1570827,
+  "Asset Management & Custody Banks"
+ ],
+ "VCYT": [
+  1384101,
+  "Health Care Services"
+ ],
+ "VECO": [
+  103145,
+  "Semiconductor Materials & Equipment"
+ ],
+ "VGNT": [
+  2078008,
+  "Other Specialty Retail"
+ ],
+ "VIR": [
+  1706431,
+  "Biotechnology"
+ ],
+ "VIRT": [
+  1592386,
+  "Financial Exchanges & Data"
+ ],
+ "VRTS": [
+  883237,
+  "Asset Management & Custody Banks"
+ ],
+ "VSAT": [
+  797721,
+  "Communications Equipment"
+ ],
+ "VSEC": [
+  102752,
+  "Aerospace & Defense"
+ ],
+ "VSH": [
+  103730,
+  "Electronic Components"
+ ],
+ "VSNT": [
+  2067876,
+  "Cable & Satellite"
+ ],
+ "VSTS": [
+  1967649,
+  "Diversified Support Services"
+ ],
+ "VSXY": [
+  1856437,
+  "Apparel Retail"
+ ],
+ "VTOL": [
+  1525221,
+  "Oil & Gas Equipment & Services"
+ ],
+ "VVX": [
+  1601548,
+  "Aerospace & Defense"
+ ],
+ "VYX": [
+  70866,
+  "IT Consulting & Other Services"
+ ],
+ "WABC": [
+  311094,
+  "Regional Banks"
+ ],
+ "WAFD": [
+  936528,
+  "Regional Banks"
+ ],
+ "WAY": [
+  1990354,
+  "Health Care Technology"
+ ],
+ "WD": [
+  1497770,
+  "Commercial & Residential Mortgage Finance"
+ ],
+ "WDFC": [
+  105132,
+  "Household Products"
+ ],
+ "WEN": [
+  30697,
+  "Restaurants"
+ ],
+ "WERN": [
+  793074,
+  "Cargo Ground Transportation"
+ ],
+ "WGO": [
+  107687,
+  "Automobile Manufacturers"
+ ],
+ "WHD": [
+  1699136,
+  "Oil & Gas Equipment & Services"
+ ],
+ "WHR": [
+  106640,
+  "Furnishings, Fixtures & Appliances"
+ ],
+ "WINA": [
+  908315,
+  "Other Specialty Retail"
+ ],
+ "WK": [
+  1445305,
+  "Application Software"
+ ],
+ "WKC": [
+  789460,
+  "Oil & Gas Refining & Marketing"
+ ],
+ "WLY": [
+  107140,
+  "Publishing"
+ ],
+ "WOR": [
+  108516,
+  "Building Products"
+ ],
+ "WRBY": [
+  1504776,
+  "Apparel, Accessories & Luxury Goods"
+ ],
+ "WRLD": [
+  108385,
+  "Consumer Finance"
+ ],
+ "WS": [
+  1968487,
+  "Steel"
+ ],
+ "WSBC": [
+  203596,
+  "Regional Banks"
+ ],
+ "WSC": [
+  1647088,
+  "Office Services & Supplies"
+ ],
+ "WSFS": [
+  828944,
+  "Regional Banks"
+ ],
+ "WT": [
+  880631,
+  "Asset Management & Custody Banks"
+ ],
+ "WU": [
+  1365135,
+  "Transaction & Payment Processing Services"
+ ],
+ "WWW": [
+  110471,
+  "Footwear"
+ ],
+ "XHR": [
+  1616000,
+  "Hotel & Resort REITs"
+ ],
+ "XNCR": [
+  1326732,
+  "Biotechnology"
+ ],
+ "XPEL": [
+  1767258,
+  "Automotive Parts & Equipment"
+ ],
+ "YELP": [
+  1345016,
+  "Interactive Media & Services"
+ ],
+ "YOU": [
+  1856314,
+  "Application Software"
+ ],
+ "ZD": [
+  1084048,
+  "Advertising"
+ ],
+ "ZWS": [
+  1439288,
+  "Industrial Machinery & Supplies & Components"
+ ]
+}
