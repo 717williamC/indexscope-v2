@@ -1,0 +1,55 @@
+name: Insider Intelligence
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 6 * * 2-6'
+permissions:
+  contents: write
+  pages: write
+concurrency: indexscope-insider
+jobs:
+  purchases:
+    if: github.ref == 'refs/heads/gh-pages'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .form4/insider_cache.json
+          key: read-large-${{ github.run_id }}
+          restore-keys: public-form4-v1-
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .smallforms
+          key: read-small-${{ github.run_id }}
+          restore-keys: small-form4-v1-
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .insider-cache
+          key: purchases-v1-${{ github.run_id }}
+          restore-keys: purchases-v1-
+      - run: python -u .github/engine/insider_feed.py
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+      - if: always()
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .insider-cache
+          key: purchases-v1-${{ github.run_id }}
+      - name: Publish public transaction summaries only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add insiders-large.js insiders-small.js
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=IndexScope -c user.email=actions@users.noreply.github.com commit -m 'Update public Form 4 purchase summaries'
+          git fetch origin gh-pages
+          git diff --quiet HEAD^ FETCH_HEAD -- index.html small.html .github/engine/insider_feed.py insiders-large.js insiders-small.js
+          git rebase FETCH_HEAD
+          git push origin HEAD:gh-pages
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
