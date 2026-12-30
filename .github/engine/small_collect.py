@@ -1,0 +1,65 @@
+"""Private dated trial. Pass holdings, SEC ticker file, market close, cache root and contact."""
+
+import sys, json, time, concurrent.futures as cf, requests, pandas as pd
+from pathlib import Path
+from fundamentals import extract
+from research.discovery import SECTORS
+
+hold, issuers, day, root, contact = sys.argv[1:]
+root = Path(root) / day
+root.mkdir(parents=True, exist_ok=True)
+symbols = pd.read_excel(hold, header=4).Ticker.iloc[:604]
+symbols = list(symbols[symbols.notna() & ~symbols.isin(["-", "RTYH7"])])
+ids = {v["ticker"]: v["cik_str"] for v in json.load(open(issuers)).values()}
+assert len(set(symbols)) == len(symbols) == 603
+
+
+def get(job):
+    k, t = job
+    if (k == "p" and root.parent.name == "facts") or (
+        k == "s" and root.parent.name == "sc5"
+    ):
+        return
+    path = root / (k + str(t) + ".json")
+    if path.exists():
+        return
+    try:
+        if k == "s":
+            data = requests.get(
+                f"https://data.sec.gov/api/xbrl/companyfacts/CIK{t:010d}.json",
+                headers={"User-Agent": "IndexScope " + contact},
+                timeout=25,
+            ).json()
+            assert int(data["cik"]) == t
+            result = extract(data, day)
+        else:
+            data = requests.get(
+                f"https://query2.finance.yahoo.com/v8/finance/chart/{t}?range=5y&interval=1d",
+                headers={"User-Agent": "Mozilla/5.0"},
+                timeout=20,
+            ).json()["chart"]["result"][0]
+            assert data["meta"]["symbol"] == t and data["meta"]["currency"] == "USD"
+            result = data
+        path.write_text(json.dumps(result))
+    except Exception as e:
+        print(k, t, type(e).__name__, flush=True)
+
+
+with cf.ThreadPoolExecutor(10) as pool:
+    for t, c in __import__("itertools").zip_longest(
+        [
+            "IJR",
+            "IWD",
+            "IWF",
+            "^IRX",
+            *__import__("sp500_screener").ETF_ASSETS,
+            *set(SECTORS.values()),
+            *symbols,
+        ],
+        sorted({ids[t] for t in symbols}),
+    ):
+        if t:
+            pool.submit(get, ("p", t))
+        if c:
+            pool.submit(get, ("s", c))
+        time.sleep(0.25)
