@@ -2071,10 +2071,10 @@ function originalGuide(P) {
 const L = D.library;
 const rate = (x) => (num(x) ? +(100 * x).toFixed(2) : null);
 const trendWord = (x) => (x == null ? NA : x ? "Above" : "Below");
-const chartLink = (t) =>
+const chartLink = (t, label = "Chart") =>
   '<a target="_blank" rel="noopener noreferrer" href="https://stockcharts.com/sc3/ui/?s=' +
   encodeURIComponent(t.replace("-", ".")) +
-  '">Chart ↗</a>';
+  '">' + esc(label) + ' ↗</a>';
 function sparkline(r) {
   const values = list(r?.px),
     ma = list(r?.ma);
@@ -6669,7 +6669,7 @@ function companyChart(t, heading) {
   heading.after(card)
   const dates = tape.dates.slice(0,prior?-1:undefined).slice(-record?.[1].length)
   if(!record || dates[0]!==record[0] || !record[1].length){
-    card.textContent='Daily price history unavailable.'
+    card.innerHTML='Daily price history unavailable. '+chartLink(t,'StockCharts')
     return
   }
   const series=dailySeries(record[1],dates)
@@ -6683,7 +6683,7 @@ function companyChart(t, heading) {
   modal.setAttribute('aria-label',t+' price chart')
   card.append(pane,modal)
   pane.innerHTML='<div class="priceBar"><div id="priceWindows">'+Object.keys(windows).map(k=>'<button>'+k+'</button>').join('')+'</div>'+
-    '<div><button id="studies" aria-expanded="false">Indicators</button><button id="overlay" aria-expanded="false">Compare</button><button id="zoom">⛶ Expand</button></div></div>'+
+    '<div>'+chartLink(t,'StockCharts')+'<button id="studies" aria-expanded="false">Indicators</button><button id="overlay" aria-expanded="false">Compare</button><button id="zoom">⛶ Expand</button></div></div>'+
     '<div hidden id="studyMenu"><label><input type="checkbox" value="sma50"> SMA 50</label><label><input type="checkbox" value="sma200"> SMA 200</label><select aria-label="Chart study" id="studyChoice"><option value="">No study</option><option value="v">Volume</option><option value="rsi">RSI</option><option value="macd">MACD</option></select></div>'+
     '<div hidden id="compareMenu"><select id="chartPeer" aria-label="Compare price change"><option value="">No comparison</option><option value="SPY">S&P 500 · SPY (sampled)</option>'+Object.keys(by).sort().filter(k=>k!==t).map(k=>'<option>'+esc(k)+'</option>').join('')+'</select></div>'+
     '<div id="priceQuote"></div><div id="priceCanvas"></div><small id="priceSource"></small>'
