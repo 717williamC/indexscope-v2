@@ -3,6 +3,7 @@
 import os, json, time, threading, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from small_sources import equity_rows
 import pandas as pd
 import insiders as ins
 
@@ -10,7 +11,8 @@ root = Path(sys.argv[1])
 day = pd.Timestamp(sys.argv[2])
 folder = root / "forms"
 folder.mkdir(exist_ok=True)
-hold = pd.read_excel(root / "spsm.xlsx", header=4).iloc[:604]
+
+hold = equity_rows(root / "spsm.xlsx")
 ids = {
     r["ticker"]: r["cik_str"] for r in json.loads((root / "ciks").read_text()).values()
 }
@@ -18,7 +20,6 @@ table = pd.DataFrame(
     [
         dict(ticker=t, name=n, cik=ids[t])
         for t, n in zip(hold.Ticker, hold.Name)
-        if t != "-"
     ]
 )
 lock = threading.Lock()

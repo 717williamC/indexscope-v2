@@ -2,6 +2,7 @@
 
 import sys, json, time, math
 from pathlib import Path
+from small_sources import equity_rows
 from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 import yfinance as yf
@@ -12,7 +13,8 @@ day = sys.argv[2]
 out = root / "quotes" / day
 out.mkdir(exist_ok=True, parents=True)
 yf.set_tz_cache_location(str(root / "yfcache"))
-symbols = set(pd.read_excel(root / "spsm.xlsx", header=4).iloc[:604].Ticker) - {"-"}
+
+symbols = set(equity_rows(root / "spsm.xlsx").Ticker)
 
 
 def get(t):

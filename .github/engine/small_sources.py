@@ -6,10 +6,18 @@ import pandas as pd
 from research.discovery import SECTORS
 
 
-def roster(root, day):
-    path = root / "spsm.xlsx"
+def equity_rows(path):
     h = pd.read_excel(path, header=4, keep_default_na=False)
     stocks = h[h.Ticker.str.fullmatch("[A-Z][A-Z.-]{0,6}", na=False)].copy()
+    expected = json.loads(Path(__file__).with_name("small_map.json").read_text())
+    if not stocks.Ticker.is_unique or set(stocks.Ticker) != set(expected):
+        raise ValueError("Duplicate or changed SPSM holdings. Reconcile before collection.")
+    return stocks
+
+
+def roster(root, day):
+    path = root / "spsm.xlsx"
+    stocks = equity_rows(path)
     held = pd.Timestamp(
         pd.read_excel(path, header=None).iloc[2, 1].removeprefix("As of ")
     )

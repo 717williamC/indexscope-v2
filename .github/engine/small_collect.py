@@ -2,6 +2,7 @@
 
 import sys, json, time, concurrent.futures as cf, requests, pandas as pd
 from pathlib import Path
+from small_sources import equity_rows
 from fundamentals import extract
 from research.discovery import SECTORS
 
@@ -10,10 +11,9 @@ if contact == "env":
     contact = __import__("os").environ["SEC_CONTACT"]
 root = Path(root) / day
 root.mkdir(parents=True, exist_ok=True)
-symbols = pd.read_excel(hold, header=4).Ticker.iloc[:604]
-symbols = list(symbols[symbols.notna() & ~symbols.isin(["-", "RTYH7"])])
+
+symbols = equity_rows(hold).Ticker.tolist()
 ids = {v["ticker"]: v["cik_str"] for v in json.load(open(issuers)).values()}
-assert len(set(symbols)) == len(symbols) == 603
 
 
 def get(job):
