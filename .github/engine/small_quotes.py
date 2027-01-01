@@ -17,7 +17,7 @@ yf.set_tz_cache_location(str(root / "yfcache"))
 symbols = set(equity_rows(root / "spsm.xlsx").Ticker)
 
 
-def get(t):
+def get(t, attempt=0):
     path = out / (t + ".json")
     if path.exists():
         return
@@ -26,6 +26,10 @@ def get(t):
         h = y.history(period="1mo", auto_adjust=True, timeout=20)
         assert str(h.index[-1].date()) == day
         cols = ["Open", "High", "Low", "Close", "Volume"]
+        # yfinance can prepend a dividend-only row before the first quote.
+        # Preserve that session from the adjusted long history in extend().
+        while len(h) > 1 and h.iloc[0][cols[:4]].isna().all() and h.iloc[0]["Volume"] == 0 and h.iloc[0].get("Dividends", 0) > 0:
+            h = h.iloc[1:]
         bars = {str(i.date()): r.tolist() for i, r in h[cols].iterrows()}
         info = {}
         if t in symbols:
@@ -59,7 +63,10 @@ def get(t):
                 pass
         path.write_text(json.dumps(dict(t=t, bars=bars, info=info), allow_nan=False))
     except Exception as e:
-        print(t, type(e).__name__, flush=True)
+        if attempt < 2:
+            time.sleep(3 * (attempt + 1))
+            return get(t, attempt + 1)
+        print(t, type(e).__name__, str(e)[:100], flush=True)
 
 
 with ThreadPoolExecutor(6) as pool:

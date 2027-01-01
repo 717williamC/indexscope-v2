@@ -16,7 +16,7 @@ symbols = equity_rows(hold).Ticker.tolist()
 ids = {v["ticker"]: v["cik_str"] for v in json.load(open(issuers)).values()}
 
 
-def get(job):
+def get(job, attempt=0):
     k, t = job
     if (k == "p" and root.parent.name == "facts") or (
         k == "s" and root.parent.name == "sc5"
@@ -44,6 +44,9 @@ def get(job):
             result = data
         path.write_text(json.dumps(result))
     except Exception as e:
+        if attempt < 3 and isinstance(e, (requests.RequestException, ValueError, KeyError, TypeError)):
+            time.sleep(4 * (attempt + 1))
+            return get(job, attempt + 1)
         print(k, t, type(e).__name__, flush=True)
 
 
