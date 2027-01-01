@@ -143,7 +143,8 @@ def build():
         history = read("history", t)
         result = series(t, history, a, row)
         reference = S[t]["px"][-1]
-        previous = history.get(dates[-2], {}).get("Close")
+        # Producer sparklines use auto-adjusted closes, including ex-dividend dates.
+        previous = history.get(dates[-2], {}).get("Adj Close")
         row["priorCheck"] = within_price = (
             positive(previous)
             and positive(reference)

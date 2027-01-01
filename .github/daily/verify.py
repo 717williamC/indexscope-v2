@@ -7,21 +7,34 @@ from market import read, aligned, day, dates
 from inventory import F, E, S, resolve
 
 
+def legacy_close(history, quote, ticker):
+    # A dated adjusted daily close can verify the producer independently
+    # of quote metadata. Never substitute stale quotes or forward-fill today.
+    last = history.get(day, {})
+    value = last.get("Adj Close")
+    if value is None and aligned(quote, ticker):
+        value = quote["regularMarketPrice"]
+    if not isinstance(value, (float, int)) or not math.isfinite(value) or value <= 0:
+        return None
+    if abs(value - S[ticker]["c"]) > 0.0051:
+        return None
+    return value
+
+
 def legacy(out):
     paths = {}
     for t in S:
         h = read("history", t)
         a = read("info", t)
-        if not aligned(a, t) or not h:
+        value = legacy_close(h, a, t) if h else None
+        if value is None:
             continue
         prices = {d: r.get("Adj Close") for d, r in h.items() if d in dates}
-        if not prices.get(day):
-            prices[day] = a["regularMarketPrice"]
+        prices[day] = value
         paths[t] = prices
     # This diagnostic deliberately mirrors original ffill. Never fill chart bars.
     if len(paths) != len(S):
-        print("Legacy full-path verification incomplete", len(paths))
-        return
+        raise ValueError(f"Legacy missing or conflicting closes: {sorted(set(S) - paths.keys())}")
     df = pd.DataFrame(paths).reindex(dates).ffill()
     delta = df.diff()
     gain = (
