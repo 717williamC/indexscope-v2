@@ -37,6 +37,6 @@ jobs:
           git -c user.name=IndexScope -c user.email=actions@users.noreply.github.com commit -m 'Refresh validated small-cap close'
           git fetch origin gh-pages
           git diff --quiet HEAD^ FETCH_HEAD -- small.html small.js app.js styles.css .github/engine/small_*.py .github/engine/small_map.json
-          git rebase FETCH_HEAD
+          git -c user.name=IndexScope -c user.email=actions@users.noreply.github.com rebase --onto FETCH_HEAD HEAD^
           git push origin HEAD:gh-pages
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

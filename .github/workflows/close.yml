@@ -47,6 +47,9 @@ jobs:
           git add index.html financial.csv changes.csv baskets.csv legacy.csv versions .github/engine/fundamentals_cache.json
           if ! git diff --cached --quiet; then
             git -c user.name=IndexScope -c user.email=actions@users.noreply.github.com commit -m 'Refresh validated market close'
+            git fetch origin gh-pages
+            git diff --quiet HEAD^ FETCH_HEAD -- . ":(exclude)small.html" ":(exclude)insiders-large.js" ":(exclude)insiders-small.js"
+            git -c user.name=IndexScope -c user.email=actions@users.noreply.github.com rebase --onto FETCH_HEAD HEAD^
             git push origin HEAD:gh-pages
           fi
           if ! curl -fsS "https://717williamc.github.io/indexscope-v2/?check=$GITHUB_RUN_ID" | cmp -s - index.html; then

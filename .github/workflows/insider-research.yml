@@ -50,6 +50,6 @@ jobs:
           git -c user.name=IndexScope -c user.email=actions@users.noreply.github.com commit -m 'Update public Form 4 purchase summaries'
           git fetch origin gh-pages
           git diff --quiet HEAD^ FETCH_HEAD -- index.html small.html .github/engine/insider_feed.py insiders-large.js insiders-small.js
-          git rebase FETCH_HEAD
+          git -c user.name=IndexScope -c user.email=actions@users.noreply.github.com rebase --onto FETCH_HEAD HEAD^
           git push origin HEAD:gh-pages
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
